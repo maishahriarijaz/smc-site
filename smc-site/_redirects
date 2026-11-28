@@ -1,0 +1,4 @@
+/admin https://smc-admin.pages.dev/ 301
+/admin/* https://smc-admin.pages.dev/:splat 301
+# v30: /mcq is served by smc-site/mcq/index.html (an HTML redirect to the site) - no _redirects rule here,
+# it would shadow the HTML file. The standalone MCQ admin lives at /admin/mcq/ inside the admin deploy.

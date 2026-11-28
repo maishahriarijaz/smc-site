@@ -1,0 +1,7 @@
+# Shafik Math Care — crawl rules
+# The admin panel is a separate site (smc-admin.pages.dev) and sends X-Robots-Tag: noindex.
+User-agent: *
+Allow: /
+Disallow: /mcq/
+
+Sitemap: https://shafikmathcare.com/sitemap.xml
