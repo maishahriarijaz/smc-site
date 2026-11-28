@@ -1,0 +1,47 @@
+:where(body) {
+      line-height: 1.65
+    }
+
+    @media (hover:none) {
+      :where(button, .btn, a.btn, [role=button]) {
+        transition: transform .12s ease
+      }
+
+      :where(button, .btn, a.btn, [role=button]):active {
+        transform: scale(.97)
+      }
+    }
+
+    #smc-net {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 2147483000;
+      padding: calc(.55rem + env(safe-area-inset-top, 0px)) 1rem .55rem;
+      text-align: center;
+      font: 600 .875rem/1.5 system-ui, 'Noto Sans Bengali', sans-serif;
+      color: #fff;
+      background: #b81d29
+    }
+
+    #smc-net.on {
+      background: #15803d
+    }
+
+    #smc-net[hidden] {
+      display: none
+    }
+
+    @media (pointer:coarse) {
+      #ckp .q button {
+        min-height: 44px;
+        min-width: 44px
+      }
+    }
+    html, body { max-width: 100%; overflow-x: clip; }
+    @supports not (overflow: clip) { html, body { overflow-x: hidden; } }
+    .lk-link { min-height: 44px; display: inline-flex; align-items: center; padding: 6px 8px; }
+    .to-top, body:has(.pg-act) .to-top { width: 44px; height: 44px; transform: translateY(16px); }
+    .to-top.on, body:has(.pg-act) .to-top.on { transform: none; }
+    body.lock #fab-add, body.lock .to-top, body:has(#lock-ov:not([hidden])) #fab-add, body:has(#lock-ov:not([hidden])) .to-top { display: none !important; pointer-events: none !important; }

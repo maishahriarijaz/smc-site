@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="bn">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f5f5f8">
+  <meta name="description"
+    content="Shafik Math Care – Admin Control Center: Manage Courses, Curriculum, Books, Orders, Students, Live Routine, Exams, Teachers & Website CMS.">
+  <script>window.SMC_BUILD = "sites_v38-ui-ux-polished";</script>
+  <!-- paste in the console to verify which build is live -->
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <title>Shafik Math Care – Admin Panel</title>
+  <link rel="preconnect" href="https://smydddymqgurntcgnuds.supabase.co" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:ital,wght@0,400;0,500;0,600;0,700;0,800;1,600&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <!-- Content Security Policy for the admin panel. If you use a custom Supabase
+ domain, add it next to *.supabase.co in connect-src. A-01 fix: api.imgbb.com is the
+ image uploader's endpoint - without it every course banner / teacher photo / book
+ cover upload silently failed on the deployed panel. -->
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.imgbb.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://drive.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <script src="assets/js/config.js?v=38"></script>
+  <link rel="stylesheet" href="assets/css/admin.css?v=38">
+</head>
+
+<body>
+  <!-- SVG ICON SPRITE -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-menu" viewBox="0 0 24 24">
+        <path d="M4 7h16M4 12h16M4 17h16" />
+      </symbol>
+      <symbol id="i-x" viewBox="0 0 24 24">
+        <path d="M6 6l12 12M18 6L6 18" />
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="7" />
+        <path d="M21 21l-4.3-4.3" />
+      </symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24">
+        <rect x="3.5" y="3.5" width="7" height="7" rx="2" />
+        <rect x="13.5" y="3.5" width="7" height="7" rx="2" />
+        <rect x="3.5" y="13.5" width="7" height="7" rx="2" />
+        <rect x="13.5" y="13.5" width="7" height="7" rx="2" />
+      </symbol>
+      <symbol id="i-cap" viewBox="0 0 24 24">
+        <path d="M2 9.5L12 4.5l10 5-10 5-10-5z" />
+        <path d="M6 12v4.2c0 1.4 2.7 2.8 6 2.8s6-1.4 6-2.8V12M22 9.5V15" />
+      </symbol>
+      <symbol id="i-book" viewBox="0 0 24 24">
+        <path
+          d="M2.5 5.5c3.2-1.2 6.4-.8 9.5 1.2 3.1-2 6.3-2.4 9.5-1.2v13c-3.2-1.2-6.4-.8-9.5 1.2-3.1-2-6.3-2.4-9.5-1.2v-13z" />
+        <path d="M12 6.7v13" />
+      </symbol>
+      <symbol id="i-bag" viewBox="0 0 24 24">
+        <path d="M5 8h14l-1 12H6L5 8z" />
+        <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+      </symbol>
+      <symbol id="i-users" viewBox="0 0 24 24">
+        <circle cx="9" cy="8" r="3.5" />
+        <path d="M2 21a7 7 0 0 1 14 0M16 4.5a3.5 3.5 0 0 1 0 7M22 21a6 6 0 0 0-4-5.6" />
+      </symbol>
+      <symbol id="i-cal" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="17" rx="3" />
+        <path d="M3 10h18M8 2v4M16 2v4" />
+      </symbol>
+      <symbol id="i-exam" viewBox="0 0 24 24">
+        <rect x="5" y="3" width="14" height="18" rx="2.5" />
+        <path d="M8.5 8h7M8.5 12h7M8.5 16h4" />
+      </symbol>
+      <symbol id="i-board" viewBox="0 0 24 24">
+        <path d="M3 4h18M5 4v10h14V4M12 14v3M8.5 20.5L12 17l3.5 3.5" />
+      </symbol>
+      <symbol id="i-horn" viewBox="0 0 24 24">
+        <path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z" />
+        <path d="M16 8.5a4.5 4.5 0 0 1 0 7M19 6a8 8 0 0 1 0 12" />
+      </symbol>
+      <symbol id="i-cog" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="3.2" />
+        <path
+          d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24">
+        <path d="M12 5v14M5 12h14" />
+      </symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24">
+        <path d="M4 20l1-4.2L16.3 4.5a2.1 2.1 0 0 1 3 3L8 18.8 4 20z" />
+        <path d="M14.5 6.3l3.2 3.2" />
+      </symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24">
+        <path
+          d="M4 7h16M10 11v6M14 11v6M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="M5 12.5l4.5 4.5L19 7" />
+      </symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24">
+        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+        <circle cx="12" cy="12" r="3" />
+      </symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24">
+        <path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16z" />
+        <path d="M10 21h4" />
+      </symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24">
+        <rect x="4" y="10" width="16" height="11" rx="3" />
+        <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+      </symbol>
+      <symbol id="i-code" viewBox="0 0 24 24">
+        <path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 6l-3 12" />
+      </symbol>
+      <symbol id="i-dl" viewBox="0 0 24 24">
+        <path d="M12 4v12M7 11l5 5 5-5M5 20h14" />
+      </symbol>
+      <symbol id="i-star" viewBox="0 0 24 24">
+        <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />
+      </symbol>
+      <symbol id="i-taka" viewBox="0 0 24 24">
+        <path d="M7 5c2 0 3 1.2 3 3v7a4 4 0 0 0 8 0c0-2.2-1.8-3.5-4-3.5h-4M6 10h8" />
+      </symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24">
+        <rect x="9" y="9" width="11" height="11" rx="2" />
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+      </symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24">
+        <path
+          d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-2.9-.4-4.1-1L3 20.5l1.6-5.2A8.4 8.4 0 0 1 3.5 11.5 8.5 8.5 0 0 1 12 3a8.5 8.5 0 0 1 9 8.5z" />
+      </symbol>
+      <symbol id="i-Layers" viewBox="0 0 24 24">
+        <path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5" />
+      </symbol>
+      <symbol id="i-flame" viewBox="0 0 24 24">
+        <path
+          d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4.1 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+      </symbol>
+
+      <symbol id="i-cloud" viewBox="0 0 24 24">
+        <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z" />
+      </symbol>
+      <symbol id="i-image" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="18" height="18" rx="3" />
+        <circle cx="8.5" cy="8.5" r="1.5" />
+        <path d="M21 15l-5-5L5 21" />
+      </symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
+      </symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24">
+        <path d="M23 4v6h-6M1 20v-6h6" />
+        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+      </symbol>
+      <symbol id="i-paste" viewBox="0 0 24 24">
+        <rect x="8" y="2" width="8" height="4" rx="1" />
+        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+        <path d="M9 14l2 2 4-4" />
+      </symbol>
+      <symbol id="i-link" viewBox="0 0 24 24">
+        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+      </symbol>
+      <symbol id="i-more" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="1.5" />
+        <circle cx="19" cy="12" r="1.5" />
+        <circle cx="5" cy="12" r="1.5" />
+      </symbol>
+      <symbol id="i-key" viewBox="0 0 24 24">
+        <circle cx="7.5" cy="15.5" r="4.5" />
+        <path d="M21 3l-9.5 9.5M16 8l2 2M18 6l2 2" />
+      </symbol>
+      <symbol id="i-check-circle" viewBox="0 0 24 24">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+        <path d="M22 4L12 14.01l-3-3" />
+      </symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24">
+        <rect x="3" y="5" width="18" height="14" rx="3" />
+        <path d="M4 8l8 6 8-6" />
+      </symbol>
+      <symbol id="i-eye-off" viewBox="0 0 24 24">
+        <path d="M3 3l18 18" />
+        <path
+          d="M10.6 6.1A10.6 10.6 0 0 1 12 6c6.4 0 10 6 10 6a17 17 0 0 1-3.2 3.9M6.6 7.6A16.6 16.6 0 0 0 2 12s3.6 6 10 6c1.7 0 3.2-.4 4.5-1" />
+        <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+      </symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7.5v5M12 16v.01" />
+      </symbol>
+      <symbol id="i-info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 11v5M12 8v.01" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- MOBILE DRAWER OVERLAY -->
+  <div class="adm-ov" id="adm-ov"></div>
+
+  <!-- SIDEBAR NAVIGATION -->
+  <aside class="adm-sb" id="adm-sb" aria-label="Admin Sidebar">
+    <div class="sb-hd">
+      <a class="sb-logo" href="#overview" data-nav="overview">
+        <img src="assets/logo.png" alt="Shafik Math Care" width="664" height="139">
+      </a>
+      <span class="sb-badge">ADMIN</span>
+      <button class="cir sb-close" id="sb-close" type="button" aria-label="Close Menu"><svg>
+          <use href="#i-x" />
+        </svg></button>
+    </div>
+
+    <nav class="sb-sc" id="sb-nav" aria-label="Admin Modules"></nav>
+
+    <div class="sb-ft">
+      <div class="sb-prof">
+        <div class="sb-av" id="sb-av">A</div>
+        <div>
+          <b id="sb-nm">Admin</b>
+          <small>Super Admin</small>
+        </div>
+        <button class="cir" style="width:36px;height:36px;font-size:16px" id="btn-lock" type="button"
+          title="Lock Session" aria-label="Lock Session">
+          <svg>
+            <use href="#i-lock" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="adm-main">
+    <header class="adm-top" id="adm-top">
+      <button class="cir mob-MenuBtn" id="btn-menu" type="button" aria-label="Open Menu"><svg>
+          <use href="#i-menu" />
+        </svg></button>
+      <div class="top-ttl">
+        <img src="assets/logo.png" alt="Shafik Math Care" width="664" height="139">
+        <h1 id="top-title">ড্যাশবোর্ড</h1>
+        <small id="top-sub">Shafik Math Care কন্ট্রোল প্যানেল</small>
+      </div>
+
+      <label class="top-srch" aria-label="Global Admin Search">
+        <svg>
+          <use href="#i-search" />
+        </svg>
+        <input id="g-srch" type="search" placeholder="খুঁজুন" autocomplete="off">
+        <kbd>⌘K</kbd>
+      </label>
+
+      <div class="top-sp"></div>
+      <div class="top-actions">
+        <button class="cir mob-SearchBtn" id="btn-mob-search" type="button" aria-label="Search"><svg>
+            <use href="#i-search" />
+          </svg></button>
+        <button class="abtn sm" id="btn-quick-add" type="button"><svg>
+            <use href="#i-plus" />
+          </svg><span>নতুন যোগ</span></button>
+        <button class="cir" id="btn-notifs" type="button" aria-label="Notifications">
+          <svg>
+            <use href="#i-bell" />
+          </svg>
+          <i class="dot" id="notif-dot"></i>
+        </button>
+      </div>
+    </header>
+
+    <main class="adm-pg" id="adm-pg" aria-live="polite"></main>
+  </div>
+
+  <!-- MOBILE QUICK NAVIGATION BAR -->
+  <nav class="mob-bar" id="mob-bar" aria-label="Mobile Quick Navigation">
+    <button type="button" data-nav="overview" class="on"><svg>
+        <use href="#i-grid" />
+      </svg><span>আজ</span></button>
+    <button type="button" data-nav="courses"><svg>
+        <use href="#i-cap" />
+      </svg><span>কোর্স</span></button>
+    <button type="button" data-nav="books"><svg>
+        <use href="#i-book" />
+      </svg><span>বই</span></button>
+    <button type="button" data-nav="orders"><svg>
+        <use href="#i-bag" />
+      </svg><span>অর্ডার</span><em id="mob-ord-cnt" class="mob-badge" style="display:none">0</em></button>
+    <button type="button" data-nav="settings"><svg>
+        <use href="#i-cog" />
+      </svg><span>সেটিংস</span></button>
+  </nav>
+
+  <!-- MODAL SHEET & OVERLAY -->
+  <div class="sh-ov" id="sh-ov"></div>
+  <section class="sheet" id="sh" role="dialog" aria-modal="true" aria-labelledby="sht">
+    <div class="grip"></div>
+    <button class="sx" id="sh-x" type="button" aria-label="Close"><svg>
+        <use href="#i-x" />
+      </svg></button>
+    <h3 id="sht"></h3>
+    <div id="shb"></div>
+  </section>
+
+  <!-- ADMIN LOCK SCREEN OVERLAY -->
+  <section class="lock-ov" id="lock-ov" aria-labelledby="lk-title">
+    <div class="lock-card" tabindex="-1">
+      <header class="lk-cap">
+        <img src="assets/logo-stacked-light.png" alt="Shafik Math Care" class="lk-logo" width="478" height="319">
+      </header>
+      <div class="lk-body">
+        <h2 class="lk-h" id="lk-title">অ্যাডমিন লগইন</h2>
+        <p class="lk-p">আপনার অ্যাডমিন অ্যাকাউন্ট দিয়ে প্রবেশ করুন।</p>
+        <!-- Always-present live region; the note inside appears only when there is something to say (error, info, success, checking). -->
+        <div role="status" aria-live="polite">
+          <div class="lk-note" id="lock-note" data-tone="info" hidden>
+            <i class="lk-ic" aria-hidden="true"><svg class="t-error">
+                <use href="#i-alert" />
+              </svg><svg class="t-info">
+                <use href="#i-info" />
+              </svg><svg class="t-ok">
+                <use href="#i-check-circle" />
+              </svg><b class="t-busy"></b></i>
+            <span id="lock-msg"></span>
+          </div>
+        </div>
+        <!-- The panel signs in with e-mail + password OR Google. The PUBLIC site stays Google-only.
+ A new e-mail sign-up works only while the address is in public.admin_login_emails (sql/step34);
+ the server still verifies that the profile role is 'admin' before anything unlocks. -->
+        <form class="lk-form" id="lock-ep" autocomplete="on" novalidate>
+          <div class="lk-f">
+            <label for="lk-em">ইমেইল</label>
+            <div class="lk-in">
+              <svg class="lk-i" aria-hidden="true">
+                <use href="#i-mail" />
+              </svg>
+              <input id="lk-em" name="email" type="email" inputmode="email" required autocomplete="username"
+                autocapitalize="off" autocorrect="off" spellcheck="false">
+            </div>
+          </div>
+          <div class="lk-f lk-f-pw">
+            <label for="lk-pw">পাসওয়ার্ড</label>
+            <div class="lk-in">
+              <svg class="lk-i" aria-hidden="true">
+                <use href="#i-lock" />
+              </svg>
+              <input id="lk-pw" name="password" type="password" required autocomplete="current-password"
+                enterkeyhint="go">
+              <button type="button" class="lk-eye" id="lk-eye" aria-label="পাসওয়ার্ড দেখান" aria-pressed="false"><svg
+                  class="e-show" aria-hidden="true">
+                  <use href="#i-eye" />
+                </svg><svg class="e-hide" aria-hidden="true">
+                  <use href="#i-eye-off" />
+                </svg></button>
+            </div>
+            <small class="lk-caps" id="lk-caps" hidden>Caps Lock চালু আছে</small>
+            <button type="button" class="lk-link" id="lk-forgot">পাসওয়ার্ড ভুলে গেছেন?</button>
+          </div>
+          <button class="rb f lk-submit" id="lock-ep-go" type="submit"><i class="lk-spin" aria-hidden="true"></i><span
+              id="lock-ep-go-t">প্রবেশ করুন</span></button>
+        </form>
+        <div class="lk-or" id="lock-or"><span>অথবা</span></div>
+        <button class="lk-g" id="lock-google" type="button"><svg viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#EA4335"
+              d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.5 17.7 9.5 24 9.5z" />
+            <path fill="#4285F4"
+              d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z" />
+            <path fill="#FBBC05"
+              d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z" />
+            <path fill="#34A853"
+              d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z" />
+          </svg><i class="lk-spin" aria-hidden="true"></i><span id="lock-google-t">Google দিয়ে প্রবেশ
+            করুন</span></button>
+        <p class="lk-switch" id="lock-switch"><button type="button" class="lk-link" id="lk-mode">প্রথমবার? সাইন আপ
+            করুন</button></p>
+        <p class="lk-hint" id="lock-hint"><svg aria-hidden="true">
+            <use href="#i-lock" />
+          </svg><span>প্রবেশের পর সার্ভার আপনার অ্যাডমিন অনুমতি যাচাই করে।</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/admin.js?v=38"></script>
+
+  <link rel="stylesheet" href="assets/css/ux.css?v=38">
+  <script src="assets/js/ux.js?v=38"></script>
+</body>
+
+</html>

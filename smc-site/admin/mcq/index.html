@@ -1,0 +1,1773 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>MCQ অ্যাডমিন — পরীক্ষা ব্যবস্থাপনা</title>
+<script>window.SMC_BUILD = "sites_v38-ui-ux-polished";</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700&display=swap" rel="stylesheet">
+<script>
+window.SMC_CONFIG = { url: "https://smydddymqgurntcgnuds.supabase.co", anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNteWRkZHltcWd1cm50Y2dudWRzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQyMDMzMzIsImV4cCI6MjEwOTc3OTMzMn0.zyM17prJsMm4dgQpICJooTfFwX6ZQ7gooNqzspa2kKs" };
+var SMC = window.SMC_CONFIG || {};
+function isSupabaseConfigured(c) {
+  return !!(c && /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(String(c.url || "").trim()) && c.anonKey && !/YOUR-PROJECT-REF|YOUR_SUPABASE_ANON_KEY/i.test(String(c.url) + String(c.anonKey)));
+}
+(function () {
+  if (isSupabaseConfigured(SMC)) return; /* configured: normal MCQ admin */
+  window.stop();
+  document.documentElement.innerHTML = '<head><meta charset="utf-8"><title>কনফিগারেশন নেই</title></head><body style="font-family:system-ui;padding:32px;max-width:520px;margin:auto"><h1>MCQ অ্যাডমিন কনফিগার করা হয়নি</h1><p>admin/mcq/index.html ফাইলের <code>window.SMC_CONFIG</code>-এ আসল Supabase URL ও anonKey বসানো হয়নি।</p></body>';
+  throw new Error("SMC MCQ admin: missing SMC_CONFIG (Supabase url/anonKey) — CFG-01");
+})();
+(function () {
+  try {
+    if (window.top !== window.self) window.top.location.replace(window.self.location.href);
+  } catch (e) {
+    document.documentElement.style.display = "none";
+    throw new Error("SMC MCQ admin: framing blocked (SEC-03)");
+  }
+})();
+</script>
+<style>
+:root{--bg:#f3f4f9;--cd:#fff;--tx:#141832;--mu:#667089;--ln:#e3e6f0;--sf:#eef0f8;--pr:#1a2260;--prt:#fff;--gd:#b8923f;--gdt:#8a6a22;--gs:#f6eed8;--ok:#12805c;--okb:#e0f4ea;--er:#c2362b;--eb:#fdeceb;--wa:#b36b00;--sb:#0d1236;
+--sh:0 0 0 1px #141a4a0f,0 1px 2px #141a4a0d,0 16px 32px -18px #141a4a40;--sv:serif;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#080b1d;--cd:#10163a;--tx:#eceefb;--mu:#98a0c4;--ln:#232b58;--sf:#192052;--pr:#d9b866;--prt:#1a1405;--gd:#d9b866;--gdt:#e6c982;--gs:#2a2748;--ok:#4cd6a0;--okb:#123a33;--er:#ff8f85;--eb:#3b1c24;--wa:#f5b05c;--sb:#060919;--sh:0 0 0 1px #ffffff0f,0 16px 32px -18px #000c}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;scrollbar-width:thin;scrollbar-color:var(--ln) transparent}
+body{margin:0;color:var(--tx);font:15px/1.6 "Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;background:radial-gradient(900px 320px at 75% -140px,color-mix(in srgb,var(--gd) 16%,transparent),transparent),var(--bg);-webkit-font-smoothing:antialiased}
+::selection{background:color-mix(in srgb,var(--gd) 35%,transparent)}
+[hidden]{display:none!important}button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+h1,h2,.qn,.fs b,.tile b,.ring b{font-family:"Noto Serif Bengali",Georgia,serif}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--gd) 60%,transparent);outline-offset:2px;border-radius:10px}
+.mk{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#e2c373,#a67c2e);color:#241a05;display:grid;place-items:center;font:700 1.15rem "Noto Serif Bengali",Georgia,serif;box-shadow:inset 0 1px 0 #fff7,0 6px 14px -6px #a67c2e;flex:none}
+/* gate */
+#gate{min-height:100dvh;display:grid;grid-template-columns:1.05fr 1fr}
+.gl{position:relative;color:#fff;padding:56px;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;background:radial-gradient(520px 320px at 15% 8%,#b8923f40,transparent),radial-gradient(circle,#ffffff1c 2px,transparent 2.6px) 0 0/36px 36px,#0d1236}
+.gl h2{font-size:2.1rem;line-height:1.3;margin:10px 0 0;max-width:15ch}.gl p{margin:0;color:#aab2d8;max-width:34ch}
+.gr{display:grid;place-items:center;padding:24px}
+.gb{width:100%;max-width:400px;background:var(--cd);border-radius:22px;padding:32px 28px;box-shadow:var(--sh)}.gb .mk{display:none;margin-bottom:16px}
+.gb h1{margin:0 0 6px;font-size:1.5rem}.gb p{margin:0 0 20px;color:var(--mu)}
+.bb{width:30px;height:30px;border-radius:50%;border:2px solid var(--tx);display:inline-grid;place-items:center;font-weight:700;font-size:.78rem;background:none;flex:none;transition:.15s}
+.bb.on{background:var(--pr);border-color:var(--pr);color:var(--prt)}.bb.ok{background:var(--ok);border-color:var(--ok);color:#fff}.bb.big{width:44px;height:44px;font-size:1.05rem}
+input[type=text],input[type=password],input[type=number],textarea{width:100%;padding:12px 14px;border:1.5px solid var(--ln);border-radius:12px;background:var(--bg);resize:vertical;transition:.15s}
+input:focus,textarea:focus{border-color:var(--gd);outline:0;background:var(--cd);box-shadow:0 0 0 4px color-mix(in srgb,var(--gd) 18%,transparent)}
+label.l{display:block;font-size:.84rem;font-weight:600;margin:16px 0 6px}label.l small{font-weight:400;color:var(--mu)}
+.bt{display:inline-flex;align-items:center;gap:8px;justify-content:center;border:0;border-radius:12px;background:var(--pr);color:var(--prt);font-weight:600;padding:11px 18px;transition:.15s;box-shadow:inset 0 1px 0 #ffffff2e,0 8px 16px -8px color-mix(in srgb,var(--pr) 80%,transparent)}
+.bt:hover{filter:brightness(1.12);transform:translateY(-1px)}.bt:active{transform:scale(.97)}.bt:disabled{opacity:.4;pointer-events:none;box-shadow:none}
+.bt.g{background:var(--sf);color:var(--tx);box-shadow:none}.bt.g:hover{background:var(--gs)}.bt.w{width:100%;margin-top:16px;padding:13px}
+.ib{border:0;background:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--mu);transition:.15s}.ib:hover{background:var(--gs);color:var(--gdt)}.ib.d:hover{background:var(--eb);color:var(--er)}
+.er{color:var(--er);font-weight:600;min-height:1.5em;margin-top:8px}.shk{animation:shk .3s}@keyframes shk{30%{transform:translateX(-6px)}70%{transform:translateX(6px)}}
+/* shell */
+#app{display:grid;grid-template-columns:268px 1fr;min-height:100dvh}
+aside{position:sticky;top:0;height:100dvh;padding:22px 16px;display:flex;flex-direction:column;gap:4px;background:var(--sb);color:#aab2d8;border-right:1px solid #ffffff0d}
+.lg{display:flex;align-items:center;gap:12px;padding:2px 8px 26px}.lg b{display:block;color:#fff;line-height:1.25}.lg small{color:#7f89b8;font-size:.78rem}
+#nav{display:contents}#nav button,.sf a,.sf button{position:relative;display:flex;align-items:center;gap:13px;padding:11px 14px;border:0;background:none;border-radius:12px;color:#9aa3cf;font-weight:500;text-decoration:none;text-align:left;width:100%;transition:.15s}
+#nav button:hover,.sf a:hover,.sf button:hover{background:#ffffff0f;color:#fff}
+#nav button.on{background:#ffffff14;color:#fff;font-weight:600}#nav button.on .ic{color:#e2c373}#nav button.on:before{content:"";position:absolute;left:-16px;top:10px;bottom:10px;width:4px;border-radius:0 4px 4px 0;background:#e2c373}
+.sf{margin-top:auto;display:grid;gap:2px;border-top:1px solid #ffffff12;padding-top:12px}
+main{padding:38px 46px 70px;width:100%;max-width:1180px}
+.tp{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:26px;flex-wrap:wrap}.tp h1{margin:0;font-size:1.85rem;line-height:1.25;letter-spacing:-.01em}.hd{margin:4px 0 0;color:var(--mu)}
+.sf2{background:var(--cd);border-radius:20px;box-shadow:var(--sh);margin-bottom:20px;overflow:hidden}.sf2>*+*{border-top:1px solid var(--ln)}.pd{padding:20px 22px}
+h2{font-size:1.05rem;margin:0 0 4px}.mu{color:var(--mu);font-size:.9rem}.row{display:flex;gap:10px;flex-wrap:wrap}
+.g2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}.stk{position:sticky;top:28px}
+.tl{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.tile{display:flex;gap:14px;align-items:center;background:var(--cd);border-radius:18px;padding:16px 18px;box-shadow:var(--sh)}.tile b{display:block;font-size:1.55rem;line-height:1.15}.tile small{color:var(--mu)}
+.ti{width:46px;height:46px;border-radius:14px;background:var(--gs);color:var(--gdt);display:grid;place-items:center;flex:none}
+.stp{display:flex;align-items:center;gap:14px;width:100%;padding:16px 22px;border:0;background:none;text-align:left;transition:.15s}.stp:hover{background:var(--sf)}.stp.dn b{text-decoration:line-through;color:var(--mu)}.stp div{flex:1}
+.pb{height:8px;background:var(--sf);border-radius:8px;overflow:hidden;margin-top:10px}.pb i{display:block;height:100%;background:linear-gradient(90deg,var(--gd),#e6c982);border-radius:8px;transition:width .5s}
+.ds{display:flex;align-items:center;gap:12px;margin:9px 0;font-size:.86rem}.ds .pb{flex:1;margin:0}.ds span:first-child{width:70px;color:var(--mu)}
+.rg{display:flex;align-items:center;gap:20px}.ring{--p:0;width:96px;height:96px;border-radius:50%;background:conic-gradient(var(--gd) calc(var(--p)*1%),var(--sf) 0);display:grid;place-items:center;position:relative;flex:none}.ring:before{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--cd)}.ring b{position:relative;font-size:1.3rem}
+.tools{display:flex;gap:12px;margin-bottom:16px;align-items:center}.sr{flex:1;position:relative}.sr .ic{position:absolute;left:14px;top:13px;color:var(--mu)}.sr input{padding-left:44px;background:var(--cd);box-shadow:var(--sh);border-color:transparent}
+.cnt{white-space:nowrap}
+.qc{display:flex;gap:16px;padding:20px 22px;transition:background .15s}.qc:hover{background:color-mix(in srgb,var(--sf) 55%,transparent)}.qn{font-size:1.4rem;color:var(--gd);width:34px;text-align:right;flex:none;line-height:1.2}.qb{flex:1;min-width:0}.qb p{margin:0 0 12px;font-weight:600;font-size:1.02rem;overflow-wrap:anywhere}
+.ch{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}.ch span{display:flex;gap:9px;align-items:center;font-size:.9rem;color:var(--mu);overflow-wrap:anywhere;padding:5px 10px 5px 6px;border-radius:999px}.ch span.ok{color:var(--ok);font-weight:600;background:var(--okb)}.ch .bb{width:24px;height:24px;font-size:.68rem;border-width:1.5px}
+.ac{display:flex;flex-direction:column;opacity:.5;transition:.15s}.qc:hover .ac,.qc:focus-within .ac{opacity:1}
+.em{text-align:center;padding:56px 24px}.em .ic{width:38px;height:38px;color:var(--gd)}.em h2{margin:14px 0 4px;font-size:1.2rem}.em .row{justify-content:center;margin-top:20px}
+.sg{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.sg button{border:1.5px solid var(--ln);background:none;border-radius:999px;padding:6px 16px;font-weight:600;color:var(--mu);transition:.15s}.sg button:hover{border-color:var(--gd)}.sg button.on{background:var(--pr);border-color:var(--pr);color:var(--prt)}
+.stz{display:flex;align-items:center;gap:8px}.stz input{width:90px;text-align:center;font-weight:700}.stz button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--ln);background:none;font-size:1.25rem;font-weight:700}.stz button:hover{border-color:var(--gd)}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 22px;cursor:pointer}.tg small{display:block;color:var(--mu)}.tg input{position:absolute;opacity:0}
+.tg i{width:46px;height:28px;border-radius:99px;background:var(--ln);position:relative;transition:.2s;flex:none}.tg i:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:.2s}
+.tg input:checked+i{background:var(--ok)}.tg input:checked+i:after{transform:translateX(18px)}.tg input:focus-visible+i{outline:3px solid color-mix(in srgb,var(--gd) 60%,transparent)}
+.pv{background:var(--gs);border-radius:20px;padding:20px 22px;margin-bottom:20px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gd) 25%,transparent)}.pv h2{color:var(--gdt)}.pv ul{margin:10px 0 0;padding-left:20px}.pv li{margin:3px 0}
+.rr{display:flex;align-items:center;gap:14px;padding:14px 22px}.rm{flex:1;min-width:0}.rm b,.rm small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rm small{color:var(--mu)}.rs{width:140px;text-align:right}.rs .pb{margin:6px 0 0}
+.rs.lo .pb i{background:var(--er)}.rs.md .pb i{background:var(--wa)}
+.ov{position:fixed;inset:0;background:#070a1ab3;backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}.ov.on{display:flex}
+.sh{background:var(--cd);border-radius:22px;width:100%;max-width:580px;max-height:92dvh;overflow:auto;padding:24px;animation:up .22s;box-shadow:0 30px 60px -20px #000a}@keyframes up{from{transform:translateY(28px);opacity:0}}
+.mh{display:flex;justify-content:space-between;align-items:center}.mh h2{font-size:1.25rem;margin:0}.mf{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+.or{display:flex;align-items:center;gap:12px;margin-bottom:10px}.or .bb.on{background:var(--ok);border-color:var(--ok);color:#fff}
+#ts{position:fixed;left:50%;bottom:32px;transform:translate(-50%,20px);background:#0d1236;color:#fff;padding:12px 18px;border-radius:14px;display:flex;gap:16px;align-items:center;opacity:0;pointer-events:none;transition:.25s;z-index:30;font-weight:600;max-width:92vw;box-shadow:0 18px 40px -12px #000a,inset 0 0 0 1px #ffffff1a}
+#ts.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}#ts button{background:none;border:0;color:#e2c373;font-weight:700}
+.dz{display:block;border:2px dashed var(--ln);border-radius:14px;padding:20px;text-align:center;color:var(--mu);cursor:pointer;transition:.15s}.dz:hover{border-color:var(--gd);color:var(--gdt);background:var(--gs)}
+/* tablet: icon rail */
+@media(max-width:1099px){#app{grid-template-columns:84px 1fr}aside{padding:18px 12px;align-items:center}.lg{padding:0 0 22px}.lg div,#nav button span,.sf span{display:none}#nav button,.sf a,.sf button{justify-content:center;padding:13px 0;width:56px}#nav button.on:before{left:-12px}
+main{padding:30px 28px 60px}.g2{grid-template-columns:1fr}.stk{position:static}.tl{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:860px){#gate{grid-template-columns:1fr}.gl{display:none}.gb{box-shadow:none;background:none;padding:8px}.gb .mk{display:grid}}
+/* phone: bottom bar */
+@media(max-width:760px){#app{grid-template-columns:1fr}aside{position:fixed;inset:auto 10px calc(10px + env(safe-area-inset-bottom)) 10px;height:auto;flex-direction:row;padding:6px;z-index:10;border-radius:20px;border:1px solid #ffffff1a;justify-content:space-around;box-shadow:0 18px 40px -10px #000a}
+.lg,.sf{display:none}#nav button{flex-direction:column;gap:2px;font-size:.68rem;padding:8px 2px;flex:1;width:auto}#nav button span{display:block}#nav button.on:before{display:none}#nav button.on{background:#ffffff1c}
+main{padding:22px 16px 120px}.tp h1{font-size:1.5rem}.tp{align-items:center}.ov{align-items:flex-end;padding:0}.sh{border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}.sh:before{content:"";display:block;width:40px;height:4px;border-radius:4px;background:var(--ln);margin:-8px auto 12px}
+.qc{flex-wrap:wrap;padding:16px}.qn{display:none}.qb{flex-basis:100%}.ac{flex-direction:row;opacity:1;width:100%;justify-content:flex-end;border-top:1px solid var(--ln);padding-top:8px;margin-top:2px}
+.tl{gap:12px}.tile{padding:14px}.ti{width:40px;height:40px}.tile b{font-size:1.3rem}.rs{width:92px}.rg{gap:14px}#ts{bottom:104px}.tools{flex-wrap:wrap}.sr{flex-basis:100%}.tp .bt span{display:inline}.pd{padding:18px}.tg{padding:16px 18px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style>
+select,input[type=datetime-local]{width:100%;padding:12px 14px;border:1.5px solid var(--ln);border-radius:12px;background:var(--bg);transition:.15s}
+select:focus,input[type=datetime-local]:focus{border-color:var(--gd);outline:0;background:var(--cd)}
+.fx{gap:12px}.fx>div{flex:1;min-width:140px}
+.chip{padding:3px 12px;border-radius:99px;font-size:.78rem;font-weight:700;background:var(--sf);color:var(--mu);white-space:nowrap}.chip.open{background:var(--okb);color:var(--ok)}.chip.live{background:var(--eb);color:var(--er)}.chip.soon{background:var(--gs);color:var(--gdt)}
+.code{font:700 2.4rem/1.2 "Noto Serif Bengali",serif;letter-spacing:.2em;color:var(--gdt);margin:8px 0}
+.opt{display:block;width:100%;text-align:left;margin-top:8px;padding:11px 14px;border:1.5px solid var(--ln);border-radius:12px;background:none}.opt.on{border-color:var(--gd);background:var(--gs)}
+@media(max-width:760px){#nav button{font-size:.6rem}}
+</style>
+<style id="v2">
+@property --p{syntax:"<number>";inherits:false;initial-value:0}
+body{background:var(--bgi) fixed,var(--bg)}
+h1,h2,.qn,.fs b,.tile b,.ring b,.gl h2{font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;letter-spacing:-.015em}
+.tp h1{font-size:clamp(1.8rem,3.2vw,2.6rem);font-weight:700;line-height:1.15}
+.sf2,.tile,.pv,.gb,.sr input,.sh{background:color-mix(in srgb,var(--cd) 76%,transparent);border:1px solid var(--bd);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3)}
+.sf2{border-radius:26px}.tile{border-radius:24px;transition:transform .3s cubic-bezier(.2,.8,.2,1)}.tile:hover{transform:translateY(-3px)}
+.pv{background:color-mix(in srgb,var(--gs) 82%,transparent)}
+.ti{border-radius:50%;background:var(--sf);color:var(--tx)}
+.bt{border-radius:999px}.bt.g{background:color-mix(in srgb,var(--cd) 70%,transparent);box-shadow:inset 0 0 0 1px var(--ln)}
+input[type=text],input[type=password],input[type=number],textarea,select,input[type=datetime-local]{border-radius:16px}
+.rr{transition:background .2s}.rr:hover{background:color-mix(in srgb,var(--sf) 60%,transparent)}
+.pb i{transition:width .9s cubic-bezier(.2,.8,.2,1)}.ring{transition:--p 1.1s cubic-bezier(.2,.8,.2,1)}
+.chip.live:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:6px;animation:pls 1.4s infinite}
+@keyframes pls{50%{opacity:.25;transform:scale(.7)}}
+@keyframes fxin{from{opacity:0;transform:translateY(22px) scale(.985);filter:blur(8px)}}
+@keyframes rin{from{opacity:0;transform:translateX(-18px) scale(.8)}}
+@keyframes pop{from{opacity:0;transform:translateY(26px) scale(.95)}}
+#ind{position:absolute;left:0;top:0;border-radius:999px;background:var(--gd);z-index:0;box-shadow:0 8px 20px -6px color-mix(in srgb,var(--gd) 80%,transparent);transition:transform .55s cubic-bezier(.34,1.45,.64,1),width .3s,height .3s}
+#nav button.on{background:none;color:#12141a}#nav button.on .ic{color:#12141a}#nav button.on:before{display:none}
+#nav button,.sf a,.sf button{z-index:1}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}::view-transition-old(root){z-index:1}::view-transition-new(root){z-index:9999}
+.thm2{display:none}
+/* desktop + tablet: floating dark rail, no top switch bar */
+@media(min-width:761px){
+#app{grid-template-columns:1fr!important}
+aside{position:fixed;left:16px;top:50%;transform:translateY(-50%);height:auto;width:64px;padding:12px 10px;gap:6px;align-items:center;border-radius:32px;background:var(--sb);border:1px solid #ffffff14;box-shadow:0 26px 50px -18px #000a;z-index:15}
+.lg{padding:2px 0 10px}.lg div{display:none}
+#nav button,.sf a,.sf button{width:44px;height:44px;padding:0;justify-content:center;border-radius:50%}
+#nav button span,.sf span{display:none}
+#nav button:hover:not(.on),.sf a:hover,.sf button:hover{background:#ffffff1a}
+.sf{margin-top:6px;border-top:1px solid #ffffff1a;padding-top:10px;justify-items:center;width:100%}
+@media(hover:hover){#nav button[data-tip]:after,.sf [data-tip]:after{content:attr(data-tip);position:absolute;left:58px;top:50%;transform:translate(-6px,-50%);background:var(--sb);color:#fff;font-size:.8rem;font-weight:600;padding:6px 12px;border-radius:999px;white-space:nowrap;opacity:0;pointer-events:none;transition:.2s;box-shadow:0 8px 20px -6px #0009}
+#nav button:hover:after,.sf [data-tip]:hover:after{opacity:1;transform:translate(0,-50%)}}
+main{padding:38px 44px 70px 108px;margin:0 auto}
+.sh{animation:pop .4s cubic-bezier(.2,1.2,.3,1)}
+}
+/* phone: simpler - bottom pill, light motion, no blur */
+@media(max-width:760px){
+aside{border-radius:999px;padding:6px;inset:auto 12px calc(12px + env(safe-area-inset-bottom)) 12px}
+#nav button{width:auto;height:46px;flex:1;flex-direction:row;border-radius:999px;padding:0}#nav button span{display:none}
+main{padding:20px 14px 120px}.tp h1{font-size:1.6rem}
+.thm2{display:grid}
+.sf2,.tile,.pv,.gb,.sr input{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--cd)}
+.sf2{border-radius:22px}.tile:hover{transform:none}
+@keyframes fxin{from{opacity:0;transform:translateY(10px)}}
+}
+</style>
+<style id="lg">
+.gl{overflow:hidden;gap:14px;background:radial-gradient(circle,#ffffff14 1.5px,transparent 2px) 0 0/32px 32px,linear-gradient(160deg,#0d1236,#0a0d12 70%)}
+.gl>*{position:relative;z-index:1}
+.orb{position:absolute!important;z-index:0!important;border-radius:50%;filter:blur(70px);opacity:.55;animation:drift 16s ease-in-out infinite alternate}
+.o1{width:380px;height:380px;background:#f5b82e;top:-120px;right:-100px}.o2{width:340px;height:340px;background:#3b4de0;bottom:-120px;left:-80px;animation-delay:-8s}
+@keyframes drift{to{transform:translate(-50px,60px) scale(1.15)}}
+.gl .mk{margin-bottom:auto}
+.gl h2{font-size:clamp(2rem,3.4vw,3rem);max-width:13ch;color:#fff;font-weight:700}
+.gm{display:grid;gap:12px;max-width:340px;margin-top:10px}
+.gc{background:#ffffff14;border:1px solid #ffffff22;backdrop-filter:blur(14px);border-radius:20px;padding:14px 16px;color:#fff;display:grid;gap:4px;animation:flt 6s ease-in-out infinite alternate}
+.gc small{color:#aab2d8}.gc .pb{background:#ffffff1f;margin-top:6px}.gc.g2c{margin-left:36px;animation-delay:-3s}.gc.g2c b{font-size:1.5rem}
+@keyframes flt{to{transform:translateY(-8px)}}
+.gf{display:flex;gap:8px;flex-wrap:wrap}.gf span{font-size:.8rem;font-weight:600;padding:5px 12px;border-radius:99px;background:#ffffff12;color:#cfd5f0;border:1px solid #ffffff1a}
+.gb{max-width:420px;padding:36px 30px;border-radius:30px}
+.pwr{position:relative}.pwr input{padding-right:50px}.pwr .ib{position:absolute;right:6px;top:6px}
+.cl{color:var(--wa);font-size:.82rem;font-weight:600;margin-top:6px}
+.dv{display:flex;align-items:center;gap:12px;color:var(--mu);font-size:.82rem;margin:18px 0 4px}.dv:before,.dv:after{content:"";flex:1;height:1px;background:var(--ln)}
+.bt.dm{width:100%;margin-top:10px;padding:13px;background:linear-gradient(135deg,#f8cd5c,#f0a81c);color:#1a1405;box-shadow:inset 0 1px 0 #fff8,0 12px 24px -10px #f0a81c}
+.dn{font-size:.8rem;color:var(--mu);text-align:center;margin:10px 0 0}
+@media(max-width:860px){.gb{max-width:440px}}
+</style>
+<style id="v3">
+input[type=date],input[type=time]{width:100%;padding:12px 14px;border:1.5px solid var(--ln);border-radius:16px;background:var(--bg);transition:.15s}
+input[type=date]:focus,input[type=time]:focus{border-color:var(--gd);outline:0;background:var(--cd)}
+.chip.pre{background:var(--gs);color:var(--gdt)}.chip.draft{background:var(--sf);color:var(--mu)}
+.cov{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-bottom:6px}
+.cc{display:grid;gap:4px;text-align:left;padding:16px 18px;border-radius:22px;border:1.5px solid var(--ln);background:color-mix(in srgb,var(--cd) 76%,transparent);transition:.2s}.cc b{font-size:1.1rem}.cc span{color:var(--mu);font-size:.82rem;line-height:1.5}.cc.on{border-color:var(--gd);background:var(--gs)}.cc:hover{transform:translateY(-2px)}
+.gh{display:flex;align-items:baseline;gap:12px;margin:24px 4px 10px;flex-wrap:wrap}.gh h2{font-size:1.25rem;margin:0}
+.modal .tg,.sh .tg{padding:14px 0}
+</style>
+<style>.cg6{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}.cc6{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:14px;text-align:left;padding:16px;border:1px solid var(--ln);border-radius:18px;background:var(--cd);color:var(--tx);font:inherit;cursor:pointer;min-height:110px}.cc6:active{transform:scale(.98)}.cc6 b{font-size:1.15rem}.cc6 small{color:var(--mu)}.cn6{font-size:1.6rem;font-weight:700;line-height:1}.cn6 small{font-size:.8rem;font-weight:500}.cc6.add{border-style:dashed;background:transparent;justify-content:center;align-items:center;text-align:center}.cc6.add svg{width:24px;height:24px}.bk6{margin:0 0 10px;font-weight:600}.st6{margin-top:12px}.q6n{display:block;color:var(--mu);font-size:.8rem;margin-bottom:4px}.pl6{margin-top:12px;display:flex;flex-direction:column;gap:10px}.pp6{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:16px;border:1px solid var(--ln);border-radius:16px;background:var(--cd);color:var(--tx);font:inherit;text-align:left;cursor:pointer}.pp6 span:first-child{display:flex;flex-direction:column}.pp6 b{font-size:1.08rem}.pp6 small,.sc6{color:var(--mu)}.sc6{font-size:1.4rem}.tb6{margin-bottom:6px}.tr6{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.ab6{display:flex;gap:10px}.ab6 .bt{flex:1;justify-content:center;white-space:nowrap}.mq6{border:1px solid var(--ln);border-radius:16px;background:var(--cd);padding:14px;margin-top:10px}.mh6{display:flex;justify-content:space-between;align-items:center}.mh6>b{color:var(--mu);font-size:.85rem}.mq6>p{font-size:1.02rem;font-weight:600;line-height:1.5;margin:6px 0 10px}.po6{display:flex;align-items:center;gap:10px;border:1px solid var(--ln);border-radius:12px;padding:8px 10px;margin-top:6px;font-size:.95rem}.po6.ok{border-color:#1a9d6c;background:#1a9d6c1a}.pe6{margin-top:8px;font-size:.85rem;color:var(--mu)}.nm6{display:inline-flex;gap:0}.tb6{position:sticky;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:6;padding:8px 0;margin:0;background:var(--bg)}#main{padding-bottom:130px}</style>
+<style id="v4">
+.flow{display:flex;gap:4px;overflow-x:auto;margin:0 0 22px;padding:6px;border-radius:999px;background:color-mix(in srgb,var(--cd) 76%,transparent);border:1px solid var(--bd);scrollbar-width:none}
+.flow::-webkit-scrollbar{display:none}
+.flow button{display:flex;align-items:center;gap:8px;border:0;background:none;padding:5px 14px 5px 5px;border-radius:999px;white-space:nowrap;font-weight:600;color:var(--mu);flex:none}
+.flow button .bb{width:26px;height:26px;font-size:.72rem;border-width:1.5px}
+.flow button.dn{color:var(--tx)}
+.flow button.nx{box-shadow:inset 0 0 0 1.5px var(--gd)}
+.flow button.cur{background:var(--gd);color:#1a1405}
+.flow button.cur .bb{border-color:#1a1405;color:#1a1405;background:none}
+.flow i{align-self:center;font-style:normal;color:var(--mu)}
+.stp.nx{background:var(--gs)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:.76rem;font-weight:700;padding:3px 12px;border-radius:99px;background:var(--gs);color:var(--gdt);margin:0 0 8px}
+.tag.bad{background:var(--eb);color:var(--er)}
+.sg.sub button{padding:4px 14px;font-size:.84rem}
+.pv .bt{margin-top:2px}
+.ch2{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.ch2 h2{font-size:1.3rem;margin:0}
+.lb{font-size:.82rem;font-weight:700;color:var(--mu);margin:0 0 12px;letter-spacing:.02em}
+.subg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.sb{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:20px;border:1.5px solid var(--ln);background:color-mix(in srgb,var(--cd) 70%,transparent);transition:.2s;text-align:left}
+.sb.on{border-color:var(--gd);background:var(--gs)}
+.sbh{display:flex;justify-content:space-between;align-items:center;gap:8px}.sbh b{font-size:1.02rem;overflow-wrap:anywhere}.sbh .ib{width:30px;height:30px;flex:none}
+.sbn{font-size:2.1rem;font-weight:700;line-height:1;color:var(--gdt)}.sbn small{font-size:.82rem;font-weight:500;color:var(--mu);margin-left:6px}
+.sb .row{gap:8px;flex-wrap:nowrap}.sb .bt{padding:8px 10px;font-size:.88rem;flex:1}
+.sb .bt .ic{width:17px;height:17px}
+.sb.add{align-items:center;justify-content:center;border-style:dashed;color:var(--mu);font-weight:600;min-height:140px;flex-direction:row;gap:8px}
+.sb.add:hover{border-color:var(--gd);color:var(--gdt);background:var(--gs)}
+.lk{border:0;background:none;color:var(--gdt);font-weight:600;padding:2px 0;text-align:left}
+.qh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 22px;background:var(--gs)}.qh b{font-size:1.02rem}
+main,.sf2,.tile,.sb{min-width:0}
+@media(max-width:760px){#app{grid-template-columns:minmax(0,1fr)!important}.tl{grid-template-columns:repeat(2,minmax(0,1fr))}.subg{grid-template-columns:minmax(0,1fr)}.sb.add{min-height:64px}.sb .bt{padding:8px 6px}.ch2 .row{width:100%}.ch2 .row .bt{flex:1}}
+</style>
+<style id="v5">
+/* v5 polish: type, touch targets, focus, modals, small screens */
+html{-webkit-text-size-adjust:100%}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{line-height:1.65;text-rendering:optimizeLegibility}
+h1,h2{text-wrap:balance}p,.mu,.hd,.pv li{text-wrap:pretty}
+.tile b,.sbn,.ring b,.code,.rs,.cnt,.chip,.bb{font-variant-numeric:tabular-nums}
+::placeholder{color:color-mix(in srgb,var(--mu) 72%,transparent);opacity:1}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+a{color:var(--gdt)}
+label.l{font-size:.88rem}
+/* controls: consistent size + feedback */
+.bt{min-height:44px;border-radius:999px}
+.bt:focus-visible,.ib:focus-visible,.sg button:focus-visible{outline-offset:3px}
+.ib{width:40px;height:40px}
+.ac{opacity:.75}
+.sg button,.stz button{min-height:40px}
+/* focus inside clipped cards: keep outline visible */
+.stp:focus-visible,.rr:focus-visible,.qc:focus-visible,.cc:focus-visible,.sb:focus-visible{outline-offset:-3px}
+.tg:focus-within,.qc:focus-within,.rr:focus-within{background:color-mix(in srgb,var(--sf) 60%,transparent)}
+.tg{border-radius:0}
+/* modals: lock page scroll, sticky actions */
+body:has(.ov.on){overflow:hidden}
+.ov{overscroll-behavior:contain}
+.sh{overscroll-behavior:contain;scrollbar-gutter:stable}
+.sh .mf{position:sticky;bottom:0;margin:20px -24px -24px;padding:16px 24px 24px;background:linear-gradient(to bottom,transparent,var(--cd) 20px);z-index:2}
+.sh:focus{outline:0}
+/* toast clears bottom bar + home indicator */
+#ts{bottom:calc(32px + env(safe-area-inset-bottom))}
+/* short desktop windows: rail scrolls instead of clipping */
+@media(min-width:761px) and (max-height:560px){aside{top:12px;transform:none;max-height:calc(100dvh - 24px);overflow-y:auto}}
+@media(max-height:640px){.gl h2{font-size:1.8rem}.gm{display:none}.gl{padding:40px}}
+@media(max-width:760px){
+input[type=text],input[type=password],input[type=number],input[type=date],input[type=time],input[type=datetime-local],select,textarea{font-size:16px}
+.ib{width:44px;height:44px}
+#ts{bottom:calc(92px + env(safe-area-inset-bottom))}
+.sh .mf{margin:20px -18px calc(-20px - env(safe-area-inset-bottom));padding:14px 18px calc(20px + env(safe-area-inset-bottom))}
+.mf .bt{flex:1}
+}
+</style>
+<style id="v35">
+.aud{display:inline-flex;align-items:center;font-size:.72rem;font-weight:700;padding:2px 10px;border-radius:99px;margin-left:8px;vertical-align:middle}
+.aud.p{background:var(--okb);color:var(--ok)}.aud.c{background:var(--gs);color:var(--gdt)}
+.rm.wrap small{white-space:normal}
+.wrn{background:var(--eb);color:var(--er);border-radius:12px;padding:10px 14px;font-weight:600;font-size:.88rem;margin:10px 0 0}
+.nt{background:var(--sf);border-radius:12px;padding:10px 14px;font-size:.86rem;color:var(--mu);margin:10px 0 0}
+.sm2{color:var(--mu);font-size:.88rem;margin:0 0 12px}
+.cf{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:.92rem;margin:12px 0 0}.cf dt{color:var(--mu)}.cf dd{margin:0;font-weight:600}
+input:disabled,select:disabled{opacity:.6;cursor:not-allowed}
+</style>
+<style id="v32-srv">
+#gate{display:none!important}
+.badge-s{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:700;padding:4px 12px;border-radius:99px;background:var(--okb);color:var(--ok)}
+.badge-s.err{background:var(--eb);color:var(--er)}
+.tbl-w{overflow-x:auto}
+.qstat-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 22px;border-top:1px solid var(--ln)}
+.qstat-row:first-child{border-top:0}
+</style>
+</head><body>
+<div id="app" hidden>
+  <aside>
+    <div class="lg"><span class="mk">M</span><div><b>MCQ অ্যাডমিন</b><small>পরীক্ষা ব্যবস্থাপনা</small></div></div>
+    <div id="nav"></div>
+    <div class="sf">
+      <button type="button" data-a="x_th" data-tip="থিম বদলান" aria-label="থিম বদলান"><span class="thmi"></span></button>
+      <a href="../" id="ex" aria-label="অ্যাডমিন প্যানেলে ফিরুন" data-tip="অ্যাডমিন প্যানেলে ফিরুন" title="মূল অ্যাডমিন প্যানেলে ফিরে যান"></a>
+      <button type="button" id="out" data-tip="লগ আউট" title="লগ আউট" aria-label="লগ আউট"></button>
+    </div>
+  </aside>
+  <main>
+    <div class="tp" id="top"></div>
+    <div id="main"></div>
+  </main>
+</div>
+<div class="ov" id="ov"></div>
+<div id="ts" role="status" aria-live="polite" aria-atomic="true"></div>
+<script src="xlsx.full.min.js"></script>
+<script>
+(function() {
+  "use strict";
+  var $ = function(i) { return document.getElementById(i); };
+  var LET = ["A", "B", "C", "D", "E", "F"];
+  var bn = function(n) { return String(n == null ? "" : n).replace(/\d/g, function(d) { return "০১২৩৪৫৬৭৮৯"[d]; }); };
+  var toEnNum = function(v) { return String(v || "").replace(/[০-৯]/g, function(d) { return "০১২৩৪৫৬৭৮৯".indexOf(d); }); };
+  function esc(t) {
+    return String(t == null ? "" : t).replace(/[&<>"']/g, function(c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function csvCell(v) {
+    var s = String(v == null ? "" : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+
+  var P = {
+    home: "M3 11l9-8 9 8M5 10v10h14V10",
+    list: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
+    set: "M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6",
+    chart: "M18 20V10M12 20V4M6 20v-6",
+    up: "M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12",
+    plus: "M12 5v14M5 12h14",
+    edit: "M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z",
+    tr: "M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6",
+    cp: "M9 9h11v11H9zM5 15H4V4h11v1",
+    au: "M18 15l-6-6-6 6",
+    ad: "M6 9l6 6 6-6",
+    ck: "M20 6L9 17l-5-5",
+    x: "M18 6L6 18M6 6l12 12",
+    sr: "M11 19a8 8 0 100-16 8 8 0 000 16zM21 21l-4.3-4.3",
+    ext: "M18 13v6H5V6h6M15 3h6v6M10 14L21 3",
+    out: "M9 21H5V3h4M16 17l5-5-5-5M21 12H9",
+    dl: "M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3",
+    clock: "M12 22a10 10 0 100-20 10 10 0 000 20zM12 6v6l4 2",
+    users: "M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8",
+    star: "M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z",
+    live: "M5 12a7 7 0 0114 0M2 12a10 10 0 0120 0M12 13v.01M8.5 15.5a5 5 0 017 0",
+    cap: "M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5",
+    moon: "M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z",
+    sun: "M12 17a5 5 0 100-10 5 5 0 000 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"
+  };
+  function ic(n) { return '<svg class="ic" viewBox="0 0 24 24"><path d="' + (P[n] || P.home) + '"/></svg>'; }
+
+ /* Theme setup (sessionStorage only, zero localStorage usage) */
+  var LT = "color-scheme:light;--bg:#eef3f1;--cd:#fff;--tx:#12141a;--mu:#6b7380;--ln:#e4e8ee;--sf:#f1f3f6;--pr:#12141a;--prt:#fff;--gd:#f5b82e;--gdt:#8a5d00;--gs:#fdf1d2;--ok:#0f7a5a;--okb:#dff3ea;--er:#d6382e;--eb:#fdeceb;--wa:#b36b00;--sb:#12141a;--bd:#ffffffb3;--sh:0 1px 2px #12141a0d,0 18px 36px -20px #12141a40;--bgi:radial-gradient(900px 520px at 0% 0%,#cfe9df,transparent 60%),radial-gradient(800px 520px at 100% 8%,#e1e5fb,transparent 60%),radial-gradient(760px 520px at 55% 100%,#f8ecd0,transparent 60%)";
+  var DK = "color-scheme:dark;--bg:#080c11;--cd:#141a22;--tx:#eef1f6;--mu:#8f99ab;--ln:#252d3a;--sf:#1b222c;--pr:#fff;--prt:#12141a;--gd:#f5b82e;--gdt:#f5c75a;--gs:#2a2415;--ok:#3ddc9f;--okb:#10332a;--er:#ff8a80;--eb:#3a1d20;--wa:#f5b05c;--sb:#0a0d12;--bd:#ffffff12;--sh:0 18px 36px -20px #000c;--bgi:radial-gradient(900px 520px at 0% 0%,#0f2a2a,transparent 60%),radial-gradient(800px 520px at 100% 8%,#1a1d3d,transparent 60%),radial-gradient(760px 520px at 55% 100%,#2a2210,transparent 60%)";
+  var H = document.documentElement;
+  var stTheme = document.createElement("style");
+  stTheme.textContent = ":root{" + LT + "}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){" + DK + "}}:root[data-theme=dark]{" + DK + "}";
+  document.head.appendChild(stTheme);
+  try {
+    var savedTh = sessionStorage.getItem("smc_mcq_theme");
+    if (savedTh) H.dataset.theme = savedTh;
+  } catch (e) {}
+  function isD() { return H.dataset.theme ? H.dataset.theme === "dark" : matchMedia("(prefers-color-scheme:dark)").matches; }
+  function paintThemeIco() { document.querySelectorAll(".thmi").forEach(function(e) { e.innerHTML = ic(isD() ? "sun" : "moon"); }); }
+
+  var asideEl = document.querySelector("aside");
+  if (asideEl) asideEl.insertAdjacentHTML("afterbegin", '<i id="ind"></i>');
+  $("ex").innerHTML = ic("ext") + "<span>অ্যাডমিন প্যানেলে ফিরুন</span>";
+  $("out").innerHTML = ic("out") + "<span>লগ আউট</span>";
+
+  var TT;
+  function toast(m) {
+    clearTimeout(TT);
+    $("ts").innerHTML = "<span>" + esc(m) + "</span>";
+    $("ts").className = "on";
+    TT = setTimeout(function() { $("ts").className = ""; }, 3200);
+  }
+  var MODAL_OPENER = null;
+  function modal(h) {
+    var ov = $("ov");
+    if (ov.className.indexOf("on") < 0) MODAL_OPENER = document.activeElement; /* remember who opened it */
+    ov.innerHTML = '<div class="sh" role="dialog" aria-modal="true" aria-labelledby="mdt" tabindex="-1">' + h + "</div>";
+    var ti = ov.querySelector(".sh h2"); if (ti) ti.id = "mdt";
+    ov.className = "ov on";
+    try { ov.querySelector(".sh").focus({ preventScroll: true }); } catch (e) {} /* the dialog itself: no phone keyboard pops up */
+  }
+  function closeM() {
+    $("ov").className = "ov";
+    var o = MODAL_OPENER; MODAL_OPENER = null;
+    if (o && document.contains(o) && o.focus) { try { o.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function head(t) {
+    return '<div class="mh"><h2>' + t + '</h2><button type="button" class="ib" data-a="cm" aria-label="বন্ধ">' + ic("x") + "</button></div>";
+  }
+  function dlSave(n, data, m) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([data], { type: m || "text/plain" }));
+    a.download = n;
+    a.click();
+    setTimeout(function() { try { URL.revokeObjectURL(a.href); } catch (e) {} }, 4000);
+  }
+
+  /* MQ-PURE-START */
+  function mqXmlDec(s) {
+    return String(s || '').replace(/&(#x[0-9a-fA-F]+|#\d+|amp|lt|gt|quot|apos);/g, function(_, e) {
+      if (e === 'amp') return '&';
+      if (e === 'lt') return '<';
+      if (e === 'gt') return '>';
+      if (e === 'quot') return '"';
+      if (e === 'apos') return "'";
+      if (e[0] === '#') {
+        var c = e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+        return c ? String.fromCodePoint(c) : '';
+      }
+      return _;
+    });
+  }
+
+  function mqParseCsv(text) {
+    var s = String(text || '');
+    if (s.charCodeAt(0) === 0xFEFF) s = s.slice(1);
+    var firstLine = s.split(/\r?\n/)[0] || '';
+    var sep = (firstLine.split(';').length > firstLine.split(',').length && firstLine.split(';').length >= 4) ? ';' : ',';
+    var rows = [], row = [], cur = '', inQ = false;
+    for (var i = 0; i < s.length; i++) {
+      var ch = s[i];
+      if (inQ) {
+        if (ch === '"') {
+          if (s[i + 1] === '"') { cur += '"'; i++; }
+          else inQ = false;
+        } else cur += ch;
+      } else {
+        if (ch === '"') inQ = true;
+        else if (ch === sep) { row.push(cur.trim()); cur = ''; }
+        else if (ch === '\r' || ch === '\n') {
+          if (ch === '\r' && s[i + 1] === '\n') i++;
+          row.push(cur.trim()); rows.push(row); row = []; cur = '';
+        } else cur += ch;
+      }
+    }
+    if (cur.length || row.length) { row.push(cur.trim()); rows.push(row); }
+    return rows;
+  }
+
+  function mqInflateRaw(u8, maxBytes) {
+    var limit = maxBytes || (20 * 1024 * 1024);
+    try {
+      if (typeof DecompressionStream !== 'undefined') {
+        var ds = new DecompressionStream('deflate-raw');
+        var w = ds.writable.getWriter();
+        w.write(u8); w.close();
+        var reader = ds.readable.getReader();
+        var chunks = [], total = 0;
+        function pump() {
+          return reader.read().then(function(res) {
+            if (res.done) {
+              var out = new Uint8Array(total), pos = 0;
+              for (var i = 0; i < chunks.length; i++) {
+                out.set(chunks[i], pos);
+                pos += chunks[i].byteLength;
+              }
+              return out;
+            }
+            total += res.value.byteLength;
+            if (total > limit) {
+              return reader.cancel().then(function() {
+                throw new Error('ডিকম্প্রেসড ডেটা ২০ MB সীমা ছাড়িয়ে গেছে');
+              });
+            }
+            chunks.push(res.value);
+            return pump();
+          });
+        }
+        return pump();
+      }
+    } catch (e) {}
+    if (typeof require === 'function') {
+      try {
+        var zlib = require('zlib');
+        var buf = zlib.inflateRawSync(Buffer.from(u8), { maxOutputLength: limit + 1 });
+        if (buf.length > limit) return Promise.reject(new Error('ডিকম্প্রেসড ডেটা ২০ MB সীমা ছাড়িয়ে গেছে'));
+        return Promise.resolve(new Uint8Array(buf));
+      } catch (ze) {
+        return Promise.reject(new Error('ডিকম্প্রেসড ডেটা ২০ MB সীমা ছাড়িয়ে গেছে'));
+      }
+    }
+    return Promise.reject(new Error('ব্রাউজারে .xlsx ডিকম্প্রেশন সমর্থিত নয় — CSV ফাইল ব্যবহার করুন'));
+  }
+
+  function mqReadXlsx(buf) {
+    var MAX_FILE_BYTES = 10 * 1024 * 1024;
+    var MAX_UNZIP_BYTES = 20 * 1024 * 1024;
+    var MAX_SST = 50000;
+    var MAX_ROWS = 20000; // raw <row> elements (Excel keeps empty formatted rows); the real 1000-question limit is in mqRowsToQuestions
+    var u = new Uint8Array(buf instanceof ArrayBuffer ? buf : buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
+    if (u.length > MAX_FILE_BYTES) {
+      return Promise.reject(new Error('ফাইলটি ১০ MB-এর চেয়ে বড় — ছোট ফাইল আপলোড করুন'));
+    }
+    if (u.length < 30 || u[0] !== 0x50 || u[1] !== 0x4b) {
+      return Promise.reject(new Error('সঠিক .xlsx ফাইল নয়'));
+    }
+    var dv = new DataView(u.buffer, u.byteOffset, u.byteLength);
+    var eocd = -1;
+    for (var i = u.length - 22; i >= Math.max(0, u.length - 65557); i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) return Promise.reject(new Error('সঠিক .xlsx ফাইল নয়'));
+    var cdCount = dv.getUint16(eocd + 10, true), cdOff = dv.getUint32(eocd + 16, true);
+    if (cdOff >= u.length) return Promise.reject(new Error('সঠিক .xlsx ফাইল নয়'));
+    var entries = {}, p = cdOff, dec = new TextDecoder('utf-8'), totalUnzip = 0;
+    for (var k = 0; k < cdCount && p + 46 <= u.length; k++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) break;
+      var method = dv.getUint16(p + 10, true), cSize = dv.getUint32(p + 20, true), uSize = dv.getUint32(p + 24, true);
+      var nLen = dv.getUint16(p + 28, true), xLen = dv.getUint16(p + 30, true), cmtLen = dv.getUint16(p + 32, true);
+      var lOff = dv.getUint32(p + 42, true);
+      if (p + 46 + nLen > u.length) break;
+      if (uSize > MAX_UNZIP_BYTES) return Promise.reject(new Error('ফাইলের ভেতরের ডেটা ২০ MB সীমা ছাড়িয়ে গেছে'));
+      var name = dec.decode(u.subarray(p + 46, p + 46 + nLen));
+      entries[name] = { method: method, cSize: cSize, uSize: uSize, lOff: lOff };
+      p += 46 + nLen + xLen + cmtLen;
+    }
+    function getXml(name) {
+      var e = entries[name];
+      if (!e) return Promise.resolve('');
+      var lp = e.lOff;
+      if (lp + 30 > u.length || dv.getUint32(lp, true) !== 0x04034b50) return Promise.resolve('');
+      var ln = dv.getUint16(lp + 26, true), lx = dv.getUint16(lp + 28, true);
+      var start = lp + 30 + ln + lx;
+      if (start + e.cSize > u.length) return Promise.reject(new Error('ক্ষতিগ্রস্ত .xlsx আর্কাইভ'));
+      var slice = u.subarray(start, start + e.cSize);
+      if (e.method === 0) {
+        totalUnzip += slice.length;
+        if (totalUnzip > MAX_UNZIP_BYTES) return Promise.reject(new Error('ডিকম্প্রেসড ডেটা ২০ MB সীমা ছাড়িয়ে গেছে'));
+        return Promise.resolve(dec.decode(slice));
+      }
+      if (e.method === 8) {
+        if (totalUnzip + e.uSize > MAX_UNZIP_BYTES) return Promise.reject(new Error('ডিকম্প্রেসড ডেটা ২০ MB সীমা ছাড়িয়ে গেছে'));
+        return mqInflateRaw(slice, MAX_UNZIP_BYTES - totalUnzip).then(function(out) {
+        totalUnzip += out.length;
+        if (totalUnzip > MAX_UNZIP_BYTES) throw new Error('ডিকম্প্রেসড ডেটা ২০ MB সীমা ছাড়িয়ে গেছে');
+        return dec.decode(out);
+      }); }
+      return Promise.reject(new Error('Unsupported zip method'));
+    }
+    function resolveFirstSheet() {
+      return Promise.all([getXml('xl/workbook.xml'), getXml('xl/_rels/workbook.xml.rels')]).then(function(pair) {
+        var wbXml = pair[0], relsXml = pair[1];
+        if (wbXml && relsXml) {
+          var mSheet = wbXml.match(/<sheet\b[^>]*\br:id="([^"]+)"/i);
+          if (mSheet) {
+            var rid = mSheet[1];
+            var allRels = relsXml.match(/<Relationship\b[^>]*>/gi) || [];
+            var mRel = allRels.filter(function(r) { return r.indexOf('Id="' + rid + '"') >= 0; })[0];
+            if (mRel) {
+              var mTgt = mRel.match(/\bTarget="([^"]+)"/i);
+              if (mTgt) {
+                var tgt = mTgt[1].replace(/^\/+/, '');
+                if (!tgt.startsWith('xl/')) tgt = 'xl/' + tgt;
+                if (entries[tgt]) return tgt;
+              }
+            }
+          }
+        }
+        var fallback = Object.keys(entries).filter(function(n) { return /^xl\/worksheets\/sheet\d+\.xml$/i.test(n); }).sort()[0];
+        if (!fallback) throw new Error('সঠিক .xlsx ফাইল নয়');
+        return fallback;
+      });
+    }
+    return resolveFirstSheet().then(function(sheetName) {
+      return Promise.all([getXml('xl/sharedStrings.xml'), getXml(sheetName)]);
+    }).then(function(res) {
+      var ssXml = res[0], shXml = res[1];
+      var sst = [];
+      if (ssXml) {
+        ssXml.replace(/<si\b[^>]*>([\s\S]*?)<\/si>/g, function(_, si) {
+          if (sst.length >= MAX_SST) throw new Error('ফাইলে অনেক বেশি টেক্সট এন্ট্রি (৫০,০০০+) আছে — ছোট ফাইল ব্যবহার করুন');
+          var parts = [];
+          si.replace(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g, function(__, t) { parts.push(mqXmlDec(t)); });
+          sst.push(parts.join(''));
+          return '';
+        });
+      }
+      var rows = [];
+      function colIdx(ref) {
+        var m = String(ref || '').match(/^[A-Z]+/i);
+        if (!m) return -1;
+        var s = m[0].toUpperCase(), idx = 0;
+        for (var i = 0; i < s.length; i++) idx = idx * 26 + (s.charCodeAt(i) - 64);
+        return idx - 1;
+      }
+      var rowMatches = shXml.match(/<row\b[^>]*?(?:\/>|>[\s\S]*?<\/row>)/g) || [];
+      if (rowMatches.length > MAX_ROWS) throw new Error('ফাইলে অনেক বেশি সারি আছে — খালি সারি মুছে আবার আপলোড করুন');
+      for (var ri = 0; ri < rowMatches.length; ri++) {
+        var rXml = rowMatches[ri], row = [], curCol = 0;
+        rXml.replace(/<c\b([^>]*)(?:\/>|>([\s\S]*?)<\/c>)/g, function(__, attrs, body) {
+          var rm = attrs.match(/\br="([A-Z]+\d+)"/i);
+          var c = rm ? colIdx(rm[1]) : curCol;
+          if (c < 0 || c > 50) return '';
+          while (row.length < c) row.push('');
+          var tm = attrs.match(/\bt="([^"]+)"/);
+          var tp = tm ? tm[1] : '';
+          var val = '';
+          if (body) {
+            if (tp === 'inlineStr') {
+              var ps = [];
+              body.replace(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g, function(___, t) { ps.push(mqXmlDec(t)); });
+              val = ps.join('');
+            } else {
+              var vm = body.match(/<v\b[^>]*>([\s\S]*?)<\/v>/);
+              if (vm) {
+                var raw = mqXmlDec(vm[1]);
+                val = tp === 's' ? (sst[parseInt(raw, 10)] != null ? sst[parseInt(raw, 10)] : '') : raw;
+              }
+            }
+          }
+          row[c] = String(val == null ? '' : val).trim();
+          curCol = c + 1;
+          return '';
+        });
+        rows.push(row);
+      }
+ // drop trailing blank rows (Excel often keeps formatted-but-empty rows below the data)
+      while (rows.length && rows[rows.length - 1].every(function(c) { return !String(c || '').trim(); })) rows.pop();
+      return rows;
+    });
+  }
+
+  function mqRowsToQuestions(rows) {
+    if (!Array.isArray(rows) || !rows.length || rows.every(function(r) { return !r || r.every(function(c) { return !String(c || '').trim(); }); })) {
+      throw new Error('ফাইলটি খালি');
+    }
+    var hdr = (rows[0] || []).map(function(h) { return String(h || '').toLowerCase().trim(); });
+    function findCol(names) {
+      for (var i = 0; i < names.length; i++) {
+        var idx = hdr.indexOf(names[i]);
+        if (idx >= 0) return idx;
+      }
+      return -1;
+    }
+    var qCol = findCol(['question', 'q', 'প্রশ্ন']);
+    var ansCol = findCol(['answer', 'ans', 'correct', 'সঠিক', 'উত্তর', 'সঠিক উত্তর']);
+    var optCols = ['a', 'b', 'c', 'd', 'e', 'f'].map(function(l) {
+      return findCol([l, 'option ' + l, 'অপশন ' + l]);
+    });
+    var expCol = findCol(['explanation', 'e', 'ব্যাখ্যা']);
+    var topCol = findCol(['topic', 'টপিক', 'অধ্যায়']);
+    var clsCol = findCol(['class', 'ক্লাস']);
+    var subCol = findCol(['subject', 'বিষয়', 'প্রশ্নপত্র']);
+    if (qCol < 0 || ansCol < 0 || optCols[0] < 0 || optCols[1] < 0) {
+      throw new Error('কলামের নাম মেলেনি (Question, A, B, ... ও Answer কলাম আবশ্যক)');
+    }
+    var dataRows = rows.slice(1);
+    if (dataRows.length > 1000) throw new Error('একবারে সর্বোচ্চ ১০০০টি প্রশ্ন ইমপোর্ট করা যাবে');
+    var good = [], bad = [];
+    dataRows.forEach(function(r, idx) {
+      var sheetRow = idx + 2;
+      if (!r || r.every(function(c) { return !String(c || '').trim(); })) return;
+      var q = String(r[qCol] || '').trim();
+      if (!q) { bad.push({ row: sheetRow, why: 'প্রশ্ন ফাঁকা' }); return; }
+      var rawOpts = optCols.map(function(ci) { return ci >= 0 ? String(r[ci] != null ? r[ci] : '').trim() : ''; });
+      var lastNonEmpty = -1;
+      for (var j = rawOpts.length - 1; j >= 0; j--) { if (rawOpts[j] !== '') { lastNonEmpty = j; break; } }
+      if (lastNonEmpty < 1) { bad.push({ row: sheetRow, why: 'কমপক্ষে ২টি অপশন দিন' }); return; }
+      var opts = rawOpts.slice(0, lastNonEmpty + 1);
+      if (opts.some(function(o) { return o === ''; })) {
+        bad.push({ row: sheetRow, why: 'অপশনের মাঝে ফাঁকা ঘর রাখা যাবে না' }); return;
+      }
+      var rawAns = String(r[ansCol] != null ? r[ansCol] : '').trim();
+      var enAns = toEnNum(rawAns).trim();
+      var up = enAns.toUpperCase();
+      var correct = -1;
+      if (up.length === 1 && 'ABCDEF'.indexOf(up) >= 0) {
+        correct = 'ABCDEF'.indexOf(up);
+      } else if (/^[1-6]$/.test(enAns)) {
+        correct = parseInt(enAns, 10) - 1;
+      } else if (rawAns) {
+        correct = opts.indexOf(rawAns);
+      }
+      if (correct < 0 || correct >= opts.length) {
+        bad.push({ row: sheetRow, why: 'সঠিক উত্তর "' + rawAns + '" অপশনের সাথে মেলেনি' }); return;
+      }
+      good.push({
+        q: q,
+        options: opts,
+        correct: correct,
+        explanation: expCol >= 0 ? String(r[expCol] || '').trim() : '',
+        topic: topCol >= 0 ? String(r[topCol] || '').trim() : '',
+        cls: clsCol >= 0 ? String(r[clsCol] || '').trim() : '',
+        sub: subCol >= 0 ? String(r[subCol] || '').trim() : ''
+      });
+    });
+    return { good: good, bad: bad };
+  }
+ /* --- results download (v35): row builders, no DOM, no Supabase --- */
+  function mqPad2(n) { return ("0" + n).slice(-2); }
+  function mqFmtLocal(iso) {
+    var d = iso ? new Date(iso) : null;
+    if (!d || isNaN(d.getTime())) return "";
+    return d.getFullYear() + "-" + mqPad2(d.getMonth() + 1) + "-" + mqPad2(d.getDate()) + " " + mqPad2(d.getHours()) + ":" + mqPad2(d.getMinutes());
+  }
+  function mqNum(v) {
+    if (v === null || v === undefined || v === "") return "";
+    var n = Number(v);
+    return isFinite(n) ? n : "";
+  }
+  function mqResultRows(R) {
+    var rows = [["Rank", "Name", "Roll", "Class", "Email", "Score", "Correct", "Wrong", "Skipped", "Total", "Seconds", "Tab-switch warnings", "Auto-closed", "Submitted at"]];
+    (R || []).forEach(function(r, i) {
+      rows.push([i + 1, r.name || "", r.roll || "", r.class_name || "", r.email || "", mqNum(r.score), mqNum(r.correct), mqNum(r.wrong),
+        mqNum(r.skipped), mqNum(r.total), mqNum(r.seconds), mqNum(r.warns), r.auto_closed ? "yes" : "", mqFmtLocal(r.submitted_at)]);
+    });
+    return rows;
+  }
+  function mqStatRows(S) {
+    var rows = [["No.", "Question", "Right", "Wrong", "Skipped", "% right"]];
+    (S || []).forEach(function(x) { rows.push([mqNum(x.pos), x.q || "", mqNum(x.right_n), mqNum(x.wrong_n), mqNum(x.skipped_n), mqNum(x.pct_right)]); });
+    return rows;
+  }
+  function mqSafeName(t) {
+    return String(t || "exam").replace(/[\\/:*?"<>|\u0000-\u001f]/g, "").replace(/\s+/g, " ").trim().slice(0, 80) || "exam";
+  }
+  /* MQ-PURE-END */
+
+ /* Supabase Auth & Server API Layer (reuses smc_admin_sess from main Admin Panel) */
+  var SESS_KEY = "smc_admin_sess";
+  var CFG = window.SMC_CONFIG || {};
+  var BASE = String(CFG.url || "").replace(/\/+$/, "");
+  var KEY = CFG.anonKey || "";
+  var SS = null;
+
+  function loadSess() {
+    try {
+      var r = sessionStorage.getItem(SESS_KEY);
+      SS = r ? JSON.parse(r) : null;
+    } catch (e) { SS = null; }
+  }
+  function saveSess() {
+    try {
+      if (SS) sessionStorage.setItem(SESS_KEY, JSON.stringify(SS));
+      else sessionStorage.removeItem(SESS_KEY);
+    } catch (e) {}
+  }
+  function rawReq(m, path, body, t, pref) {
+    var h = { apikey: KEY, "Content-Type": "application/json" };
+    if (t) h.Authorization = "Bearer " + t;
+    else if (/^eyJ/.test(KEY)) h.Authorization = "Bearer " + KEY;
+    if (pref) h.Prefer = pref;
+    return fetch(BASE + path, {
+      method: m,
+      headers: h,
+      body: body == null ? undefined : JSON.stringify(body)
+    }).then(function(r) {
+      return r.text().then(function(txt) {
+        var d = null;
+        try { d = txt ? JSON.parse(txt) : null; } catch (e) { d = null; }
+        if (!r.ok) {
+          var err = new Error((d && (d.message || d.msg || d.error_description)) || ("HTTP " + r.status));
+          err.status = r.status;
+          throw err;
+        }
+        return d;
+      });
+    });
+  }
+  function getTok() {
+    loadSess();
+    if (!SS || !SS.t) return Promise.reject(new Error("no_session"));
+    if ((SS.exp || 0) - Date.now() > 60000) return Promise.resolve(SS.t);
+    if (!SS.r) return Promise.resolve(SS.t);
+    return rawReq("POST", "/auth/v1/token?grant_type=refresh_token", { refresh_token: SS.r }).then(function(d) {
+      SS.t = d.access_token;
+      SS.r = d.refresh_token;
+      SS.exp = Date.now() + (d.expires_in || 3600) * 1000;
+      saveSess();
+      return SS.t;
+    }).catch(function(e) {
+      SS = null;
+      saveSess();
+      location.replace("../");
+      throw e;
+    });
+  }
+  function api(m, path, body, pref) {
+    return getTok().then(function(t) { return rawReq(m, path, body, t, pref); });
+  }
+  function rpc(fn, args) {
+    return api("POST", "/rest/v1/rpc/" + fn, args || {});
+  }
+  function trErr(e) {
+    var m = String((e && e.message) || e || "");
+    if (/Could not find the table.*mcq_classes|step38/i.test(m)) return "আগে Supabase-এ sql/step38_mcq_v2.sql চালান";
+    if (/Could not find the function.*admin_exam_list|column.*audience|step47/i.test(m)) return "আগে Supabase-এ sql/step47_v35_scheduled_exams.sql চালান";
+    if (/Cannot publish: set the start time and end time/i.test(m)) return "পাবলিশ করতে আগে শুরু ও শেষের সময় ঠিক করুন";
+    if (/Cannot publish: the end time must leave room/i.test(m)) return "শেষের সময় অবশ্যই শুরুর সময় + পরীক্ষার সময়কালের পরে হতে হবে";
+    if (/Cannot publish: the end time is already in the past/i.test(m)) return "শেষের সময় পেরিয়ে গেছে — নতুন সময় দিন";
+    if (/Course exam needs a course/i.test(m)) return "কোর্সভিত্তিক পরীক্ষার জন্য একটি কোর্স বেছে নিন";
+    if (/Cannot change the start time or duration/i.test(m)) return "শিক্ষার্থীরা পরীক্ষা শুরু করে ফেলেছে — শুরুর সময় ও সময়কাল বদলানো যাবে না (শেষের সময় বাড়ানো যাবে)";
+    if (/Cannot delete: this exam already has submitted results/i.test(m)) return "এই পরীক্ষায় শিক্ষার্থীর ফলাফল আছে, তাই মুছে ফেলা যাবে না — আনপাবলিশ করুন";
+    if (/Cannot publish: the exam has no questions/i.test(m)) return "প্রশ্ন ছাড়া পরীক্ষা পাবলিশ করা যাবে না";
+    if (/Cannot publish:.*no correct answer/i.test(m)) return "সব প্রশ্নের সঠিক উত্তর সেট না করে পাবলিশ করা যাবে না";
+    if (/mcq_attempts_exam_id_fkey|violates foreign key/i.test(m)) return "এই পরীক্ষায় শিক্ষার্থীর ফলাফল আছে, তাই মুছে ফেলা যাবে না";
+    if (/duplicate key/i.test(m)) return "এই নামটি আগেই আছে";
+    if (/mcq_exams_v2_chk/i.test(m)) return "পরীক্ষার সময় বা সেটিংস সঠিক নয় (শেষের সময় শুরুর পরে হতে হবে)";
+    if (/not allowed|42501/i.test(m)) return "অ্যাডমিন অনুমতি নেই";
+    return m;
+  }
+
+ /* State (in-memory only, synced with Supabase; zero localStorage) */
+  var STATE = {
+    ready: false,
+    err: "",
+    admin: null,
+    classes: [],
+    subjects: [],
+    exams: [],
+    courses: [],
+    skew: 0,
+    audFilter: "*",
+    questionsByExam: {},
+    resultsByExam: {},
+    statsByExam: {},
+    students: [],
+    activeExamId: "",
+    qSearch: "",
+    resExamId: "",
+    resTab: "res",
+    importRows: [],
+    importBad: []
+  };
+
+  var V = "dash";
+  var TABS = [
+    ["dash", "হোম", "home"],
+    ["exm", "পরীক্ষা", "clock"],
+    ["qs", "প্রশ্ন ও ক্লাস", "list"],
+    ["res", "ফলাফল", "chart"]
+  ];
+  var TT2 = {
+    dash: "হোম",
+    exm: "পরীক্ষা ও শিডিউল",
+    qs: "প্রশ্ন ও ক্লাস",
+    res: "ফলাফল ও বিশ্লেষণ"
+  };
+  var SUB = {
+    dash: "সার্ভারে সংরক্ষিত সব পরীক্ষা, প্রশ্ন ও ফলাফলের সারসংক্ষেপ।",
+    exm: "ফ্রি পাবলিক বা কোর্সভিত্তিক পরীক্ষা তৈরি করুন, শুরু ও শেষের সময় ঠিক করে পাবলিশ করুন।",
+    qs: "পরীক্ষার প্রশ্ন টাইপ করে যোগ করুন বা স্প্রেডশিট (.xlsx/.csv) ইমপোর্ট করুন; ক্লাস ও বিষয় সাজান।",
+    res: "শিক্ষার্থীদের ফলাফল, ট্যাব-সুইচ সতর্কতা ও প্রশ্নভিত্তিক বিশ্লেষণ — Excel ও CSV ডাউনলোডসহ।"
+  };
+
+  function greet() {
+    var h = new Date().getHours();
+    return "শুভ " + (h < 5 ? "রাত্রি" : h < 12 ? "সকাল" : h < 15 ? "দুপুর" : h < 18 ? "বিকেল" : h < 20 ? "সন্ধ্যা" : "রাত্রি");
+  }
+
+  /* Status = mcq_exam_status() of step47, evaluated on the SERVER clock (skew-corrected):
+     draft (not published, or no schedule) | scheduled | running | finished */
+  function nowMs() { return Date.now() + (STATE.skew || 0); }
+  function examStatus(e) {
+    var s0 = e.starts_at ? Date.parse(e.starts_at) : NaN, en = e.ends_at ? Date.parse(e.ends_at) : NaN;
+    if (!e.published || isNaN(s0) || isNaN(en)) return "draft";
+    var n = nowMs();
+    if (n < s0) return "scheduled";
+    if (n < en) return "running";
+    return "finished";
+  }
+  var LB = { draft: "ড্রাফট", scheduled: "আসন্ন", running: "চলছে", finished: "শেষ" };
+  var CHIP = { draft: "draft", scheduled: "soon", running: "open", finished: "closed" };   // existing chip colours
+  function chip(st) { return '<span class="chip ' + CHIP[st] + '">' + LB[st] + "</span>"; }
+  function audLabel(e) {
+    return e.audience === "course" ? "কোর্স: " + (e.course_title || "(কোর্স মুছে ফেলা হয়েছে)") : "ফ্রি পাবলিক";
+  }
+  function audTag(e) {
+    return '<span class="aud ' + (e.audience === "course" ? "c" : "p") + '">' + (e.audience === "course" ? "কোর্স" : "ফ্রি") + "</span>";
+  }
+  function examOptLabel(e) {
+    return e.title + " — " + audLabel(e) + (e.subject ? " · " + e.subject : "") + " (" + bn(qCountOf(e)) + "টি প্রশ্ন)";
+  }
+
+  function getExam(id) {
+    return STATE.exams.filter(function(e) { return e.id === id; })[0] || null;
+  }
+  function qCountOf(e) {
+    if (STATE.questionsByExam[e.id]) return STATE.questionsByExam[e.id].length;
+    if (e.question_count != null) return +e.question_count || 0;
+    if (Array.isArray(e.mcq_questions) && e.mcq_questions[0] && e.mcq_questions[0].count != null) return +e.mcq_questions[0].count || 0;
+    return 0;
+  }
+  function toLocalInput(iso) {
+    if (!iso) return "";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    var p = function(n) { return ("0" + n).slice(-2); };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "T" + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+  function fmtDate(iso) {
+    if (!iso) return "—";
+    var d = new Date(iso);
+    return isNaN(d.getTime()) ? "—" : d.toLocaleString("bn-BD", { dateStyle: "medium", timeStyle: "short" });
+  }
+
+  function loadAll() {
+    return Promise.all([
+      api("GET", "/rest/v1/mcq_classes?select=*&order=sort.asc,name.asc"),
+      api("GET", "/rest/v1/mcq_subjects?select=*&order=sort.asc,name.asc"),
+      rpc("admin_exam_list", {}),
+      rpc("admin_list_students", { p_limit: 200, p_offset: 0, p_search: null }).catch(function() { return { ok: true, students: [] }; })
+    ]).then(function(res) {
+      STATE.classes = Array.isArray(res[0]) ? res[0] : [];
+      STATE.subjects = Array.isArray(res[1]) ? res[1] : [];
+      var xl = res[2] || {};
+      STATE.exams = Array.isArray(xl.exams) ? xl.exams : [];
+      STATE.courses = Array.isArray(xl.courses) ? xl.courses : [];
+      STATE.skew = xl.server_now ? Date.parse(xl.server_now) - Date.now() : 0;
+      STATE.students = (res[3] && Array.isArray(res[3].students)) ? res[3].students : [];
+      if (!STATE.activeExamId && STATE.exams.length) STATE.activeExamId = STATE.exams[0].id;
+      if (STATE.activeExamId && !getExam(STATE.activeExamId)) STATE.activeExamId = STATE.exams[0] ? STATE.exams[0].id : "";
+      if (!STATE.resExamId && STATE.exams.length) STATE.resExamId = STATE.exams[0].id;
+      STATE.ready = true;
+      STATE.err = "";
+      if (STATE.activeExamId) return loadQuestions(STATE.activeExamId);
+    }).catch(function(e) {
+      STATE.err = trErr(e);
+      toast(STATE.err);
+    }).then(function() {
+      render();
+    });
+  }
+
+  function loadQuestions(examId) {
+    if (!examId) return Promise.resolve([]);
+    return api("GET", "/rest/v1/mcq_questions?exam_id=eq." + encodeURIComponent(examId) + "&select=id,exam_id,pos,q,options,explanation,topic,mcq_answer_keys(correct)&order=pos.asc,id.asc").then(function(rows) {
+      var list = (Array.isArray(rows) ? rows : []).map(function(r) {
+        var k = r.mcq_answer_keys;
+        var corr = (Array.isArray(k) ? (k[0] && k[0].correct) : (k && k.correct));
+        return {
+          id: r.id,
+          exam_id: r.exam_id,
+          pos: r.pos || 1,
+          q: r.q || "",
+          options: Array.isArray(r.options) ? r.options : [],
+          correct: corr != null ? +corr : 0,
+          explanation: r.explanation || "",
+          topic: r.topic || ""
+        };
+      });
+      STATE.questionsByExam[examId] = list;
+      return list;
+    });
+  }
+
+  function loadResults(examId) {
+    if (!examId) return Promise.resolve();
+    return Promise.all([
+      rpc("admin_exam_results", { p_exam: examId }),
+      rpc("admin_exam_question_stats", { p_exam: examId })
+    ]).then(function(res) {
+      STATE.resultsByExam[examId] = Array.isArray(res[0]) ? res[0] : [];
+      STATE.statsByExam[examId] = Array.isArray(res[1]) ? res[1] : [];
+      render();
+    }).catch(function(e) {
+      toast(trErr(e));
+    });
+  }
+
+  function empty(i, t, d, a) {
+    return '<div class="sf2"><div class="em">' + ic(i) + "<h2>" + t + '</h2><p class="mu">' + d + '</p><div class="row" style="justify-content:center">' + (a || "") + "</div></div></div>";
+  }
+  function tile(i, v, l) {
+    return '<div class="tile"><span class="ti">' + ic(i) + "</span><div><b>" + v + "</b><small>" + l + "</small></div></div>";
+  }
+
+  var VIEWS = {
+    dash: function() {
+      if (STATE.err) {
+        return '<div class="pv"><h2>সার্ভার সংযোগ বার্তা</h2><p class="mu">' + esc(STATE.err) + '</p><button class="bt" data-a="reload">আবার চেষ্টা করুন</button></div>';
+      }
+      var totalQ = STATE.exams.reduce(function(a, e) { return a + qCountOf(e); }, 0);
+      var cnt = function(k) { return STATE.exams.filter(function(e) { return examStatus(e) === k; }).length; };
+      var withQ = STATE.exams.filter(function(e) { return qCountOf(e) > 0; }).length;
+      var live = cnt("running") + cnt("scheduled") + cnt("finished");
+      var steps = [
+        [STATE.exams.length > 0, "১. পরীক্ষা তৈরি করুন", "ফ্রি পাবলিক না কোর্সভিত্তিক — বেছে নিয়ে নাম দিন", "exm"],
+        [withQ > 0, "২. প্রশ্ন যোগ করুন", "টাইপ করে অথবা Excel (.xlsx/.csv) ইমপোর্ট করুন", "qs"],
+        [live > 0, "৩. সময় ঠিক করে পাবলিশ করুন", "শুরু, শেষ ও সময়কাল দিন — পাবলিশ করলে শিক্ষার্থীরা ড্যাশবোর্ডের পরীক্ষা পাতায় দেখবে", "exm"]
+      ];
+      var dn = steps.filter(function(s) { return s[0]; }).length;
+      var up = STATE.exams.slice(0, 6);
+      return '<div class="tl">' +
+        tile("clock", bn(STATE.exams.length), "মোট পরীক্ষা") +
+        tile("live", bn(cnt("running") + cnt("scheduled")), "চলছে / আসন্ন") +
+        tile("list", bn(totalQ), "মোট প্রশ্ন") +
+        tile("users", bn(STATE.students.length), "নিবন্ধিত শিক্ষার্থী") +
+        '</div><div class="g2"><div>' +
+        '<div class="sf2"><div class="pd"><h2>কাজের ধারা</h2><p class="mu" style="margin:0">' + bn(dn) + '/৩ ধাপ সম্পন্ন</p><div class="pb"><i style="width:' + (dn / 3 * 100) + '%"></i></div></div>' +
+        steps.map(function(s, i) {
+          return '<button class="stp' + (s[0] ? " dn" : "") + '" data-t="' + s[3] + '"><span class="bb' + (s[0] ? " ok" : "") + '">' + (s[0] ? "✓" : bn(i + 1)) + "</span><div><b>" + s[1] + '</b><div class="mu">' + s[2] + "</div></div>" + ic("ext") + "</button>";
+        }).join("") + "</div>" +
+        (up.length ? '<div class="sf2"><div class="pd"><h2>সাম্প্রতিক পরীক্ষা</h2></div>' + up.map(function(e) {
+          return '<div class="rr"><div class="rm wrap"><b>' + esc(e.title) + audTag(e) + "</b><small>" + esc(audLabel(e)) + (e.subject ? " · " + esc(e.subject) : "") + " · " + bn(qCountOf(e)) + " প্রশ্ন · " + bn(e.duration_min) + " মিনিট</small><small>" +
+            (e.starts_at && e.ends_at ? fmtDate(e.starts_at) : "সময় নির্ধারণ করা হয়নি") + "</small></div>" + chip(examStatus(e)) + "</div>";
+        }).join("") + "</div>" : "") +
+        '</div><div class="stk"><div class="pv"><h2>সার্ভার নিরাপত্তা চালু ✓</h2><ul>' +
+        "<li>উত্তরপত্র (<code>mcq_answer_keys</code>) কখনোই শিক্ষার্থীর ব্রাউজারে যায় না</li>" +
+        "<li>শুরুর সময়, টাইমার ও নম্বর সার্ভার ঘড়ি অনুযায়ী — ফোনের সময় বদলে লাভ নেই</li>" +
+        "<li>কোর্সভিত্তিক পরীক্ষা শুধু ওই কোর্সে ভর্তি শিক্ষার্থীরাই দেখতে ও দিতে পারে</li>" +
+        "</ul></div></div></div>";
+    },
+
+    qs: function() {
+      var clsHtml = '<div class="sf2"><div class="pd"><div class="ch2"><div><h2>ক্লাস ও বিষয় তালিকা</h2><span class="mu">' + bn(STATE.classes.length) + 'টি ক্লাস · মূল সাইটের ব্যাচের সাথে সিঙ্ককৃত</span></div><button class="bt" data-a="nc">' + ic("plus") + 'নতুন ক্লাস</button></div>';
+      if (STATE.classes.length) {
+        clsHtml += '<div class="subg" style="margin-top:14px">' + STATE.classes.map(function(c) {
+          var subs = STATE.subjects.filter(function(s) { return s.class_id === c.id; });
+          return '<div class="sb"><div class="sbh"><b>' + esc(c.name) + '</b><button class="ib d" data-a="dc" data-id="' + esc(c.id) + '" title="ক্লাস মুছুন">' + ic("tr") + '</button></div>' +
+            '<div class="sg" style="margin:4px 0">' + subs.map(function(s) {
+              return '<button type="button" data-a="ds" data-id="' + esc(s.id) + '" title="বিষয় মুছতে ট্যাপ করুন">' + esc(s.name) + " ✕</button>";
+            }).join("") + '<button type="button" class="on" data-a="ns" data-cid="' + esc(c.id) + '">+ বিষয়</button></div></div>';
+        }).join("") + "</div>";
+      } else {
+        clsHtml += '<p class="mu" style="margin:12px 0 0">এখনো কোনো ক্লাস তৈরি করা হয়নি।</p>';
+      }
+      clsHtml += "</div></div>";
+
+      if (!STATE.exams.length) {
+        return clsHtml + empty("list", "প্রশ্ন যোগ করতে আগে একটি পরীক্ষা তৈরি করুন", "প্রতিটি প্রশ্ন একটি নির্দিষ্ট পরীক্ষার অধীনে সার্ভারে সংরক্ষিত থাকে।", '<button class="bt" data-a="ne">' + ic("plus") + "নতুন পরীক্ষা তৈরি করুন</button>");
+      }
+
+      var curExam = getExam(STATE.activeExamId) || STATE.exams[0];
+      STATE.activeExamId = curExam.id;
+      var qs = STATE.questionsByExam[curExam.id] || [];
+      var qf = STATE.qSearch.toLowerCase();
+      var filtered = qs.filter(function(x) { return !qf || x.q.toLowerCase().indexOf(qf) >= 0 || (x.topic || "").toLowerCase().indexOf(qf) >= 0; });
+
+      var examSel = '<div class="sf2"><div class="pd"><div class="row" style="justify-content:space-between;align-items:center"><div style="flex:1;min-width:220px"><label class="l" for="sel_ex" style="margin-top:0">কোন পরীক্ষার প্রশ্ন দেখছেন?</label><select id="sel_ex">' +
+        STATE.exams.map(function(e) {
+          return '<option value="' + esc(e.id) + '"' + (e.id === curExam.id ? " selected" : "") + ">" + esc(examOptLabel(e)) + "</option>";
+        }).join("") +
+        '</select></div><div class="row" style="align-self:flex-end"><button class="bt g" data-a="im">' + ic("up") + '<span>Excel / CSV ইমপোর্ট</span></button><button class="bt" data-a="nq">' + ic("plus") + "<span>নতুন প্রশ্ন</span></button></div></div></div></div>";
+
+      var listHtml = "";
+      if (!qs.length) {
+        listHtml = empty("list", "এই পরীক্ষায় এখনো কোনো প্রশ্ন নেই", "নতুন প্রশ্ন যোগ করুন অথবা Excel (.xlsx) বা CSV ফাইল থেকে একসাথে ইমপোর্ট করুন।", '<button class="bt" data-a="nq">' + ic("plus") + 'নতুন প্রশ্ন</button><button class="bt g" data-a="im">' + ic("up") + "Excel / CSV ইমপোর্ট</button>");
+      } else {
+        listHtml = '<div class="tools"><div class="sr">' + ic("sr") + '<input id="srch" type="text" placeholder="প্রশ্ন খুঁজুন" value="' + esc(STATE.qSearch) + '"></div><span class="mu cnt">' + bn(qs.length) + 'টি প্রশ্ন</span></div><div class="sf2" id="ql">' +
+          (filtered.length ? filtered.map(function(x, idx) {
+            return '<div class="qc"><div class="qn">' + bn(x.pos || (idx + 1)) + '</div><div class="qb"><p>' + esc(x.q) + '</p>' +
+              (x.topic ? '<div class="mu" style="margin:-4px 0 8px;font-size:.82rem">টপিক: ' + esc(x.topic) + "</div>" : "") +
+              '<div class="ch">' + x.options.map(function(o, j) {
+                var isOk = j === x.correct;
+                return '<span' + (isOk ? ' class="ok"' : '') + '><b class="bb' + (isOk ? ' ok' : '') + '">' + LET[j] + "</b>" + esc(o) + "</span>";
+              }).join("") + "</div>" +
+              (x.explanation ? '<div class="pe6">ব্যাখ্যা: ' + esc(x.explanation) + "</div>" : "") +
+              '</div><div class="ac"><button class="ib" data-a="eq" data-id="' + esc(x.id) + '" title="সম্পাদনা">' + ic("edit") + '</button><button class="ib d" data-a="dq" data-id="' + esc(x.id) + '" title="মুছুন">' + ic("tr") + "</button></div></div>";
+          }).join("") : '<div class="em"><p class="mu">কোনো প্রশ্ন মেলেনি।</p></div>') + "</div>";
+      }
+      var stNow = examStatus(curExam);
+      var warn = (stNow === "running" || stNow === "finished" || +curExam.submitted_count > 0)
+        ? '<div class="wrn">এই পরীক্ষা ' + (stNow === "running" ? "এখন চলছে" : "শুরু হয়ে গেছে") + ' — প্রশ্ন বা উত্তর বদলালে শিক্ষার্থীদের ফল ও রিভিউয়ে প্রভাব পড়তে পারে। ভুল উত্তর ঠিক করলে ফলাফল ট্যাবে “পুনর্মূল্যায়ন” চালান।</div>' : "";
+      return clsHtml + examSel + warn + listHtml;
+    },
+
+    exm: function() {
+      if (!STATE.exams.length) {
+        return empty("clock", "এখনো কোনো পরীক্ষা তৈরি করা হয়নি", "ফ্রি পাবলিক বা কোর্সভিত্তিক পরীক্ষা তৈরি করে প্রশ্ন যোগ করুন, তারপর সময় ঠিক করে পাবলিশ করুন।", '<button class="bt" data-a="ne">' + ic("plus") + "নতুন পরীক্ষা</button>");
+      }
+      var seen = {}, courseChips = [];
+      STATE.exams.forEach(function(e) {
+        if (e.audience === "course" && e.course_id && !seen[e.course_id]) { seen[e.course_id] = 1; courseChips.push({ id: e.course_id, title: e.course_title || e.course_id }); }
+      });
+      var nPub = STATE.exams.filter(function(e) { return e.audience !== "course"; }).length;
+      var f = STATE.audFilter;
+      function chipBtn(v, label, n) { return '<button data-a="ef" data-c="' + esc(v) + '"' + (f === v ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">" + esc(label) + " (" + bn(n) + ")</button>"; }
+      var filterBar = '<div class="sg" style="margin-top:0">' + chipBtn("*", "সব", STATE.exams.length) + chipBtn("public", "ফ্রি পাবলিক", nPub) +
+        chipBtn("course", "কোর্সভিত্তিক", STATE.exams.length - nPub) +
+        courseChips.map(function(c) { return chipBtn("c:" + c.id, c.title, STATE.exams.filter(function(e) { return e.course_id === c.id; }).length); }).join("") + "</div>";
+
+      var list = STATE.exams.filter(function(e) {
+        if (f === "*") return true;
+        if (f === "public") return e.audience !== "course";
+        if (f === "course") return e.audience === "course";
+        return f === "c:" + e.course_id;
+      });
+      var cnt = function(k) { return list.filter(function(e) { return examStatus(e) === k; }).length; };
+      var summary = '<p class="sm2">মোট ' + bn(list.length) + " · চলছে " + bn(cnt("running")) + " · আসন্ন " + bn(cnt("scheduled")) + " · ড্রাফট " + bn(cnt("draft")) + " · শেষ " + bn(cnt("finished")) + "</p>";
+      if (!list.length) return filterBar + summary + empty("clock", "এই ফিল্টারে কোনো পরীক্ষা নেই", "অন্য ফিল্টার বেছে নিন বা নতুন পরীক্ষা তৈরি করুন।", "");
+
+      return filterBar + summary + '<div class="sf2">' + list.map(function(e) {
+        var st = examStatus(e), qc = qCountOf(e), sub = +e.submitted_count || 0;
+        var sched = e.starts_at && e.ends_at ? fmtDate(e.starts_at) + " → " + fmtDate(e.ends_at) : "⚠ শুরু ও শেষের সময় এখনো ঠিক করা হয়নি";
+        return '<div class="rr" style="flex-wrap:wrap"><div class="rm wrap" style="min-width:220px"><b>' + esc(e.title) + audTag(e) + "</b><small>" +
+          esc(audLabel(e)) + (e.audience !== "course" && e.class_name ? " · " + esc(e.class_name) : "") + (e.subject ? " · " + esc(e.subject) : "") + (e.topic ? " · " + esc(e.topic) : "") +
+          " · " + bn(qc) + "টি প্রশ্ন · " + bn(e.duration_min) + " মিনিট" + (e.neg_mark > 0 ? " · −" + bn(e.neg_mark) : "") + "</small><small>" + sched +
+          (sub ? " · " + bn(sub) + " জন জমা দিয়েছে" : "") + "</small></div>" + chip(st) + '<div class="row">' +
+          '<button class="bt g" data-a="qbank" data-id="' + esc(e.id) + '" style="padding:6px 14px;min-height:36px">' + ic("list") + "প্রশ্ন (" + bn(qc) + ")</button>" +
+          (sub || st === "running" || st === "finished" ? '<button class="bt g" data-a="gores" data-id="' + esc(e.id) + '" style="padding:6px 14px;min-height:36px">' + ic("chart") + "ফলাফল</button>" : "") +
+          '<button class="bt' + (e.published ? " g" : "") + '" data-a="pub" data-id="' + esc(e.id) + '" style="padding:6px 14px;min-height:40px">' + (e.published ? "আনপাবলিশ" : "পাবলিশ করুন") + "</button>" +
+          '<button class="ib" data-a="ee" data-id="' + esc(e.id) + '" title="সম্পাদনা">' + ic("edit") + "</button>" +
+          '<button class="ib d" data-a="de" data-id="' + esc(e.id) + '" title="মুছুন">' + ic("tr") + "</button></div></div>";
+      }).join("") + "</div>";
+    },
+
+    res: function() {
+      if (!STATE.exams.length) {
+        return empty("chart", "এখনো কোনো পরীক্ষা নেই", "পরীক্ষা তৈরি ও নেওয়ার পর এখানে ফলাফল দেখা যাবে।", "");
+      }
+      var curExam = getExam(STATE.resExamId) || STATE.exams[0];
+      STATE.resExamId = curExam.id;
+      var R = STATE.resultsByExam[curExam.id];
+      var QST = STATE.statsByExam[curExam.id] || [];
+      if (R === undefined) {
+        STATE.resultsByExam[curExam.id] = [];
+        loadResults(curExam.id);
+        R = [];
+      }
+      var qf = STATE.qSearch.toLowerCase();
+      var filtered = R.filter(function(r) {
+        return !qf || ((r.name || "") + " " + (r.roll || "") + " " + (r.email || "") + " " + (r.class_name || "")).toLowerCase().indexOf(qf) >= 0;
+      });
+      var avg = R.length ? Math.round(R.reduce(function(a, r) { return a + (r.total ? Math.max(0, +r.score) / r.total * 100 : 0); }, 0) / R.length) : 0;
+      var hi = R.length ? Math.round(Math.max.apply(null, R.map(function(r) { return r.total ? Math.max(0, +r.score) / r.total * 100 : 0; }))) : 0;
+      var warnCnt = R.filter(function(r) { return (+r.warns || 0) > 0 || r.flagged; }).length;
+
+      var topSel = '<div class="sf2"><div class="pd"><div class="row" style="justify-content:space-between;align-items:center"><div style="flex:1;min-width:220px"><label class="l" for="sel_rex" style="margin-top:0">পরীক্ষা বেছে নিন</label><select id="sel_rex">' +
+        STATE.exams.map(function(e) {
+          return '<option value="' + esc(e.id) + '"' + (e.id === curExam.id ? " selected" : "") + ">" + esc(e.title) + " — " + esc(audLabel(e)) + "</option>";
+        }).join("") +
+        '</select></div><div class="row" style="align-self:flex-end"><button class="bt g" data-a="r_ref">' + ic("clock") + 'রিফ্রেশ</button><button class="bt g" data-a="r_rg">' + ic("set") + 'পুনর্মূল্যায়ন (Regrade)</button><button class="bt g" data-a="r_csv">' + ic("dl") + 'CSV</button><button class="bt" data-a="r_xlsx">' + ic("dl") + "Excel ডাউনলোড</button></div></div></div></div>";
+
+      var summaryTiles = '<div class="tl">' +
+        tile("users", bn(R.length), "জমা দিয়েছে") +
+        tile("chart", bn(avg) + "%", "গড় স্কোর") +
+        tile("star", bn(hi) + "%", "সর্বোচ্চ স্কোর") +
+        tile("live", bn(warnCnt), "ট্যাব-সুইচ সতর্কতা") +
+        "</div>";
+
+      var modeTabs = '<div class="tools"><div class="sr">' + ic("sr") + '<input id="srch" type="text" placeholder="শিক্ষার্থী খুঁজুন" value="' + esc(STATE.qSearch) + '"></div><div class="sg" style="margin:0"><button data-a="rtab" data-v="res"' + (STATE.resTab === "res" ? ' class="on"' : "") + '>মেধাতালিকা (' + bn(R.length) + ')</button><button data-a="rtab" data-v="q"' + (STATE.resTab === "q" ? ' class="on"' : "") + ">প্রশ্ন বিশ্লেষণ (" + bn(QST.length) + ")</button></div></div>";
+
+      if (STATE.resTab === "q") {
+        return topSel + summaryTiles + modeTabs + (QST.length ? '<div class="sf2">' + QST.map(function(s) {
+          var p = Math.round(+s.pct_right || 0);
+          return '<div class="qstat-row"><div class="rm"><b>প্রশ্ন ' + bn(s.pos) + ": " + esc(s.q) + "</b><small>সঠিক: " + bn(s.right_n) + " · ভুল: " + bn(s.wrong_n) + " · বাদ: " + bn(s.skipped_n) + '</small></div><div class="rs ' + (p < 40 ? "lo" : p < 70 ? "md" : "") + '"><b>' + bn(s.pct_right) + '% সঠিক</b><div class="pb"><i style="width:' + p + '%"></i></div></div></div>';
+        }).join("") + "</div>" : empty("chart", "কোনো পরিসংখ্যান নেই", "শিক্ষার্থীরা পরীক্ষা জমা দিলে প্রতিটি প্রশ্নের সঠিকের হার দেখা যাবে।", ""));
+      }
+
+      return topSel + summaryTiles + modeTabs + (filtered.length ? '<div class="sf2">' + filtered.map(function(r, idx) {
+        var tot = +r.total || 1;
+        var p = Math.round(Math.max(0, +r.score || 0) / tot * 100);
+        return '<div class="rr"><span class="bb">' + bn(idx + 1) + '</span><div class="rm"><b>' + esc(r.name || "শিক্ষার্থী") + (r.roll ? " (রোল " + esc(r.roll) + ")" : "") + "</b><small>" +
+          esc(r.class_name || "") + (r.email ? " · " + esc(r.email) : "") + " · সঠিক " + bn(r.correct) + ", ভুল " + bn(r.wrong) + ", বাকি " + bn(r.skipped) +
+          (r.warns > 0 ? " · সতর্কতা " + bn(r.warns) + "বার" : "") + (r.auto_closed ? " · অটো-ক্লোজ" : "") +
+          '</small></div><div class="rs ' + (p < 40 ? "lo" : p < 70 ? "md" : "") + '"><b>' + bn(r.score) + "/" + bn(r.total) + '</b><div class="pb"><i style="width:' + p + '%"></i></div></div></div>';
+      }).join("") + "</div>" : empty("chart", "এখনো কোনো ফলাফল নেই", "শিক্ষার্থীরা পরীক্ষা জমা দিলে এখানে মেধাতালিকা দেখা যাবে।", ""));
+    }
+  };
+
+  function syncRailIndicator() {
+    var b = document.querySelector("#nav button.on"), i = $("ind");
+    if (!b || !i) return;
+    i.style.width = b.offsetWidth + "px";
+    i.style.height = b.offsetHeight + "px";
+    i.style.transform = "translate(" + b.offsetLeft + "px," + b.offsetTop + "px)";
+  }
+
+  function render() {
+    TT2.dash = greet();
+    $("nav").innerHTML = TABS.map(function(t) {
+      return '<button type="button" data-t="' + t[0] + '" data-tip="' + t[1] + '"' + (t[0] === V ? ' class="on" aria-current="page"' : "") + ">" + ic(t[2]) + "<span>" + t[1] + "</span></button>";
+    }).join("");
+    var topActions = "";
+    if (V === "qs") topActions = '<button class="bt g" data-a="im">' + ic("up") + '<span>ইমপোর্ট</span></button><button class="bt" data-a="nq">' + ic("plus") + "<span>নতুন প্রশ্ন</span></button>";
+    else if (V === "exm") topActions = '<button class="bt" data-a="ne">' + ic("plus") + "<span>নতুন পরীক্ষা</span></button>";
+    $("top").innerHTML = '<div><h1>' + TT2[V] + '</h1><p class="hd">' + SUB[V] + '</p></div><div class="row">' + topActions + '<button type="button" class="ib thm2" data-a="x_th" aria-label="থিম বদলান"><span class="thmi"></span></button></div>';
+    $("main").innerHTML = VIEWS[V]();
+    paintThemeIco();
+    syncRailIndicator();
+  }
+
+ /* Modals: Exam Editor, Question Editor, Import, Class/Subject */
+  function openExamModal(examId) {
+    var e = examId ? getExam(examId) : null;
+    var d = e || {
+      title: "", audience: "public", course_id: "", class_name: "", subject: "", topic: "",
+      duration_min: 30, max_attempts: 1, neg_mark: 0.25, pre_minutes: 2, review_mode: "after_end",
+      shuffle_q: true, shuffle_opts: true, floor_zero: true, starts_at: "", ends_at: ""
+    };
+    var isCourse = d.audience === "course";
+    var started = !!(e && e.published && e.starts_at && Date.parse(e.starts_at) <= nowMs() && (+e.submitted_count > 0 || examStatus(e) !== "scheduled"));
+    var courseOpts = '<option value="">— কোর্স বেছে নিন —</option>' + STATE.courses.map(function(c) {
+      return '<option value="' + esc(c.id) + '"' + (c.id === d.course_id ? " selected" : "") + ">" + esc(c.title) + (c.status === "draft" ? " (ড্রাফট কোর্স)" : "") + "</option>";
+    }).join("");
+    var clsOpts = '<option value="">সব ক্লাস</option>' + STATE.classes.map(function(c) {
+      return '<option value="' + esc(c.name) + '"' + (c.name === d.class_name ? " selected" : "") + ">" + esc(c.name) + "</option>";
+    }).join("");
+    var subDl = '<datalist id="dl_subs">' + STATE.subjects.map(function(s) { return '<option value="' + esc(s.name) + '">'; }).join("") + "</datalist>";
+    var lock = started ? " disabled" : "";
+
+    modal(
+      head(e ? "পরীক্ষা সম্পাদনা" : "নতুন পরীক্ষা তৈরি") +
+      '<label class="l" for="e_title">পরীক্ষার নাম</label><input id="e_title" type="text" placeholder="মডেল টেস্ট ১" value="' + esc(d.title) + '">' +
+      '<label class="l" for="e_aud">কারা দিতে পারবে?</label><select id="e_aud">' +
+      '<option value="public"' + (!isCourse ? " selected" : "") + '>ফ্রি পাবলিক — সাইন-ইন করা যেকোনো শিক্ষার্থী</option>' +
+      '<option value="course"' + (isCourse ? " selected" : "") + '>কোর্সভিত্তিক — শুধু ওই কোর্সে ভর্তি শিক্ষার্থী</option></select>' +
+      '<div id="e_course_row"' + (isCourse ? "" : ' style="display:none"') + '><label class="l" for="e_course">কোর্স</label><select id="e_course">' + courseOpts + "</select></div>" +
+      '<div class="row fx"><div id="e_cls_row"' + (isCourse ? ' style="display:none"' : "") + '><label class="l" for="e_cls">ক্লাস <small>(ঐচ্ছিক — নির্দিষ্ট ক্লাসের জন্য)</small></label><select id="e_cls">' + clsOpts + "</select></div>" +
+      '<div><label class="l" for="e_sub">বিষয় / প্রশ্নপত্র <small>(ঐচ্ছিক)</small></label><input id="e_sub" type="text" list="dl_subs" value="' + esc(d.subject || "") + '">' + subDl + "</div></div>" +
+      '<label class="l" for="e_top">টপিক / অধ্যায় <small>(ঐচ্ছিক)</small></label><input id="e_top" type="text" value="' + esc(d.topic || "") + '">' +
+      '<div class="row fx"><div><label class="l" for="e_st">শুরুর সময়</label><input id="e_st" type="datetime-local" value="' + esc(toLocalInput(d.starts_at)) + '"' + lock + "></div>" +
+      '<div><label class="l" for="e_dur">সময়কাল (মিনিট)</label><input id="e_dur" type="number" min="1" max="600" value="' + (d.duration_min || 30) + '"' + lock + "></div></div>" +
+      '<label class="l" for="e_en">শেষের সময় <small>(এর পরে কেউ শুরু করতে পারবে না)</small></label><input id="e_en" type="datetime-local" value="' + esc(toLocalInput(d.ends_at)) + '">' +
+      '<div id="e_hint"></div>' +
+      '<div class="nt">পরীক্ষা শুরুর সময় নিজে থেকে খুলবে — শিক্ষক “শুরু” চাপার দরকার নেই। শুরুর আগে শিক্ষার্থীরা কাউন্টডাউন দেখবে। সময়কাল প্রতিজনের নিজের টাইমার; দেরিতে ঢুকলে টাইমার শেষের সময়ে থেমে যাবে।' + (started ? " শিক্ষার্থীরা শুরু করে ফেলেছে, তাই শুরুর সময় ও সময়কাল বদলানো যাবে না।" : "") + "</div>" +
+      '<div class="row fx"><div><label class="l" for="e_neg">নেগেটিভ মার্কিং</label><input id="e_neg" type="number" step="0.05" min="0" max="5" value="' + (d.neg_mark != null ? d.neg_mark : 0.25) + '"></div>' +
+      '<div><label class="l" for="e_max">সর্বোচ্চ চেষ্টা</label><input id="e_max" type="number" min="1" max="50" value="' + (d.max_attempts || 1) + '"></div></div>' +
+      '<div class="row fx"><div><label class="l" for="e_pre">অপেক্ষা কক্ষ (মিনিট আগে)</label><input id="e_pre" type="number" min="0" max="120" value="' + (d.pre_minutes != null ? d.pre_minutes : 2) + '"></div>' +
+      '<div><label class="l" for="e_rev">উত্তর ও ব্যাখ্যা রিভিউ</label><select id="e_rev">' +
+      '<option value="after_submit"' + (d.review_mode === "after_submit" ? " selected" : "") + ">জমা দেওয়ার সাথে সাথে (চলাকালে অন্যদের কাছে উত্তর ফাঁস হতে পারে)</option>" +
+      '<option value="after_end"' + (d.review_mode === "after_end" ? " selected" : "") + ">পরীক্ষার সময় শেষ হলে</option>" +
+      '<option value="never"' + (d.review_mode === "never" ? " selected" : "") + ">কখনোই না</option></select></div></div>" +
+      '<label class="tg"><span><b>প্রশ্ন এলোমেলো করুন</b><small>প্রতি শিক্ষার্থীর জন্য প্রশ্নের ক্রম আলাদা হবে</small></span><input type="checkbox" id="e_shq"' + (d.shuffle_q ? " checked" : "") + "><i></i></label>" +
+      '<label class="tg"><span><b>অপশন এলোমেলো করুন</b><small>A, B, C, D অপশনগুলো এলোমেলো দেখাবে</small></span><input type="checkbox" id="e_sho"' + (d.shuffle_opts ? " checked" : "") + "><i></i></label>" +
+      '<label class="tg"><span><b>স্কোর ০-এর নিচে নামবে না</b><small>নেগেটিভ মার্কিংয়ে মোট স্কোর ঋণাত্মক হবে না</small></span><input type="checkbox" id="e_fz"' + (d.floor_zero ? " checked" : "") + "><i></i></label>" +
+      '<div class="mf"><button type="button" class="bt g" data-a="cm">বাতিল</button><button type="button" class="bt" data-a="save_exam" data-id="' + esc(e ? e.id : "") + '">সংরক্ষণ করুন</button></div>'
+    );
+
+    var endAuto = !(e && e.ends_at);
+    function calcEnd() {
+      var sv = $("e_st").value, m = parseInt($("e_dur").value, 10) || 0;
+      if (!sv || m < 1) return;
+      var dt = new Date(sv);
+      if (isNaN(dt.getTime())) return;
+      dt.setMinutes(dt.getMinutes() + m);
+      $("e_en").value = toLocalInput(dt.toISOString());
+    }
+    function hint() {
+      var sv = $("e_st").value, ev = $("e_en").value, m = parseInt($("e_dur").value, 10) || 0, h = $("e_hint");
+      if (!sv || !ev || m < 1) { h.innerHTML = ""; return; }
+      var w = (Date.parse(ev) - Date.parse(sv)) / 60000;
+      if (w < m) h.innerHTML = '<div class="wrn">শেষের সময় শুরুর সময় + ' + bn(m) + " মিনিটের আগে — এভাবে পাবলিশ করা যাবে না।</div>";
+      else if (w === m) h.innerHTML = '<div class="nt">জানালা ' + bn(m) + " মিনিট: শুরুর পরে ঢুকলে শিক্ষার্থী কম সময় পাবে।</div>";
+      else h.innerHTML = '<div class="nt">শুরুর পর আরও ' + bn(Math.round(w - m)) + " মিনিট পর্যন্ত নতুন করে শুরু করা যাবে।</div>";
+    }
+    $("e_st").oninput = $("e_dur").oninput = function() { if (endAuto) calcEnd(); hint(); };
+    $("e_en").oninput = function() { endAuto = false; hint(); };
+    $("e_aud").onchange = function() {
+      var c = this.value === "course";
+      $("e_course_row").style.display = c ? "" : "none";
+      $("e_cls_row").style.display = c ? "none" : "";
+    };
+    hint();
+  }
+
+  var Q_EDIT = { id: null, correct: 0, optCount: 4 };
+  function openQuestionModal(qId) {
+    var curExam = getExam(STATE.activeExamId) || STATE.exams[0];
+    if (!curExam) { toast("আগে একটি পরীক্ষা তৈরি করুন"); return; }
+    var qs = STATE.questionsByExam[curExam.id] || [];
+    var q = qId ? qs.filter(function(x) { return x.id === qId; })[0] : null;
+    Q_EDIT.id = q ? q.id : null;
+    Q_EDIT.correct = q ? q.correct : 0;
+    var opts = q ? q.options.slice() : ["", "", "", ""];
+    while (opts.length < 2) opts.push("");
+    Q_EDIT.optCount = opts.length;
+
+    function renderOptRows() {
+      var wrap = $("q_opts_wrap");
+      if (!wrap) return;
+      var curVals = [];
+      for (var k = 0; k < 6; k++) {
+        var el = $("f_o" + k);
+        curVals.push(el ? el.value : (opts[k] || ""));
+      }
+      wrap.innerHTML = Array.from({ length: Q_EDIT.optCount }, function(_, j) {
+        return '<div class="or"><button type="button" class="bb big' + (Q_EDIT.correct === j ? " on" : "") + '" data-a="ca" data-j="' + j + '" aria-label="সঠিক উত্তর ' + LET[j] + '">' + LET[j] + '</button><input id="f_o' + j + '" type="text" placeholder="অপশন ' + LET[j] + '" value="' + esc(curVals[j] || "") + '">' +
+          (Q_EDIT.optCount > 2 ? '<button type="button" class="ib d" data-a="rm_opt" data-j="' + j + '" title="অপশন মুছুন">' + ic("x") + "</button>" : "") + "</div>";
+      }).join("") + (Q_EDIT.optCount < 6 ? '<button type="button" class="bt g" data-a="add_opt" style="padding:6px 14px;min-height:36px">+ অপশন যোগ করুন</button>' : "");
+    }
+
+    modal(
+      head(q ? "প্রশ্ন সম্পাদনা" : "নতুন প্রশ্ন (" + esc(curExam.title) + ")") +
+      '<label class="l" for="f_q">প্রশ্ন</label><textarea id="f_q" rows="3" placeholder="প্রশ্ন লিখুন">' + esc(q ? q.q : "") + "</textarea>" +
+      '<label class="l">অপশন <small>— সঠিক উত্তরের বৃত্তে (A/B/C/D) ট্যাপ করুন</small></label><div id="q_opts_wrap"></div>' +
+      '<div class="row fx"><div><label class="l" for="f_top">টপিক <small>(ঐচ্ছিক)</small></label><input id="f_top" type="text" value="' + esc(q ? q.topic : (curExam.topic || "")) + '"></div>' +
+      '<div><label class="l" for="f_pos">ক্রম (Position)</label><input id="f_pos" type="number" min="1" value="' + (q ? q.pos : (qs.length + 1)) + '"></div></div>' +
+      '<label class="l" for="f_e">ব্যাখ্যা <small>(ঐচ্ছিক, রিভিউতে দেখানো হবে)</small></label><textarea id="f_e" rows="2">' + esc(q ? q.explanation : "") + "</textarea>" +
+      '<div class="mf"><button type="button" class="bt g" data-a="cm">বাতিল</button><button type="button" class="bt" id="sv_q" data-a="sq">সংরক্ষণ করুন</button></div>'
+    );
+    renderOptRows();
+    window._renderOptRows = renderOptRows;
+  }
+
+  function openImportModal() {
+    var curExam = getExam(STATE.activeExamId) || STATE.exams[0];
+    if (!curExam) { toast("আগে একটি পরীক্ষা তৈরি করুন"); return; }
+    STATE.importRows = [];
+    STATE.importBad = [];
+    modal(
+      head("স্প্রেডশিট (.xlsx / .csv) থেকে প্রশ্ন ইমপোর্ট") +
+      '<p class="mu" style="margin-top:0">পরীক্ষা: <b>' + esc(curExam.title) + "</b> · কলাম: Question, A, B, C, D, Answer, Explanation, Topic</p>" +
+      '<div class="row" style="margin-bottom:12px"><button type="button" class="bt g" data-a="dl_tpl">' + ic("dl") + "নমুনা CSV ডাউনলোড</button></div>" +
+      '<label class="dz" for="imp_file">Excel (.xlsx) বা CSV ফাইল বেছে নিন</label><input id="imp_file" type="file" accept=".xlsx,.xls,.csv" hidden>' +
+      '<div id="imp_pv" class="mu" style="margin-top:12px">ফাইল বেছে নিলে এখানে প্রিভিউ দেখা যাবে।</div>' +
+      '<div class="mf"><button type="button" class="bt g" data-a="cm">বাতিল</button><button type="button" class="bt" id="imp_go" data-a="do_import" disabled>ইমপোর্ট করুন</button></div>'
+    );
+  }
+
+  function confirmBox(title, msg, action, id, label, danger) {
+    modal(head(title) + '<p class="mu" style="margin-top:0">' + msg + "</p>" +
+      '<div class="mf"><button type="button" class="bt g" data-a="cm">বাতিল</button><button type="button" class="bt"' + (danger ? ' style="background:var(--er);color:#fff"' : "") +
+      ' data-a="' + action + '" data-id="' + esc(id) + '">' + esc(label) + "</button></div>");
+  }
+  function setPublished(id, on) {
+    api("PATCH", "/rest/v1/mcq_exams?id=eq." + encodeURIComponent(id), { published: !!on }).then(function() {
+      toast(on ? "পরীক্ষা পাবলিশ হয়েছে ✓" : "পরীক্ষা ড্রাফটে ফিরেছে"); return loadAll();
+    }).catch(function(err) { toast(trErr(err)); });
+  }
+
+ /* Event Delegation */
+  document.addEventListener("click", function(e) {
+    if (e.target.id === "ov") { closeM(); return; }
+    var tb = e.target.closest("[data-t]");
+    if (tb) {
+      V = tb.dataset.t;
+      STATE.qSearch = "";
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    var b = e.target.closest("[data-a]");
+    if (!b) return;
+    var a = b.dataset.a;
+
+    if (a === "cm") return closeM();
+    if (a === "reload") { loadAll(); return; }
+    if (a === "x_th") {
+      var nx = isD() ? "light" : "dark";
+      H.dataset.theme = nx;
+      try { sessionStorage.setItem("smc_mcq_theme", nx); } catch (err) {}
+      paintThemeIco();
+      return;
+    }
+    if (a === "nc") {
+      modal(head("নতুন ক্লাস") + '<label class="l" for="c_nm">ক্লাসের নাম</label><input id="c_nm" type="text" placeholder="SSC 2027"><div class="mf"><button type="button" class="bt g" data-a="cm">বাতিল</button><button type="button" class="bt" data-a="save_cls">সংরক্ষণ</button></div>');
+      return;
+    }
+    if (a === "save_cls") {
+      var nm = ($("c_nm") && $("c_nm").value || "").trim();
+      if (!nm) return toast("ক্লাসের নাম লিখুন");
+      api("POST", "/rest/v1/mcq_classes", { name: nm, sort: STATE.classes.length + 1 }).then(function() {
+        closeM(); toast("ক্লাস যোগ হয়েছে ✓"); return loadAll();
+      }).catch(function(err) { toast(trErr(err)); });
+      return;
+    }
+    if (a === "dc") {
+      var cid = b.dataset.id;
+      api("DELETE", "/rest/v1/mcq_classes?id=eq." + encodeURIComponent(cid)).then(function() {
+        toast("ক্লাস মুছে ফেলা হয়েছে"); return loadAll();
+      }).catch(function(err) { toast(trErr(err)); });
+      return;
+    }
+    if (a === "ns") {
+      var scid = b.dataset.cid;
+      modal(head("নতুন বিষয় / প্রশ্নপত্র") + '<label class="l" for="s_nm">বিষয়ের নাম</label><input id="s_nm" type="text" placeholder="বীজগণিত"><div class="mf"><button type="button" class="bt g" data-a="cm">বাতিল</button><button type="button" class="bt" data-a="save_sub" data-cid="' + esc(scid) + '">সংরক্ষণ</button></div>');
+      return;
+    }
+    if (a === "save_sub") {
+      var snm = ($("s_nm") && $("s_nm").value || "").trim();
+      if (!snm) return toast("বিষয়ের নাম লিখুন");
+      api("POST", "/rest/v1/mcq_subjects", { class_id: b.dataset.cid, name: snm, sort: STATE.subjects.length + 1 }).then(function() {
+        closeM(); toast("বিষয় যোগ হয়েছে ✓"); return loadAll();
+      }).catch(function(err) { toast(trErr(err)); });
+      return;
+    }
+    if (a === "ds") {
+      api("DELETE", "/rest/v1/mcq_subjects?id=eq." + encodeURIComponent(b.dataset.id)).then(function() {
+        toast("বিষয় মুছে ফেলা হয়েছে"); return loadAll();
+      }).catch(function(err) { toast(trErr(err)); });
+      return;
+    }
+    if (a === "ne") return openExamModal(null);
+    if (a === "ee") return openExamModal(b.dataset.id);
+    if (a === "save_exam") {
+      var title = ($("e_title") && $("e_title").value || "").trim();
+      if (!title) return toast("পরীক্ষার নাম দিন");
+      var aud = $("e_aud").value === "course" ? "course" : "public";
+      var courseId = aud === "course" ? $("e_course").value : "";
+      if (aud === "course" && !courseId) return toast("কোর্সভিত্তিক পরীক্ষার জন্য একটি কোর্স বেছে নিন");
+      var dur = parseInt($("e_dur").value, 10) || 0;
+      if (dur < 1 || dur > 600) return toast("সময়কাল ১ থেকে ৬০০ মিনিটের মধ্যে দিন");
+      var neg = Math.max(0, Math.min(5, parseFloat($("e_neg").value) || 0));
+      var maxAtt = Math.max(1, Math.min(50, parseInt($("e_max").value, 10) || 1));
+      var preMin = Math.max(0, Math.min(120, parseInt($("e_pre").value, 10) || 0));
+      var stVal = $("e_st").value, enVal = $("e_en").value, stIso = null, enIso = null;
+      if (enVal && !stVal) return toast("শুরুর সময় দিন");
+      if (stVal) {
+        var sd = new Date(stVal);
+        if (isNaN(sd.getTime())) return toast("শুরুর সময় সঠিক নয়");
+        stIso = sd.toISOString();
+        var ed = enVal ? new Date(enVal) : new Date(sd.getTime() + dur * 60000);
+        if (isNaN(ed.getTime())) return toast("শেষের সময় সঠিক নয়");
+        enIso = ed.toISOString();
+        if (ed.getTime() < sd.getTime() + dur * 60000) return toast("শেষের সময় শুরুর সময় + সময়কালের পরে হতে হবে");
+      }
+      var payload = {
+        title: title,
+        audience: aud,
+        course_id: aud === "course" ? courseId : null,
+        class_name: aud === "public" ? ($("e_cls").value.trim() || null) : null,
+        subject: $("e_sub").value.trim() || null,
+        topic: $("e_top").value.trim() || null,
+        duration_min: dur,
+        max_attempts: maxAtt,
+        neg_mark: neg,
+        pre_minutes: preMin,
+        review_mode: $("e_rev").value,
+        shuffle_q: $("e_shq").checked,
+        shuffle_opts: $("e_sho").checked,
+        floor_zero: $("e_fz").checked,
+        starts_at: stIso,
+        ends_at: enIso
+      };
+      var eid = b.dataset.id;
+ // a locked schedule (students already started) keeps the stored start/duration: do not resend them
+      var cur = eid ? getExam(eid) : null;
+      if (cur && $("e_st").disabled) { delete payload.starts_at; delete payload.duration_min; }
+      var p = eid
+        ? api("PATCH", "/rest/v1/mcq_exams?id=eq." + encodeURIComponent(eid), payload)
+        : api("POST", "/rest/v1/mcq_exams", Object.assign({ published: false }, payload));
+      p.then(function() {
+        closeM(); toast("পরীক্ষা সংরক্ষিত হয়েছে ✓"); return loadAll();
+      }).catch(function(err) { toast(trErr(err)); });
+      return;
+    }
+    if (a === "pub") {
+      var ex = getExam(b.dataset.id);
+      if (!ex) return;
+      if (ex.published) {
+        if (examStatus(ex) === "running") {
+          confirmBox("চলমান পরীক্ষা আনপাবলিশ করবেন?", "আনপাবলিশ করলে নতুন কোনো শিক্ষার্থী পরীক্ষা শুরু করতে পারবে না। যারা এখন দিচ্ছে তারা শেষ করতে পারবে।", "unpub_ok", ex.id, "আনপাবলিশ করুন", true);
+        } else {
+          setPublished(ex.id, false);
+        }
+        return;
+      }
+      if (!qCountOf(ex)) return toast("প্রশ্ন ছাড়া পাবলিশ করা যাবে না — আগে প্রশ্ন যোগ করুন");
+      if (!ex.starts_at || !ex.ends_at) { toast("পাবলিশ করতে আগে শুরু ও শেষের সময় ঠিক করুন"); return openExamModal(ex.id); }
+      if (ex.audience === "course" && !ex.course_id) { toast("কোর্সভিত্তিক পরীক্ষার জন্য একটি কোর্স বেছে নিন"); return openExamModal(ex.id); }
+      if (Date.parse(ex.ends_at) <= nowMs()) { toast("শেষের সময় পেরিয়ে গেছে — নতুন সময় দিন"); return openExamModal(ex.id); }
+      var whoTxt = ex.audience === "course"
+        ? "“" + esc(ex.course_title || "") + "” কোর্সের ভর্তি শিক্ষার্থীরা"
+        : (ex.class_name ? "শুধু <b>“" + esc(ex.class_name) + "”</b> ক্লাসের সাইন-ইন করা শিক্ষার্থীরা" : "সাইন-ইন করা সব ক্লাসের শিক্ষার্থীরা");
+      modal(head("পরীক্ষা পাবলিশ করবেন?") +
+        '<p class="mu" style="margin-top:0">পাবলিশ করলে ' + whoTxt + " ড্যাশবোর্ডের পরীক্ষা পাতায় এটি দেখতে পাবে।</p>" +
+        '<dl class="cf"><dt>পরীক্ষা</dt><dd>' + esc(ex.title) + "</dd>" +
+        '<dt>কারা দেবে</dt><dd>' + (ex.audience === "course" ? esc(ex.course_title || "কোর্স এক্সাম") : (ex.class_name ? "পাবলিক · শুধু " + esc(ex.class_name) : "পাবলিক · সব ক্লাস")) + "</dd>" +
+        "<dt>প্রশ্ন</dt><dd>" + bn(qCountOf(ex)) + "টি</dd><dt>শুরু</dt><dd>" + fmtDate(ex.starts_at) + "</dd><dt>শেষ</dt><dd>" + fmtDate(ex.ends_at) +
+        "</dd><dt>সময়কাল</dt><dd>" + bn(ex.duration_min) + " মিনিট</dd></dl>" +
+        '<div class="mf"><button type="button" class="bt g" data-a="cm">বাতিল</button><button type="button" class="bt" data-a="pub_ok" data-id="' + esc(ex.id) + '">পাবলিশ করুন</button></div>');
+      return;
+    }
+    if (a === "pub_ok") { closeM(); setPublished(b.dataset.id, true); return; }
+    if (a === "unpub_ok") { closeM(); setPublished(b.dataset.id, false); return; }
+    if (a === "de") {
+      var dx = getExam(b.dataset.id);
+      if (!dx) return;
+      var nSub = +dx.submitted_count || 0;
+      if (nSub > 0) {
+        modal(head("মুছে ফেলা যাবে না") + '<p class="mu" style="margin-top:0">এই পরীক্ষায় ' + bn(nSub) + " জনের ফলাফল আছে, তাই মুছে ফেলা যাবে না। চাইলে এটি আনপাবলিশ করে রাখুন।</p>" +
+          '<div class="mf"><button type="button" class="bt" data-a="cm">ঠিক আছে</button></div>');
+      } else {
+        confirmBox("পরীক্ষাটি মুছবেন?", "“" + esc(dx.title) + "” এবং এর সব প্রশ্ন মুছে যাবে। এটি ফেরানো যাবে না।", "de_ok", dx.id, "মুছুন", true);
+      }
+      return;
+    }
+    if (a === "de_ok") {
+      closeM();
+      api("DELETE", "/rest/v1/mcq_exams?id=eq." + encodeURIComponent(b.dataset.id)).then(function() {
+        toast("পরীক্ষা মুছে ফেলা হয়েছে"); return loadAll();
+      }).catch(function(err) { toast(trErr(err)); });
+      return;
+    }
+    if (a === "gores") {
+      STATE.resExamId = b.dataset.id;
+      STATE.resTab = "res";
+      V = "res";
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    if (a === "ef") {
+      STATE.audFilter = b.dataset.c;
+      render();
+      return;
+    }
+    if (a === "qbank") {
+      STATE.activeExamId = b.dataset.id;
+      V = "qs";
+      loadQuestions(STATE.activeExamId).then(render);
+      return;
+    }
+    if (a === "nq") return openQuestionModal(null);
+    if (a === "eq") return openQuestionModal(b.dataset.id);
+    if (a === "ca") {
+      Q_EDIT.correct = +b.dataset.j;
+      document.querySelectorAll("[data-a=ca]").forEach(function(el, idx) { el.classList.toggle("on", idx === Q_EDIT.correct); });
+      return;
+    }
+    if (a === "add_opt") {
+      if (Q_EDIT.optCount < 6) { Q_EDIT.optCount++; if (window._renderOptRows) window._renderOptRows(); }
+      return;
+    }
+    if (a === "rm_opt") {
+      var rj = +b.dataset.j;
+      if (Q_EDIT.optCount > 2) {
+        for (var k = rj; k < Q_EDIT.optCount - 1; k++) {
+          var cur = $("f_o" + k), nxt = $("f_o" + (k + 1));
+          if (cur && nxt) cur.value = nxt.value;
+        }
+        Q_EDIT.optCount--;
+        if (Q_EDIT.correct >= Q_EDIT.optCount) Q_EDIT.correct = 0;
+        if (window._renderOptRows) window._renderOptRows();
+      }
+      return;
+    }
+    if (a === "sq") {
+      var qTxt = ($("f_q") && $("f_q").value || "").trim();
+      if (!qTxt) return toast("প্রশ্ন লিখুন");
+      var opts = [];
+      for (var j = 0; j < Q_EDIT.optCount; j++) {
+        var ov = ($("f_o" + j) && $("f_o" + j).value || "").trim();
+        if (!ov) return toast("সব অপশন পূরণ করুন");
+        opts.push(ov);
+      }
+      if (Q_EDIT.correct < 0 || Q_EDIT.correct >= opts.length) return toast("সঠিক উত্তর বেছে নিন");
+      rpc("admin_save_question", {
+        p_exam: STATE.activeExamId,
+        p_id: Q_EDIT.id,
+        p_q: qTxt,
+        p_options: opts,
+        p_correct: Q_EDIT.correct,
+        p_explanation: ($("f_e") && $("f_e").value || "").trim() || null,
+        p_topic: ($("f_top") && $("f_top").value || "").trim() || null,
+        p_pos: parseInt($("f_pos").value, 10) || null
+      }).then(function() {
+        closeM(); toast("প্রশ্ন সংরক্ষিত হয়েছে ✓");
+        return loadAll();
+      }).catch(function(err) { toast(trErr(err)); });
+      return;
+    }
+    if (a === "dq") {
+      var qid = b.dataset.id;
+      api("DELETE", "/rest/v1/mcq_questions?id=eq." + encodeURIComponent(qid)).then(function() {
+        toast("প্রশ্ন মুছে ফেলা হয়েছে"); return loadAll();
+      }).catch(function(err) { toast(trErr(err)); });
+      return;
+    }
+    if (a === "im") return openImportModal();
+    if (a === "dl_tpl") {
+      dlSave("mcq-template.csv", "\ufeffQuestion,A,B,C,D,Answer,Explanation,Topic\nবাংলাদেশের রাজধানী কোনটি?,ঢাকা,চট্টগ্রাম,সিলেট,খুলনা,A,ঢাকা বাংলাদেশের রাজধানী,সাধারণ জ্ঞান\n", "text/csv;charset=utf-8");
+      return;
+    }
+    if (a === "do_import") {
+      if (!STATE.importRows.length) return;
+      rpc("admin_import_questions", {
+        p_exam: STATE.activeExamId,
+        p_rows: STATE.importRows.map(function(r) {
+          return { q: r.q, options: r.options, correct: r.correct, explanation: r.explanation || null, topic: r.topic || null };
+        })
+      }).then(function(res) {
+        if (!res || res.ok === false) {
+          toast((res && res.msg) || "ইমপোর্ট ব্যর্থ হয়েছে");
+          return;
+        }
+        closeM();
+        var impN = res.imported != null ? res.imported : STATE.importRows.length;
+        var skipN = res.skipped || 0;
+        toast(bn(impN) + "টি প্রশ্ন ইমপোর্ট হয়েছে ✓" + (skipN ? " (" + bn(skipN) + "টি বাদ পড়েছে)" : ""));
+        return loadAll();
+      }).catch(function(err) { toast(trErr(err)); });
+      return;
+    }
+    if (a === "rtab") {
+      STATE.resTab = b.dataset.v;
+      render();
+      return;
+    }
+    if (a === "r_ref") {
+      loadResults(STATE.resExamId);
+      return;
+    }
+    if (a === "r_rg") {
+      rpc("admin_regrade_exam", { p_exam: STATE.resExamId }).then(function(res) {
+        toast("পুনর্মূল্যায়ন সম্পন্ন — " + bn((res && res.changed) || 0) + "টির স্কোর বদলেছে");
+        return loadResults(STATE.resExamId);
+      }).catch(function(err) { toast(trErr(err)); });
+      return;
+    }
+    if (a === "r_csv" || a === "r_xlsx") {
+      var R = STATE.resultsByExam[STATE.resExamId] || [];
+      if (!R.length) return toast("ডাউনলোড করার মতো ফলাফল নেই");
+      var rex = getExam(STATE.resExamId);
+      var base = mqSafeName((rex ? rex.title : "exam") + "-results");
+      if (a === "r_xlsx") {
+        if (typeof XLSX === "undefined") { toast("Excel লাইব্রেরি লোড হয়নি — CSV ডাউনলোড করুন"); return; }
+        try {
+          var wb = XLSX.utils.book_new();
+          var ws1 = XLSX.utils.aoa_to_sheet(mqResultRows(R));
+          ws1["!cols"] = [{ wch: 6 }, { wch: 26 }, { wch: 10 }, { wch: 14 }, { wch: 28 }, { wch: 8 }, { wch: 9 }, { wch: 7 }, { wch: 9 }, { wch: 7 }, { wch: 9 }, { wch: 12 }, { wch: 11 }, { wch: 17 }];
+          XLSX.utils.book_append_sheet(wb, ws1, "Results");
+          var QS = STATE.statsByExam[STATE.resExamId] || [];
+          if (QS.length) {
+            var ws2 = XLSX.utils.aoa_to_sheet(mqStatRows(QS));
+            ws2["!cols"] = [{ wch: 6 }, { wch: 70 }, { wch: 8 }, { wch: 8 }, { wch: 9 }, { wch: 9 }];
+            XLSX.utils.book_append_sheet(wb, ws2, "Question stats");
+          }
+          dlSave(base + ".xlsx", XLSX.write(wb, { bookType: "xlsx", type: "array" }), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+          toast("Excel ডাউনলোড হয়েছে ✓");
+        } catch (err) { toast("Excel তৈরি করা যায়নি — CSV ডাউনলোড করুন"); }
+        return;
+      }
+      var lines = mqResultRows(R).map(function(row, idx) {
+        return row.map(function(c) { return idx === 0 || typeof c === "number" ? String(c) : csvCell(c); }).join(",");
+      });
+      dlSave(base + ".csv", "\ufeff" + lines.join("\r\n") + "\r\n", "text/csv;charset=utf-8");
+      toast("CSV ডাউনলোড হয়েছে ✓");
+      return;
+    }
+  });
+
+  document.addEventListener("change", function(e) {
+    var t = e.target;
+    if (t.id === "sel_ex") {
+      STATE.activeExamId = t.value;
+      loadQuestions(STATE.activeExamId).then(render);
+    } else if (t.id === "sel_rex") {
+      STATE.resExamId = t.value;
+      loadResults(STATE.resExamId);
+    } else if (t.id === "imp_file" && t.files && t.files[0]) {
+      var f = t.files[0];
+      var pv = $("imp_pv"), go = $("imp_go");
+      if (/\.xls$/i.test(f.name)) {
+        pv.innerHTML = '<span style="color:var(--er);font-weight:600">পুরোনো .xls ফরম্যাট সমর্থিত নয় — Excel-এ ফাইলটি .xlsx বা .csv হিসেবে সেভ করে আপলোড করুন।</span>';
+        go.disabled = true;
+        return;
+      }
+      var isCsv = /\.csv$/i.test(f.name);
+      var reader = new FileReader();
+      reader.onload = function() {
+        var p;
+        if (isCsv) {
+          var rawBytes = new Uint8Array(reader.result);
+          var txt = new TextDecoder("utf-8", { fatal: false }).decode(rawBytes);
+          if (txt.indexOf("\ufffd") >= 0) {
+            pv.innerHTML = '<span style="color:var(--er);font-weight:600">ফাইলটিতে অপঠনযোগ্য অক্ষর আছে — UTF-8 CSV হিসেবে সেভ করুন।</span>';
+            go.disabled = true;
+            return;
+          }
+          p = Promise.resolve(mqParseCsv(txt));
+        } else {
+          p = mqReadXlsx(reader.result);
+        }
+        p.then(function(rows) {
+          var res = mqRowsToQuestions(rows);
+          STATE.importRows = res.good;
+          STATE.importBad = res.bad;
+          var msg = "<b>" + bn(res.good.length) + "টি প্রশ্ন ঠিক আছে</b>";
+          if (res.bad.length) {
+            msg += " · <span style='color:var(--wa)'>" + bn(res.bad.length) + "টি সারি বাদ যাবে (" +
+              res.bad.slice(0, 4).map(function(b) { return "সারি " + bn(b.row) + ": " + esc(b.why); }).join("; ") + ")</span>";
+          }
+          pv.innerHTML = msg;
+          go.disabled = !res.good.length;
+          if (res.good.length) go.textContent = bn(res.good.length) + "টি প্রশ্ন ইমপোর্ট করুন";
+        }).catch(function(err) {
+          pv.innerHTML = '<span style="color:var(--er);font-weight:600">' + esc(err.message || "ফাইল পড়া যায়নি") + "</span>";
+          go.disabled = true;
+        });
+      };
+      reader.readAsArrayBuffer(f);
+    }
+  });
+
+  document.addEventListener("input", function(e) {
+    if (e.target.id === "srch") {
+      STATE.qSearch = e.target.value;
+      render();
+      var s = $("srch");
+      if (s) { s.focus(); s.setSelectionRange(s.value.length, s.value.length); }
+    }
+  });
+
+  var lastSig = "";
+  setInterval(function() {
+    if (!STATE.ready || (V !== "dash" && V !== "exm")) return;
+    var sig = STATE.exams.map(function(e) { return e.id + examStatus(e); }).join("|");
+    var busy = $("ov").className.indexOf("on") >= 0 || (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
+    if (lastSig && sig !== lastSig && !busy) render();
+    lastSig = sig;
+  }, 15000);
+
+  $("out").onclick = function() {
+    loadSess();
+    var t = SS && SS.t;
+    if (t) rawReq("POST", "/auth/v1/logout", null, t).catch(function() {});
+    SS = null;
+    saveSess();
+    location.replace("../");
+  };
+
+ /* Boot & Authorization Gate */
+  function boot() {
+    loadSess();
+ /* Clear any legacy localStorage prototype keys so no stale browser data remains */
+    try {
+      Object.keys(localStorage).forEach(function(k) {
+        if (/^(imp_|impd_)/.test(k)) localStorage.removeItem(k);
+      });
+    } catch (e) {}
+
+    if (!SS || !SS.t) {
+      location.replace("../");
+      return;
+    }
+    rpc("admin_whoami", {}).then(function(w) {
+      if (!w || !w.ok) {
+        SS = null;
+        saveSess();
+        location.replace("../");
+        return;
+      }
+      STATE.admin = w;
+      $("app").hidden = false;
+      return loadAll();
+    }).catch(function() {
+      location.replace("../");
+    });
+  }
+
+  boot();
+})();
+</script>
+<style id="smc-ux">html,body{max-width:100%;overflow-x:clip}@supports not (overflow:clip){html,body{overflow-x:hidden}}@media(pointer:coarse){.ib{position:relative}.ib::after{content:"";position:absolute;inset:-7px}}
+#smc-net{position:fixed;top:0;left:0;right:0;z-index:2147483000;padding:calc(.55rem + env(safe-area-inset-top,0px)) 1rem .55rem;text-align:center;font:600 .875rem/1.5 inherit;color:#fff;background:#c2362b}
+#smc-net.on{background:#12805c}#smc-net[hidden]{display:none}
+.sh:focus-visible{outline:2px solid var(--gd);outline-offset:-2px}
+</style>
+<script id="smc-ux-js">
+(function(){
+ /* MCQ admin: Tab stays inside an open dialog, Escape closes it, offline banner. */
+  var SEL='a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+  function vis(el){ return !!(el&&!el.hidden&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden'); }
+  function dlg(){ var ov=document.getElementById('ov'); return ov&&/\bon\b/.test(ov.className)?ov.querySelector('.sh'):null; }
+  document.addEventListener('keydown',function(e){
+    var d=dlg(); if(!d) return;
+    if(e.key==='Escape'){ var c=d.querySelector('[data-a="cm"]'); if(c){ e.preventDefault(); c.click(); } return; }
+    if(e.key!=='Tab') return;
+    var f=[].filter.call(d.querySelectorAll(SEL),vis); if(!f.length){ e.preventDefault(); return; }
+    var first=f[0],last=f[f.length-1],a=document.activeElement;
+    if(!d.contains(a)||(a===d&&e.shiftKey)){ e.preventDefault(); (e.shiftKey?last:first).focus(); }
+    else if(e.shiftKey&&a===first){ e.preventDefault(); last.focus(); }
+    else if(!e.shiftKey&&a===last){ e.preventDefault(); first.focus(); }
+  },true);
+  function boot(){
+    var nb=document.createElement('div'); nb.id='smc-net'; nb.hidden=true; nb.setAttribute('role','status'); nb.setAttribute('aria-live','polite'); document.body.appendChild(nb);
+    var hide=0;
+    function net(off){ clearTimeout(hide); nb.className=off?'off':'on'; nb.textContent=off?'ইন্টারনেট নেই — সংযোগ ফিরলে আবার চেষ্টা করা হবে':'সংযোগ ফিরেছে'; nb.hidden=false; if(!off) hide=setTimeout(function(){ nb.hidden=true; },2500); }
+    window.addEventListener('offline',function(){ net(true); }); window.addEventListener('online',function(){ net(false); });
+    if(navigator.onLine===false) net(true);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+})();
+</script>
+</body></html>
