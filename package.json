@@ -1,0 +1,12 @@
+{
+  "name": "smc-site-tests",
+  "private": true,
+  "description": "Test-only dependencies for tests/ (never deployed; the deploy folder is smc-site/).",
+  "scripts": {
+    "test": "./run_tests.sh",
+    "test:node": "node tests/run_all.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "24.1.0"
+  }
+}

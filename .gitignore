@@ -1,0 +1,10 @@
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp
+dist/
+deploy/
+.wrangler/
+node_modules/
+__pycache__/
+*.pyc
