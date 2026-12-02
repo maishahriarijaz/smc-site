@@ -38,20 +38,31 @@ const RESULTS = [
 ];
 const STATS = [{ question_id: 'q1', pos: 1, q: 'Q one?', right_n: 2, wrong_n: 0, skipped_n: 0, pct_right: 100 }];
 const calls = []; let failNext = null;
+let mockQuestions = [], mockSubjects = [], slowRpcMs = 0, failResNext = false, captureNewExam = false;
 const json = (b, st = 200) => ({ ok: st < 300, status: st, text: async () => JSON.stringify(b) });
 async function fakeFetch(url, opt = {}) {
   const u = new URL(url), p = u.pathname + u.search, m = (opt.method || 'GET').toUpperCase();
   const body = opt.body ? JSON.parse(opt.body) : null;
   calls.push({ m, p, body });
+  if (slowRpcMs && p.includes('/rpc/admin_save_question')) await sleep(slowRpcMs);
   if (failNext && m !== 'GET' && !p.includes('/rpc/')) { const f = failNext; failNext = null; return json({ message: f }, 400); }
   if (p.includes('/rpc/admin_whoami')) return json({ ok: true, role: 'admin' });
   if (p.includes('/rpc/admin_exam_list')) return json({ server_now: new Date().toISOString(), exams: EXAMS, courses: COURSES });
   if (p.includes('/rpc/admin_list_students')) return json({ ok: true, students: [] });
-  if (p.includes('/rpc/admin_exam_results')) return json(RESULTS);
+  if (p.includes('/rpc/admin_exam_results')) {
+    if (failResNext) { failResNext = false; return json({ message: 'network_error_test' }, 500); }
+    return json(RESULTS);
+  }
   if (p.includes('/rpc/admin_exam_question_stats')) return json(STATS);
-  if (p.includes('/mcq_classes')) return json([{ id: 'k1', name: 'Class 9', sort: 1 }]);
-  if (p.includes('/mcq_subjects')) return json([]);
-  if (p.includes('/mcq_questions')) return json([]);
+  if (p.includes('/rpc/admin_save_question') || p.includes('/rpc/admin_regrade_exam')) return json({ ok: true, changed: 1 });
+  if (p.includes('/mcq_classes') && m === 'GET') return json([{ id: 'k1', name: 'Class 9', sort: 1 }]);
+  if (p.includes('/mcq_subjects') && m === 'GET') return json(mockSubjects);
+  if (p.includes('/mcq_questions') && m === 'GET') return json(mockQuestions);
+  if (captureNewExam && m === 'POST' && p.includes('/rest/v1/mcq_exams')) {
+    const row = Object.assign(mkExam('x_new', body.title || 'New'), body);
+    EXAMS.unshift(row);
+    return json([row], 201);
+  }
   if (m === 'POST' || m === 'PATCH' || m === 'DELETE') return json(null, 204);
   return json([]);
 }
@@ -209,6 +220,87 @@ ok($('sel_ex') && [...$('sel_ex').options].some(o => o.textContent.includes('ক
 ok(!d.querySelector('#main .wrn'), 'question tab: no warning for a draft exam');
 setv('sel_ex', 'x3'); await sleep(80);
 ok(d.querySelector('#main .wrn') && /পুনর্মূল্যায়ন/.test(d.querySelector('#main .wrn').textContent), 'question tab: a running exam shows the "already started, regrade after fixing an answer" warning');
+
+// UX & UI regressions verified
+ok(!!d.querySelector('#top a.navm[href="../"]') && !!d.querySelector('#top [data-a="x_out"]'), 'mobile header exposes Back-to-Admin link and Logout button');
+ok(/button,input,textarea,select\{font:inherit;color:inherit\}/.test(html), 'CSS sets font/color inheritance on <select>');
+ok(/@media\(max-width:760px\)\{[\s\S]*#nav button span\{display:block!important/.test(html), 'mobile bottom nav keeps tab text labels visible');
+ok(/\.rm\.wrap b,\.rm\.wrap small\{white-space:normal/.test(html), 'exam & result rows wrap titles cleanly without slicing audience badges');
+
+// 1) question modal: rm_opt shifts correct answer index and does not resurrect stale text on add_opt
+click(byAct('nq')); await sleep(20);
+setv('f_o0', '১০'); setv('f_o1', '২০'); setv('f_o2', '৩০'); setv('f_o3', '৪০');
+click(d.querySelector('[data-a="ca"][data-j="2"]')); // mark C ('৩০') correct
+click(d.querySelector('[data-a="rm_opt"][data-j="1"]')); // delete B ('২০') -> '৩০' shifts to index 1
+ok($('f_o1').value === '৩০' && d.querySelector('[data-a="ca"][data-j="1"]').classList.contains('on'), 'rm_opt shifts correct answer index with option text');
+click(d.querySelector('[data-a="rm_opt"][data-j="2"]')); // delete '৪০'
+click(d.querySelector('[data-a="add_opt"]'));
+ok($('f_o2').value === '', 'add_opt creates blank input instead of resurrecting deleted option text');
+
+// 2) inline modal error + Save & Add Another + double-submit protection
+setv('f_q', '');
+click($('sv_q_next')); await sleep(20);
+ok($('m_err') && !$('m_err').hidden && $('m_err').textContent.includes('প্রশ্ন লিখুন'), 'validation failure shows inline error alert inside open modal');
+setv('f_q', 'একটি নতুন প্রশ্ন'); setv('f_o2', '৫০');
+slowRpcMs = 80;
+const saveCallsBefore = calls.filter(c => c.p.includes('/rpc/admin_save_question')).length;
+click($('sv_q_next'));
+click($('sv_q_next')); // rapid second click while in-flight
+await sleep(140);
+slowRpcMs = 0;
+ok(calls.filter(c => c.p.includes('/rpc/admin_save_question')).length === saveCallsBefore + 1, 'withBusy blocks duplicate question submission on rapid double-click');
+ok($('ov').classList.contains('on') && $('f_q') && $('f_q').value === '', '"Save & Add Another" keeps modal open with clean form for next question');
+click(byAct('cm')); await sleep(20);
+
+// 3) search preserves #srch input DOM identity (does not break Bengali IME composition)
+mockQuestions = [
+  { id: 'q1', exam_id: 'x3', pos: 1, q: 'প্রথম প্রশ্ন কী', options: ['ক', 'খ'], explanation: '', topic: 'বীজগণিত', mcq_answer_keys: [{ correct: 0 }] },
+  { id: 'q2', exam_id: 'x3', pos: 2, q: 'দ্বিতীয় প্রশ্ন কী', options: ['গ', 'ঘ'], explanation: '', topic: 'জ্যামিতি', mcq_answer_keys: [{ correct: 1 }] }
+];
+setv('sel_ex', 'x3'); await sleep(60);
+const srchNode = $('srch');
+setv('srch', 'দ্বিতীয়');
+ok($('srch') === srchNode && d.querySelectorAll('#ql .qc').length === 1 && /দ্বিতীয়/.test(d.querySelector('#ql').textContent), 'question search filters list in-place without recreating #srch input DOM node');
+
+// 4) destructive actions require confirmation (dq, dc, ds, r_rg)
+const delBefore = calls.filter(c => c.m === 'DELETE').length;
+click(byAct('dq', 'q2')); await sleep(20);
+ok(calls.filter(c => c.m === 'DELETE').length === delBefore && !!byAct('dq_ok', 'q2'), 'deleting a question asks for confirmation before sending DELETE');
+click(byAct('dq_ok', 'q2')); await sleep(60);
+ok(calls.filter(c => c.m === 'DELETE').length === delBefore + 1, 'confirming question delete sends DELETE');
+
+// subject + class delete confirm
+mockSubjects = [{ id: 's1', class_id: 'k1', name: 'উচ্চতর গণিত', sort: 1 }];
+captureNewExam = true;
+click(d.querySelector('#nav [data-t="exm"]')); await sleep(20);
+click(byAct('ne')); await sleep(20);
+setv('e_title', 'Brand New Created Exam');
+click(byAct('save_exam')); await sleep(80);
+captureNewExam = false;
+click(d.querySelector('#nav [data-t="qs"]')); await sleep(60);
+ok($('sel_ex') && $('sel_ex').value === 'x_new', 'creating a new exam automatically selects it in Question Bank');
+const subDelBefore = calls.filter(c => c.m === 'DELETE').length;
+click(d.querySelector('[data-a="dc"][data-id="k1"]')); await sleep(20);
+ok(calls.filter(c => c.m === 'DELETE').length === subDelBefore && !!byAct('dc_ok', 'k1'), 'deleting a class asks for confirmation');
+click(byAct('cm')); await sleep(20);
+click(d.querySelector('[data-a="ds"][data-id="s1"]')); await sleep(20);
+ok(calls.filter(c => c.m === 'DELETE').length === subDelBefore && !!byAct('ds_ok', 's1'), 'deleting a subject asks for confirmation');
+click(byAct('cm')); await sleep(20);
+
+// 6) Results tab shows error + retry UI on failure instead of fake "no results yet"
+click(d.querySelector('#nav [data-t="res"]')); await sleep(60);
+failResNext = true;
+setv('sel_rex', 'x_new'); await sleep(60);
+ok(/ফলাফল লোড করা যায়নি/.test(d.querySelector('#res_list_wrap').textContent) && !!byAct('r_ref'), 'results fetch error shows retry banner instead of fake empty state');
+click(byAct('r_ref')); await sleep(60);
+ok(d.querySelector('#res_list_wrap .rr .rm.wrap'), 'retry loads results with wrap-enabled student rows');
+
+// regrade asks confirmation
+const rgBefore = calls.filter(c => c.p.includes('/rpc/admin_regrade_exam')).length;
+click(byAct('r_rg')); await sleep(20);
+ok(calls.filter(c => c.p.includes('/rpc/admin_regrade_exam')).length === rgBefore && !!byAct('r_rg_ok'), 'regrade asks confirmation before recalculating');
+click(byAct('r_rg_ok')); await sleep(60);
+ok(calls.filter(c => c.p.includes('/rpc/admin_regrade_exam')).length === rgBefore + 1, 'confirmed regrade calls admin_regrade_exam');
 
 console.log(`\nadmin exams page: ${pass} passed, ${fail} failed`);
 w.close(); process.exit(fail ? 1 : 0);

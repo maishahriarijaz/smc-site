@@ -163,10 +163,10 @@ html,body{max-width:100%;overflow-x:clip}
 #ckp .back{width:44px;height:44px}
 #ckp .lnk{min-height:44px;display:inline-flex;align-items:center;padding:8px 10px}
 #ckp .it .rm{min-height:40px;padding:6px 10px;display:inline-flex;align-items:center}
-body:has(#ckp:not([hidden])) #fab,body:has(#ckp:not([hidden])) #fab-m{display:none!important}
+body:has(#ckp:not([hidden])) #fab,body:has(#ckp:not([hidden])) #fabm{display:none!important}
 @media (max-width:56.25em){
   body.pdp #fab{bottom:calc(5.5rem + env(safe-area-inset-bottom,0px))}
-  body.pdp #fab-m{bottom:calc(9.5rem + env(safe-area-inset-bottom,0px))}
+  body.pdp #fabm{bottom:calc(9.5rem + env(safe-area-inset-bottom,0px))}
   #ckp{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
 }
 
