@@ -95,7 +95,7 @@ h2{font-size:1.05rem;margin:0 0 4px}.mu{color:var(--mu);font-size:.9rem}.row{dis
 #ts.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}#ts button{background:none;border:0;color:#e2c373;font-weight:700}
 .dz{display:block;border:2px dashed var(--ln);border-radius:14px;padding:20px;text-align:center;color:var(--mu);cursor:pointer;transition:.15s}.dz:hover{border-color:var(--gd);color:var(--gdt);background:var(--gs)}
 /* tablet: icon rail */
-@media(max-width:1099px){#app{grid-template-columns:84px 1fr}aside{padding:18px 12px;align-items:center}.lg{padding:0 0 22px}.lg div,#nav button span,.sf span{display:none}#nav button,.sf a,.sf button{justify-content:center;padding:13px 0;width:56px}#nav button.on:before{left:-12px}
+@media(max-width:1099px){#app{grid-template-columns:84px 1fr}aside{padding:18px 12px;align-items:center}.lg{padding:0 0 22px}.lg div,#nav button span,.sf span:not(.thmi){display:none}#nav button,.sf a,.sf button{justify-content:center;padding:13px 0;width:56px}#nav button.on:before{left:-12px}
 main{padding:30px 28px 60px}.g2{grid-template-columns:1fr}.stk{position:static}.tl{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:860px){#gate{grid-template-columns:1fr}.gl{display:none}.gb{box-shadow:none;background:none;padding:8px}.gb .mk{display:grid}}
 /* phone: bottom bar */
@@ -144,7 +144,7 @@ input[type=text],input[type=password],input[type=number],textarea,select,input[t
 aside{position:fixed;left:16px;top:50%;transform:translateY(-50%);height:auto;width:64px;padding:12px 10px;gap:6px;align-items:center;border-radius:32px;background:var(--sb);border:1px solid #ffffff14;box-shadow:0 26px 50px -18px #000a;z-index:15}
 .lg{padding:2px 0 10px}.lg div{display:none}
 #nav button,.sf a,.sf button{width:44px;height:44px;padding:0;justify-content:center;border-radius:50%}
-#nav button span,.sf span{display:none}
+#nav button span,.sf span:not(.thmi){display:none}
 #nav button:hover:not(.on),.sf a:hover,.sf button:hover{background:#ffffff1a}
 .sf{margin-top:6px;border-top:1px solid #ffffff1a;padding-top:10px;justify-items:center;width:100%}
 @media(hover:hover){#nav button[data-tip]:after,.sf [data-tip]:after{content:attr(data-tip);position:absolute;left:58px;top:50%;transform:translate(-6px,-50%);background:var(--sb);color:#fff;font-size:.8rem;font-weight:600;padding:6px 12px;border-radius:999px;white-space:nowrap;opacity:0;pointer-events:none;transition:.2s;box-shadow:0 8px 20px -6px #0009}
@@ -285,12 +285,17 @@ input:disabled,select:disabled{opacity:.6;cursor:not-allowed}
 .qstat-row:first-child{border-top:0}
 </style>
 <style id="v38-mcq-fixes">
-select{color:var(--tx);min-height:46px;padding-right:38px;appearance:none;-webkit-appearance:none;background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7380' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px 16px}
+select{color:var(--tx);min-height:46px;background-color:var(--bg);padding-right:14px}
+select:focus{background-color:var(--cd)}
 select option{background:var(--cd);color:var(--tx)}
-.sh{background:var(--cd);padding:0 24px 24px}
-.sh .mh{position:sticky;top:0;z-index:3;background:var(--cd);margin:0 -24px 12px;padding:18px 24px 12px;border-bottom:1px solid var(--ln)}
-.sh .mf{background:linear-gradient(to bottom,color-mix(in srgb,var(--cd) 0%,transparent),var(--cd) 18px);margin:20px -24px -24px;padding:16px 24px 24px}
-.m-err{background:var(--eb);color:var(--er);border-radius:12px;padding:10px 14px;font-weight:600;font-size:.88rem;margin:14px 0 0}
+.stp,.stp>div{text-align:left}
+.sh{background:var(--cd);padding:0 24px 0}
+.sh .mh{position:sticky;top:0;z-index:4;background:var(--cd);margin:0 -24px 12px;padding:18px 24px 12px;border-bottom:1px solid var(--ln)}
+.sh-ft{position:sticky;bottom:0;z-index:4;background:var(--cd);border-top:1px solid var(--ln);margin:20px -24px 0;padding:14px 24px 20px}
+.sh-ft .mf{position:static;margin:0;padding:0;background:none;border-top:0}
+.sh .mf{background:var(--cd);border-top:1px solid var(--ln);margin:20px -24px 0;padding:14px 24px 20px}
+.sh-ft .mf{border-top:0;margin:0;padding:0}
+.m-err{background:var(--eb);color:var(--er);border-radius:12px;padding:10px 14px;font-weight:600;font-size:.88rem;margin:0 0 12px}
 .m-err[hidden]{display:none}
 .rr-btn{width:100%;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .rr-btn:hover,.rr-btn:focus-visible{background:color-mix(in srgb,var(--sf) 60%,transparent)}
@@ -310,7 +315,7 @@ details.cls-acc[open] .cls-chv{transform:rotate(180deg)}
 details.cls-acc .cls-body{padding:0 22px 20px;border-top:1px solid var(--ln)}
 .navm{display:none}
 @media(min-width:761px) and (max-height:560px){aside{top:50%;transform:translateY(-50%);max-height:none;overflow:visible;padding:8px;gap:4px}#nav button,.sf a,.sf button{width:38px;height:38px}}
-@media(max-width:760px){.navm{display:grid}.sh{padding:0 18px calc(20px + env(safe-area-inset-bottom))}.sh:before{display:none}.sh .mh{margin:0 -18px 12px;padding:14px 18px 12px}.sh .mf{margin:20px -18px calc(-20px - env(safe-area-inset-bottom))}.rm.wrap{min-width:0!important}#nav button{flex-direction:column;gap:2px;height:auto;min-height:48px;padding:6px 2px;font-size:.66rem;line-height:1.15;border-radius:16px}#nav button span{display:block!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}#nav button .ic{width:19px;height:19px}#ind{border-radius:16px}details.cls-acc summary{padding:16px 18px}details.cls-acc .cls-body{padding:0 18px 18px}}
+@media(max-width:760px){aside{overflow:hidden}.navm{display:grid}.sh{padding:0 18px 0}.sh:before{display:none}.sh .mh{margin:0 -18px 12px;padding:14px 18px 12px}.sh-ft{margin:16px -18px 0;padding:12px 18px calc(18px + env(safe-area-inset-bottom))}.sh .mf{margin:20px -18px 0}.sh-ft .mf{margin:0;padding:0;border:0}.rm.wrap{min-width:0!important}#nav button{flex-direction:column;gap:2px;height:auto;min-height:48px;padding:6px 2px;font-size:.66rem;line-height:1.15;border-radius:999px}#nav button span{display:block!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}#nav button .ic{width:19px;height:19px}#ind{border-radius:999px}details.cls-acc summary{padding:16px 18px}details.cls-acc .cls-body{padding:0 18px 18px}}
 </style>
 </head><body>
 <div id="app" hidden>
@@ -408,9 +413,18 @@ details.cls-acc .cls-body{padding:0 22px 20px;border-top:1px solid var(--ln)}
     var ov = $("ov");
     if (ov.className.indexOf("on") < 0) MODAL_OPENER = document.activeElement; /* remember who opened it */
     ov.innerHTML = '<div class="sh" role="dialog" aria-modal="true" aria-labelledby="mdt" tabindex="-1">' + h + "</div>";
-    var ti = ov.querySelector(".sh h2"); if (ti) ti.id = "mdt";
+    var shEl = ov.querySelector(".sh"), ti = shEl && shEl.querySelector("h2"), mfEl = shEl && shEl.querySelector(".mf");
+    if (ti) ti.id = "mdt";
+    if (mfEl) {
+      var ft = document.createElement("div");
+      ft.className = "sh-ft";
+      var erEl = shEl.querySelector("#m_err");
+      shEl.insertBefore(ft, mfEl);
+      if (erEl) ft.appendChild(erEl);
+      ft.appendChild(mfEl);
+    }
     ov.className = "ov on";
-    try { ov.querySelector(".sh").focus({ preventScroll: true }); } catch (e) {} /* the dialog itself: no phone keyboard pops up */
+    try { shEl.focus({ preventScroll: true }); } catch (e) {} /* the dialog itself: no phone keyboard pops up */
   }
   function modalErr(msg) {
     toast(msg);
@@ -423,12 +437,11 @@ details.cls-acc .cls-body{padding:0 22px 20px;border-top:1px solid var(--ln)}
       el.className = "m-err";
       el.setAttribute("role", "alert");
       var mf = sh.querySelector(".mf");
-      if (mf) sh.insertBefore(el, mf);
+      if (mf && mf.parentNode) mf.parentNode.insertBefore(el, mf);
       else sh.appendChild(el);
     }
     el.textContent = msg;
     el.hidden = false;
-    try { el.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {}
   }
   function clearModalErr() {
     var el = $("m_err");
