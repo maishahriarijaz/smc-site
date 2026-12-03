@@ -245,7 +245,7 @@ console.log('[5] UI & UX guards (v38)');
   ok(/html,body\{max-width:100%;overflow-x:clip\}/.test(siteHtml), 'public site locks html & body horizontal overflow');
   ok(/@media \(min-width:40em\)\{\.cg\{grid-template-columns:repeat\(auto-fill/.test(siteHtml), 'course grid uses auto-fill from 40em+ so 1 card does not stretch full-bleed');
   ok(/\.pbt \.rb\.o\{color:#b81428/.test(siteHtml), 'book detail Add-to-Cart outline button has high-contrast foreground');
-  ok(/#ckp \.ckf select\{[^}]*appearance:none!important/.test(siteHtml), 'checkout <select> suppresses double native dropdown arrow');
+  ok(/#ckp \.ckf select\{[^}]*background-image:none!important/.test(siteHtml) && /#ckp \.ckf select\{[^}]*appearance:auto!important/.test(siteHtml), 'checkout <select> uses single native dropdown arrow without duplicate SVG chevron');
   ok(/b\.cv\s*\?\s*'<img src="/.test(siteHtml) && /x\.cv\s*\?\s*'<img src="/.test(siteHtml), 'cart drawer and checkout render real book cover images when available');
   ok(/: " \+ ডেলিভারি"/.test(siteHtml) && /var ship = S\.dist \?/.test(siteHtml), 'checkout does not silently add ৳60 shipping to total before district selection');
   ok(/MX\.userTab/.test(siteHtml), 'student exams auto-switches away from an empty default tab unless manually chosen');
