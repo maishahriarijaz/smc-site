@@ -1242,7 +1242,7 @@ details.cls-acc .cls-body{padding:0 22px 20px;border-top:1px solid var(--ln)}
 
       return filterBar + summary + '<div class="sf2">' + list.map(function(e) {
         var st = examStatus(e), qc = qCountOf(e), sub = +e.submitted_count || 0;
-        var sched = e.starts_at && e.ends_at ? fmtDate(e.starts_at) + " → " + fmtDate(e.ends_at) : "⚠ শুরু ও শেষের সময় এখনো ঠিক করা হয়নি";
+        var sched = e.starts_at && e.ends_at ? fmtDate(e.starts_at) + " → " + fmtDate(e.ends_at) : "• শুরু ও শেষের সময় এখনো ঠিক করা হয়নি";
         return '<div class="rr" style="flex-wrap:wrap"><div class="rm wrap" style="min-width:220px"><b>' + esc(e.title) + audTag(e) + "</b><small>" +
           esc(audLabel(e)) + (e.audience !== "course" && e.class_name ? " · " + esc(e.class_name) : "") + (e.subject ? " · " + esc(e.subject) : "") + (e.topic ? " · " + esc(e.topic) : "") +
           " · " + bn(qc) + "টি প্রশ্ন · " + bn(e.duration_min) + " মিনিট" + (e.neg_mark > 0 ? " · −" + bn(e.neg_mark) : "") + "</small><small>" + sched +

@@ -435,7 +435,7 @@
     var d = X(), o = "";
     if (tb === "n") {
       o = d.announcements.filter(function(a) { return !a.course_id || a.course_id === cid; }).map(function(a) {
-        return card((a.pinned ? "<small style='color:#c8182a'>📌 পিন করা</small><br>" : "") + "<b style='font-weight:500;white-space:pre-wrap'>" + esc(a.text) + "</b><br><small style='color:#52525b'>" + esc(ago(a.created_at)) + "</small>");
+        return card((a.pinned ? "<small style='color:#c8182a'>• পিন করা</small><br>" : "") + "<b style='font-weight:500;white-space:pre-wrap'>" + esc(a.text) + "</b><br><small style='color:#52525b'>" + esc(ago(a.created_at)) + "</small>");
       }).join("");
       return o || "<div class='pf-c'>" + pfEmpty("কোনো ঘোষণা নেই", "নতুন ঘোষণা দিলে এখানে দেখা যাবে।") + "</div>";
     }

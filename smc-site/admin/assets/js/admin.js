@@ -2405,7 +2405,7 @@
             DB.site.imgbbApiKey = k;
             try { localStorage.setItem('smc_imgbb_key', k); } catch (ex) { }
             try { saveDB(); } catch (ex) { }
-            toast('✅ ছবি আপলোডের কী সেভ হয়েছে');
+            toast('✓ ছবি আপলোডের কী সেভ হয়েছে');
             if (onKey) onKey(k);
           } else if (onCancel) { onCancel(); }
         }
@@ -2584,13 +2584,13 @@
             urlInput.value = res.url;
             previewImg.src = res.url;
             previewWrap.style.display = 'flex';
-            toast('✅ ছবি আপলোড হয়েছে!');
+            toast('✓ ছবি আপলোড হয়েছে!');
             if (onUploaded) onUploaded(res.url, res);
           }, function (err) {
             progressBar.style.display = 'none';
             progressText.style.display = 'none';
             dropzone.style.display = 'flex';
-            toast('❌ আপলোড ত্রুটি: ' + err);
+            toast('✕ আপলোড ত্রুটি: ' + err);
           });
         }
 
@@ -2672,7 +2672,7 @@
           + '      <input name="key" required value="' + esc(curKey) + '" placeholder="API কী">'
           + '    </label>'
           + '    <div style="background:rgba(24,20,32,.03);border:1px solid var(--ln);border-radius:14px;padding:12px;margin:14px 0">'
-          + '      <p style="margin:0 0 6px;font-size:13px;font-weight:600;color:var(--ac)">🔑 কীভাবে বিনামূল্যে API Key পাবেন?</p>'
+          + '      <p style="margin:0 0 6px;font-size:13px;font-weight:600;color:var(--ac);display:flex;align-items:center;gap:6px"><svg style="width:15px;height:15px;flex:none"><use href="#i-key"/></svg><span>কীভাবে বিনামূল্যে API Key পাবেন?</span></p>'
           + '      <ol style="margin:0;padding-left:18px;font-size:12.5px;color:var(--mu);line-height:1.6">'
           + '        <li><a href="https://api.imgbb.com/" target="_blank" rel="noopener" style="color:#1f6fd6;text-decoration:underline">api.imgbb.com</a> পেজে যান</li>'
           + '        <li>“Get API Key” বাটনে ক্লিক করে ফ্রি একাউন্ট খুলুন বা লগইন করুন</li>'
@@ -2693,7 +2693,7 @@
             try { localStorage.setItem('smc_imgbb_key', k); } catch (ex) { }
             saveDB();
             closeModal();
-            toast('✅ ImgBB API Key সেভ হয়েছে!');
+            toast('✓ ImgBB API Key সেভ হয়েছে!');
             if (callback) callback(k);
           };
         });
@@ -2731,7 +2731,7 @@
           + '<div class="pg-hd">'
           + '  <div><h2>মিডিয়া ও ফাইল স্টোরেজ</h2><p>কোর্স ব্যানার, বইয়ের কভার, শিক্ষকের প্রোফাইল ছবি ও পেমেন্ট রসিদ ImgBB ক্লাউডে স্থায়ীভাবে সংরক্ষণ করুন।</p></div>'
           + '  <div class="pg-hd-act">'
-          + '    <button type="button" class="abtn" data-act="manage-imgbb"><svg><use href="#i-cog"/></svg><span>' + (curKey ? 'API Key কনফিগারেশন' : '⚠️ API Key দিন') + '</span></button>'
+          + '    <button type="button" class="abtn" data-act="manage-imgbb"><svg><use href="#i-cog"/></svg><span>' + (curKey ? 'API Key কনফিগারেশন' : 'API Key দিন') + '</span></button>'
           + '  </div>'
           + '</div>'
 
@@ -3672,7 +3672,7 @@
         }
       }
       var ST_LBL = { pending: 'অপেক্ষমাণ', success: 'কনফার্মড', shipped: 'পাঠানো হয়েছে', failed: 'বাতিল/ব্যর্থ' };
-      var PAY_LBL = { unpaid: 'অপরিশোধিত', submitted: 'যাচাই চলছে', paid: '✅ পেমেন্ট সম্পন্ন', refunded: 'রিফান্ডেড' };
+      var PAY_LBL = { unpaid: 'অপরিশোধিত', submitted: 'যাচাই চলছে', paid: '✓ পেমেন্ট সম্পন্ন', refunded: 'রিফান্ডেড' };
 
       function renderPayments() {
         var P = SMCGP;
@@ -3708,9 +3708,9 @@
       function ordGrp(o) { return (o.status === 'success' || o.status === 'shipped') ? 'success' : (o.status === 'failed' ? 'failed' : 'pending'); }
       var OC_TABS = [['pending', 'অপেক্ষমাণ', 'pend'], ['success', 'কনফার্মড', 'ok'], ['failed', 'বাতিল', 'fail']];
       var OC_EMPTY = {
-        pending: ['🎉', 'কোনো অপেক্ষমাণ অর্ডার নেই', 'নতুন অর্ডার এলে এখানে দেখা যাবে।'],
-        success: ['📭', 'এখনও কোনো কনফার্মড অর্ডার নেই', 'কনফার্ম করা অর্ডার এখানে জমা হবে।'],
-        failed: ['🗂️', 'কোনো বাতিল অর্ডার নেই', 'বাতিল বা ব্যর্থ অর্ডার এখানে দেখা যাবে।']
+        pending: ['i-check-circle', 'কোনো অপেক্ষমাণ অর্ডার নেই', 'নতুন অর্ডার এলে এখানে দেখা যাবে।'],
+        success: ['i-bag', 'এখনও কোনো কনফার্মড অর্ডার নেই', 'কনফার্ম করা অর্ডার এখানে জমা হবে।'],
+        failed: ['i-x', 'কোনো বাতিল অর্ডার নেই', 'বাতিল বা ব্যর্থ অর্ডার এখানে দেখা যাবে।']
       };
       function ordTopHtml(active) {
         var cp = DB.orders.filter(function (o) { return ordGrp(o) === 'pending'; }).length;
@@ -3731,7 +3731,7 @@
       }
       function ordEmpty(e, links, attr, hasQ) {
         var other = links.filter(function (l) { return l[2] > 0; });
-        return '<div class="ord-empty"><span class="ic">' + (hasQ ? '🔍' : e[0]) + '</span><b>' + (hasQ ? 'এই ট্যাবে কিছু মেলেনি' : e[1]) + '</b>'
+        return '<div class="ord-empty"><span class="ic"><svg style="width:36px;height:36px;color:var(--mu)"><use href="#' + (hasQ ? 'i-search' : e[0]) + '"/></svg></span><b>' + (hasQ ? 'এই ট্যাবে কিছু মেলেনি' : e[1]) + '</b>'
           + '<small>' + (hasQ ? (other.length ? 'অন্য ট্যাবে মিলেছে:' : 'অন্য শব্দ দিয়ে খুঁজে দেখুন।') : e[2]) + '</small>'
           + (hasQ && other.length ? '<div class="ord-jump">' + other.map(function (l) { return '<button type="button" class="abtn sm" ' + attr + '="' + l[0] + '">' + l[1] + ' (' + bn(l[2]) + ')</button>'; }).join('') + '</div>' : '')
           + '</div>';
@@ -3751,7 +3751,7 @@
 
         var cards = list.map(function (o) {
           var pst = o.payment_status || (o.status === 'success' || o.status === 'shipped' ? 'paid' : 'unpaid');
-          var payBadge = pst === 'paid' ? '<span class="st-bd">✅ পেমেন্ট সম্পন্ন</span>'
+          var payBadge = pst === 'paid' ? '<span class="st-bd">✓ পেমেন্ট সম্পন্ন</span>'
             : pst === 'submitted' ? '<span class="st-bd pend">পেমেন্ট যাচাই চলছে</span>'
               : pst === 'refunded' ? '<span class="st-bd fail">রিফান্ডেড</span>'
                 : '<span class="st-bd fail">পেমেন্ট হয়নি</span>';
@@ -3775,7 +3775,7 @@
 
         var links = OC_TABS.filter(function (t) { return t[0] !== tab; }).map(function (t) { return [t[0], t[1], cnt(t[0])]; });
 
-        return ordHd('পেমেন্ট সম্পন্ন (✅) অর্ডারই কনফার্ম করা যাবে। কনফার্ম করলে শিক্ষার্থীর কোর্স অ্যাক্সেস চালু হবে।',
+        return ordHd('পেমেন্ট সম্পন্ন (✓) অর্ডারই কনফার্ম করা যাবে। কনফার্ম করলে শিক্ষার্থীর কোর্স অ্যাক্সেস চালু হবে।',
           '<button type="button" class="abtn" data-act="export-orders-csv"><svg><use href="#i-dl"/></svg><span>CSV এক্সপোর্ট</span></button>')
           + top
           + '<div class="bo-stats">'
@@ -4580,7 +4580,7 @@
       function boPay(o) { return o.method === 'COD' ? 'ক্যাশ অন ডেলিভারি' : o.method; }
       function boPayChip(o) {
         if (o.method === 'COD') return o.paid ? '<span class="st-bd">টাকা পাওয়া গেছে</span>' : '<span class="st-bd soon">ডেলিভারিতে</span>';
-        return o.paid ? '<span class="st-bd">✅ পেমেন্ট সম্পন্ন</span>' : '<span class="st-bd pend">পেমেন্ট যাচাই বাকি</span>';
+        return o.paid ? '<span class="st-bd">✓ পেমেন্ট সম্পন্ন</span>' : '<span class="st-bd pend">পেমেন্ট যাচাই বাকি</span>';
       }
       (function () {
         var st = document.createElement('style');
@@ -4609,11 +4609,11 @@
 
       var BO_TABS = [['pending', 'অপেক্ষমাণ', 'pend'], ['confirmed', 'কনফার্মড', 'info'], ['shipped', 'পাঠানো', 'ship'], ['delivered', 'ডেলিভারড', 'ok'], ['cancelled', 'বাতিল', 'fail']];
       var BO_EMPTY = {
-        pending: ['🎉', 'কোনো অপেক্ষমাণ বই অর্ডার নেই', 'নতুন অর্ডার এলে এখানে দেখা যাবে।'],
-        confirmed: ['📦', 'পাঠানোর অপেক্ষায় কোনো অর্ডার নেই', 'কনফার্ম করা অর্ডার এখানে আসবে।'],
-        shipped: ['🚚', 'এখন রাস্তায় কোনো অর্ডার নেই', 'কুরিয়ারে পাঠানো অর্ডার এখানে দেখা যাবে।'],
-        delivered: ['📭', 'এখনও কোনো ডেলিভারি সম্পন্ন হয়নি', 'ডেলিভারি হওয়া অর্ডার এখানে জমা হবে।'],
-        cancelled: ['🗂️', 'কোনো বাতিল অর্ডার নেই', 'বাতিল অর্ডার এখানে দেখা যাবে।']
+        pending: ['i-check-circle', 'কোনো অপেক্ষমাণ বই অর্ডার নেই', 'নতুন অর্ডার এলে এখানে দেখা যাবে।'],
+        confirmed: ['i-book', 'পাঠানোর অপেক্ষায় কোনো অর্ডার নেই', 'কনফার্ম করা অর্ডার এখানে আসবে।'],
+        shipped: ['i-bag', 'এখন রাস্তায় কোনো অর্ডার নেই', 'কুরিয়ারে পাঠানো অর্ডার এখানে দেখা যাবে।'],
+        delivered: ['i-check-circle', 'এখনও কোনো ডেলিভারি সম্পন্ন হয়নি', 'ডেলিভারি হওয়া অর্ডার এখানে জমা হবে।'],
+        cancelled: ['i-x', 'কোনো বাতিল অর্ডার নেই', 'বাতিল অর্ডার এখানে দেখা যাবে।']
       };
       function renderBookOrders() {
         var top = ordTopHtml('bookorders');
@@ -5614,7 +5614,7 @@
       function whyChip(kind) { return '<span class="pc-k ' + (kind === 'book' ? 'bk' : 'cr') + '">' + (kind === 'book' ? 'বই' : 'কোর্স') + '</span>'; }
       function payCardHtml(p, no) {
         var P = SMCGP, it = p.gw_intents || {}, kind = p.kind || it.kind || 'course', oid = p.order_id || it.order_id || '', od = P.order(p) || {};
-        var stBadge = p.status === 'verified' ? '<span class="st-bd">✅ যাচাই হয়েছে</span>' : p.status === 'rejected' ? '<span class="st-bd fail">বাতিল</span>' : '<span class="st-bd pend">যাচাই বাকি</span>';
+        var stBadge = p.status === 'verified' ? '<span class="st-bd">✓ যাচাই হয়েছে</span>' : p.status === 'rejected' ? '<span class="st-bd fail">বাতিল</span>' : '<span class="st-bd pend">যাচাই বাকি</span>';
         return '<article class="pc pc-' + esc(p.status) + '">'
           + '<div class="pc-top"><span class="pc-no">#' + pn2(no) + '</span>' + stBadge
           + '<span class="pc-when">' + esc(whenTxt(p.created_at)) + (p.status === 'pending' && p.created_at ? '<br>' + esc(agoTxt(p.created_at)) : '') + '</span></div>'
@@ -5712,7 +5712,7 @@
           + '<small>' + (tasks.length ? 'ট্যাপ করুন, সরাসরি সেখানে যাবেন' : 'সব ঠিক আছে') + '</small></div></div>'
           + (tasks.length ? '<div class="tk-list">' + tasks.map(function (x) {
             return '<button type="button" class="tk-it" data-nav="' + x.nav + '"><i><svg><use href="#' + x.ic + '"/></svg></i><span>' + esc(x.t) + '</span><em>' + bn(x.n) + '</em></button>';
-          }).join('') + '</div>' : '<div class="empty-st"><b>✅ আজ কোনো কাজ বাকি নেই</b></div>')
+          }).join('') + '</div>' : '<div class="empty-st"><b>✓ আজ কোনো কাজ বাকি নেই</b></div>')
           + '</section>';
       }
 
