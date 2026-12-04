@@ -1,4 +1,4 @@
-// Payment Gateway host overlay (external assets/gateway.html) & empty-section visibility sync (ES Module)
+// Payment Gateway host overlay (external gateway/index.html) & empty-section visibility sync (ES Module)
 /* ===== Payment gateway — the #pay page (full copy of the standalone gateway page, embedded) =====
    Opened from the payment buttons: the bKash / Nagad / Rocket buttons in the course purchase
    sheet and in the book checkout. The page itself is the complete payments.html page, stored
@@ -98,7 +98,7 @@ function returnUrl() {
 function draw() {
   const qs = (CUR && CUR.qs) || "";
   const sep = qs ? "&" : "";
-  FR.src = "assets/gateway.html?" + qs + sep + "self=" + encodeURIComponent(returnUrl());
+  FR.src = "gateway/?" + qs + sep + "self=" + encodeURIComponent(returnUrl());
   BOX.hidden = false;
   document.body.classList.add("gwp-open");
 }
@@ -148,7 +148,7 @@ FR.addEventListener("load", function () {
   try { w = FR.contentWindow; } catch (e) { return; }
   if (!w || !w.location) return;
   try { href = String(w.location.href); } catch (e) { return; } /* cross-origin: ignore */
-  if (href.indexOf("about:") === 0 || /\/assets\/gateway\.html(?:[?#]|$)/i.test(href)) return;
+  if (href.indexOf("about:") === 0 || /\/gateway\/(?:[?#]|$)/i.test(href)) return;
   finish(/wm_status=submitted/i.test(href) ? "submitted" : "cancel");
 });
 X.onclick = function () { finish("cancel"); };

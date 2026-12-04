@@ -28,9 +28,9 @@ const METHODS = {
   Rocket: { color: '#8c3494', ussd: '*322#', glyph: '<path d="M8 20V4h5a4.2 4.2 0 0 1 0 8.4H8m5 0 4 7.6"/>' }
 };
 const LOGO_URLS = {
-  bKash: 'pay-bKash.webp',
-  Nagad: 'pay-Nagad.webp',
-  Rocket: 'pay-Rocket.webp'
+  bKash: '../assets/pay-bKash.webp',
+  Nagad: '../assets/pay-Nagad.webp',
+  Rocket: '../assets/pay-Rocket.webp'
 };
 
 const COPY = {
