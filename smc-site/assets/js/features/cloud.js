@@ -1,3 +1,5 @@
+// Public site Supabase loader & Google-only auth UI (ES Module)
+import { escapeHtml, safeUrl } from '../utils/dom.js';
 /* ===== Step 2 · Public site data (Supabase) =====
    One request (RPC get_public_site) fills the public pages: hero, courses, books,
    teachers, routine, FAQ, About, contact. Last good copy is cached in this browser,
@@ -5,11 +7,13 @@
    There is no built-in sample site: what the server returns is what is shown. */
 (function() {
   "use strict";
-  var CFG = window.SMC_CONFIG || {};
+  const { SMC_BATCHES, smcRenderBatches, BOOKS, BKCATS, PUB, PF_RT, qa, items, rtBuild, bkRender, AU_T, esc, bn } = window;
 
-  var CACHE = "smc.pub.v1";
-  var DAY = ["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহস্পতি", "শুক্র", "শনি"];
-  var CT = {};
+  let CFG = window.SMC_CONFIG || {};
+
+  let CACHE = "smc.pub.v1";
+  let DAY = ["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহস্পতি", "শুক্র", "শনি"];
+  let CT = {};
 
  /* helpers (every DB string is escaped or validated before it reaches the page) */
   function S(x) { return x == null ? "" : String(x); }
@@ -24,14 +28,14 @@
   function slug(id) { return /^[a-z0-9-]+$/i.test(S(id)); }
   function dec1(n) { return Number(n).toLocaleString("bn-BD", { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
   function P(n) { return "৳" + bn(n); }
-  function first(name) { var a = Array.from(S(name).trim()); return (a[0] || "S").toUpperCase(); }
+  function first(name) { let a = Array.from(S(name).trim()); return (a[0] || "S").toUpperCase(); }
   function setText(el, v) { if (el && v != null && v !== "") el.textContent = v; }
-  function setHtml(sel, html) { var el = Q(sel); if (el) el.innerHTML = html; return el; }
+  function setHtml(sel, html) { let el = Q(sel); if (el) el.innerHTML = html; return el; }
   function safe(name, fn) { try { fn(); } catch (e) { if (window.console) console.warn("[smc] " + name + ":", e); } }
 
  /* batches */
   function batches(D) {
-    var n = A(D.batches).map(function(b) { return S(b.name); }).filter(Boolean);
+    let n = A(D.batches).map(function(b) { return S(b.name); }).filter(Boolean);
     if (!n.length) return;
     SMC_BATCHES.splice.apply(SMC_BATCHES, [0, SMC_BATCHES.length].concat(n));
     window.smcRenderBatches(); /* v19: home chips + drawer submenu + every class dropdown, one source */
@@ -40,14 +44,14 @@
  /* teachers */
   function teachers(D) {
     if (!Array.isArray(D.teachers)) return;
-    var t = D.teachers, sec = Q("#teachers");
+    let t = D.teachers, sec = Q("#teachers");
     if (sec) sec.hidden = !t.length;
     [].forEach.call(document.querySelectorAll('header.hd a[href="#teachers"], footer a[href="#teachers"]'), function(a) {
       a.hidden = !t.length;
     });
  /* PF-A2: render the teacher's uploaded photo (avatar_url) when set; fall back to the letter circle */
     function tav(x) {
-      var u = S(x.avatar).trim();
+      let u = S(x.avatar).trim();
       return /^https:\/\/\S+$/i.test(u)
         ? '<img src="' + E(u) + '" alt="' + E(x.name) + '" loading="lazy" referrerpolicy="no-referrer">'
         : E(first(x.name));
@@ -66,15 +70,15 @@
   window.SMC_PAY = (D.settings && D.settings.payment) || {};
  /* v17.2: chat texts + the three policy pages are admin-managed now */
   try {
-    var _st = (D.settings || {}), _e2 = function (s2) { return String(s2).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); };
+    let _st = (D.settings || {}), _e2 = function (s2) { return String(s2).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); };
     if (window.SMC_CHAT) { if (_st.chat_welcome) SMC_CHAT.welcome = String(_st.chat_welcome); if (_st.chat_fallback) SMC_CHAT.fallback = String(_st.chat_fallback); }
     ["privacy", "terms", "refund"].forEach(function (k2) {
-      var v2 = _st[k2];
+      let v2 = _st[k2];
       if (v2 && window.SMC_INFO) SMC_INFO[k2] = String(v2).split(/\n+/).filter(Boolean).map(function (p2) { return "<p class='tx2'>" + _e2(p2) + "</p>"; }).join("");
     });
   } catch (e2b) {}
     if (!Array.isArray(D.books)) return;
-    var list = D.books.filter(function(b) { return slug(b.id); }).map(function(b) {
+    let list = D.books.filter(function(b) { return slug(b.id); }).map(function(b) {
       return {
         id: S(b.id), t: S(b.title), s: S(b.subtitle), au: S(b.author), cat: S(b.cat), st: b.status === "pub" ? "pub" : "soon",
         p: Number(b.price) || 0, o: Number(b.old_price) || Number(b.price) || 0, pg: Number(b.pages) || 0,
@@ -86,7 +90,7 @@
       };
     });
     BOOKS.splice.apply(BOOKS, [0, BOOKS.length].concat(list));
-    var cats = SMC_BATCHES.slice(); /* v20: class list = the batches table, then any other book category */
+    let cats = SMC_BATCHES.slice(); /* v20: class list = the batches table, then any other book category */
     list.forEach(function(b) { if (b.cat && cats.indexOf(b.cat) < 0) cats.push(b.cat); });
     BKCATS.splice.apply(BKCATS, [0, BKCATS.length, "সব"].concat(cats.map(E)));
     setHtml("#hbk", list.filter(function(b) { return b.st === "pub"; }).slice(0, 4).map(bkCard).join(""));
@@ -96,11 +100,11 @@
   }
 
  /* routine + marathons */
-  var todayRow = null;
+  let todayRow = null;
   function routine(D) {
     if (!Array.isArray(D.routine)) return;
-    var order = [6, 0, 1, 2, 3, 4, 5];
-    var rs = D.routine.filter(function(r) { return r.day >= 0 && r.day <= 6; }).sort(function(a, b) { return order.indexOf(a.day) - order.indexOf(b.day); });
+    let order = [6, 0, 1, 2, 3, 4, 5];
+    let rs = D.routine.filter(function(r) { return r.day >= 0 && r.day <= 6; }).sort(function(a, b) { return order.indexOf(a.day) - order.indexOf(b.day); });
     PF_RT.splice.apply(PF_RT, [0, PF_RT.length].concat(rs.map(function(r) { return [r.day, DAY[r.day], E(r.time), E(r.subject), E(r.kind)]; })));
     todayRow = rs.filter(function(r) { return r.day === (new Date()).getDay() && r.kind !== "বিরতি"; })[0] || null;
     setText(Q("#htx"), todayRow ? S(todayRow.time) + " — " + S(todayRow.subject) : "আজ লাইভ ক্লাস নেই।");
@@ -128,7 +132,7 @@
     return A(a).map(function(q) { return "<details><summary>" + E(q[0]) + "</summary><p>" + E(T(q[1])) + "</p></details>"; }).join("");
   }
   function home(D) {
-    var s = D.settings || {};
+    let s = D.settings || {};
  /* hero + popular courses + the courses for the detail page: one call, from data.settings.home and data.courses */
     if (window.renderHome) renderHome(s.home, D.courses, { faqGeneral: s.faq_general });
     if (Array.isArray(s.why)) setHtml("#hw", whyHtml(s.why));
@@ -136,19 +140,19 @@
     if (Array.isArray(s.home_faq)) setHtml("#hq", faqHtml(s.home_faq));
   }
   function about(D) {
-    var s = D.settings || {}, X = s.about, ab = Q("#about");
+    let s = D.settings || {}, X = s.about, ab = Q("#about");
     if (!ab) return;
     if (X) {
       setText(Q(".ab-hero h1", ab), X.heroTitle); setText(Q(".ab-hero p", ab), X.heroSub);
       if (A(X.story).length) setHtml("#about .ab-tx", X.story.map(function(p) { return "<p>" + E(p) + "</p>"; }).join("\n"));
       if (X.quote) { setText(Q(".ab-q p", ab), "“" + S(X.quote.text) + "”"); setText(Q(".ab-q cite", ab), "— " + S(X.quote.cite)); }
-      else { var abq = Q(".ab-q", ab); if (abq) abq.style.display = "none"; } /* v19: no quote set in admin → the sample quote must not show */
-      var mv = QA(".ab-mv .ab-c", ab);
+      else { let abq = Q(".ab-q", ab); if (abq) abq.style.display = "none"; } /* v19: no quote set in admin → the sample quote must not show */
+      let mv = QA(".ab-mv .ab-c", ab);
       [X.mission, X.vision].forEach(function(m, i) { if (m && mv[i]) { setText(Q("h3", mv[i]), m.title); setText(Q("p", mv[i]), m.text); } });
       if (A(X.offers).length) setHtml("#about .h-why", whyHtml(X.offers));
       if (A(X.how).length) setHtml("#about ol.h-st", stepsHtml(X.how));
     }
-    var st = A((s.home || {}).stats).filter(function(x) { return x && S(x.v) !== "" && S(x.l) !== ""; }), tn = A(D.teachers).length;
+    let st = A((s.home || {}).stats).filter(function(x) { return x && S(x.v) !== "" && S(x.l) !== ""; }), tn = A(D.teachers).length;
     setHtml("#about .ab-stats", st.map(function(x) { return "<div><b>" + E(x.v) + "</b><span>" + E(x.l) + "</span></div>"; }).join("") +
       (tn ? "<div><b>" + bn(tn) + " জন</b><span>অভিজ্ঞ শিক্ষক</span></div>" : ""));
     if (Array.isArray(D.testimonials)) setHtml("#about .ab-rv", D.testimonials.map(function(t) {
@@ -158,7 +162,7 @@
 
  /* contact, chat answers, search */
   function contact(D) {
-    var C = (D.settings || {}).contact;
+    let C = (D.settings || {}).contact;
     window.renderContact(C || {}, (D.settings || {}).payment);   /* v23: also when nothing is set, so the floating button / footer headings hide themselves */ /* footer, About rows, social, app and chat links: one renderer */
   }
   function chat(D) {
@@ -167,10 +171,10 @@
     if (window.qrBuild) window.qrBuild();
   }
   function search(D) {
-    var api = window.SMC_COURSES, it = [];
+    let api = window.SMC_COURSES, it = [];
     if (!api || !window.items) return;
     api.OR.forEach(function(id) {
-      var c = api.CD[id];
+      let c = api.CD[id];
       it.push([c.title, P(c.price), /^HSC/.test(c.chips[0] || "") ? "mi-cap" : "mi-sigma", "c"]);
       (c.bn || []).forEach(function(b) { it.push([b[1], "Bundle", "mi-calc", "b"]); });
     });
@@ -181,9 +185,9 @@
 
  /* run */
   function run(text) {
-    var D = JSON.parse(text);
+    let D = JSON.parse(text);
     if (!D || typeof D !== "object" || !D.settings) throw new Error("unexpected response");
-    var C = (D.settings || {}).contact || {};
+    let C = (D.settings || {}).contact || {};
     CT = { phone: S(C.phone), hours: S(C.hours), email: S(C.email), address: S(C.address) };
     safe("batches", function() { batches(D); });
     safe("teachers", function() { teachers(D); });
@@ -199,8 +203,8 @@
     document.dispatchEvent(new CustomEvent("smc:public", { detail: D }));
   }
   function fetchSite(done) {
-    var ac = "AbortController" in window ? new AbortController() : null, to = setTimeout(function() { if (ac) ac.abort(); }, 9000);
-    var h = { apikey: CFG.anonKey, "Content-Type": "application/json" };
+    let ac = "AbortController" in window ? new AbortController() : null, to = setTimeout(function() { if (ac) ac.abort(); }, 9000);
+    let h = { apikey: CFG.anonKey, "Content-Type": "application/json" };
     if (/^eyJ/.test(CFG.anonKey)) h.Authorization = "Bearer " + CFG.anonKey;
     fetch(String(CFG.url).replace(/\/+$/, "") + "/rest/v1/rpc/get_public_site", { method: "POST", headers: h, body: "{}", cache: "no-store", signal: ac ? ac.signal : undefined })
       .then(function(r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
@@ -208,11 +212,12 @@
       .catch(function(e) { clearTimeout(to); done(e); });
   }
 
-  var shown = "";
+  let shown = "";
   try {
-    var c = JSON.parse(localStorage.getItem(CACHE) || "null");
+    let c = JSON.parse(localStorage.getItem(CACHE) || "null");
     if (c && typeof c.raw === "string") { run(c.raw); shown = c.raw; }
   } catch (e) { shown = ""; }
+  function loadPublicSite() {
   fetchSite(function(err, text) {
     if (err) {
       if (window.console) console.warn("[smc] could not load site data" + (shown ? ", showing the saved copy" : "") + ":", err);
@@ -223,6 +228,10 @@
     try { run(text); shown = text; } catch (e) { if (window.console) console.warn("[smc] bad site data:", e); return; }
     try { localStorage.setItem(CACHE, JSON.stringify({ raw: text, at: Date.now() })); } catch (e) {}
   });
+  }
+  window.SMC_RETRY_SITE = loadPublicSite;
+  document.addEventListener("click", (e) => { const b = e.target?.closest?.('[data-smc-retry="site"]'); if (b) { b.disabled = true; b.textContent = "লোড হচ্ছে…"; loadPublicSite(); } });
+  loadPublicSite();
 })();
 
 /* ===== v18: Google-only auth UI =====
@@ -233,9 +242,9 @@
    SMC_CONFIG is filled in.) */
 (function() {
   "use strict";
-  var $ = function(s) { return document.querySelector(s); };
+  let $ = function(s) { return document.querySelector(s); };
   ["#au-tabs", "#au-or", "#au-in", "#au-up", "#au-fg"].forEach(function(q) {
-    var n = $(q); if (n && n.parentNode) n.parentNode.removeChild(n);
+    let n = $(q); if (n && n.parentNode) n.parentNode.removeChild(n);
   });
   if (window.AU_T) {
     AU_T["in"] = ["স্বাগতম", "কোর্স, পরীক্ষা ও অর্ডার দেখতে আপনার Google অ্যাকাউন্ট দিয়ে প্রবেশ করুন।"];
@@ -243,21 +252,21 @@
   }
   window.auH = { login: "in", register: "in", forgot: "in" };
   window.auSet = function(m) {
-    m = m === "cp" ? "cp" : "in"; auMode = m;
-    var cp = $("#au-cp"), gb = $("#au-gb"), t = $("#au-t"), s = $("#au-s"), main = $("#au-main"), ok = $("#au-ok");
+    m = m === "cp" ? "cp" : "in"; window.auMode = m;
+    let cp = $("#au-cp"), gb = $("#au-gb"), t = $("#au-t"), s = $("#au-s"), main = $("#au-main"), ok = $("#au-ok");
     if (cp) cp.hidden = m !== "cp";
     if (gb) gb.hidden = m === "cp";
     if (t && window.AU_T) t.textContent = AU_T[m][0];
     if (s && window.AU_T) s.textContent = AU_T[m][1];
     if (main) main.hidden = false;
     if (ok) ok.hidden = true;
-    var au = $("#au"), fn = $("#au-fn"); /* polish: the footnote belongs to the Google step only; data-m lets CSS shrink the header on the profile step */
+    let au = $("#au"), fn = $("#au-fn"); /* polish: the footnote belongs to the Google step only; data-m lets CSS shrink the header on the profile step */
     if (au) au.dataset.m = m;
     if (fn) fn.hidden = m === "cp";
     document.querySelectorAll("#au .au-f.err").forEach(function(f) { f.classList.remove("err"); });
   };
-  window.auSw = function(m) { auFxEnd(); window.auSet(m); };
-  var _auGo = window.auGo;
+  window.auSw = function(m) { window.auFxEnd(); window.auSet(m); };
+  let _auGo = window.auGo;
   window.auGo = function() { return _auGo("in"); }; /* old "register" / "forgot" links land on login */
-  if (document.body.classList.contains("au")) window.auSet(auMode); /* polish: /#login opened before this block ran kept the old title and sentence */
+  if (document.body.classList.contains("au")) window.auSet(window.auMode); /* polish: /#login opened before this block ran kept the old title and sentence */
 })();

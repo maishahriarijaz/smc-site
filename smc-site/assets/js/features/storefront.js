@@ -1,35 +1,8 @@
-/* v19: batches come ONLY from Admin → Content → ব্যাচ তালিকা (the batches table, served by
-   get_public_site). Nothing is hardcoded: the array starts empty and is filled by batches() when the data arrives. */
-window.SMC_BATCHES = [];
-/* every ক্লাস / ব্যাচ dropdown on the page (onboarding #au-cp, register #au-up) reads this list;
-   smcFillBatches() re-fills them whenever the batch list changes, keeping the chosen value */
-window.smcFillBatches = function() {
-  var sel = document.querySelectorAll("select[name='cl'][data-smc-batches]");
-  Array.prototype.forEach.call(sel, function(s) {
-    var cur = s.value;
-    s.innerHTML = '<option value="">ক্লাস / ব্যাচ বেছে নিন</option>' + SMC_BATCHES.map(function(b) { var eb = String(b).replace(/[&<>"']/g, function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); return "<option>" + eb + "</option>"; }).join("");
-    if (cur && SMC_BATCHES.indexOf(cur) > -1) s.value = cur;
-  });
-};
-window.smcBatchIcon = function(b) { return b.slice(0, 3) === "SSC" ? "mi-cap" : (b.slice(0, 3) === "HSC" ? "mi-pen" : "mi-flask"); };
-window.smcRenderBatches = function() {
-  var cat = document.getElementById("hcat");
-  if (cat) {
-    cat.innerHTML = SMC_BATCHES.map(function(b) { var eb = String(b).replace(/[&<>"']/g, function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); var icn = String(window.smcBatchIcon(b)).replace(/[^a-z0-9_-]/gi, ""); return '<a href="#courses" data-bt-go="' + eb + '"><i><svg><use href="#' + icn + '"/></svg></i>' + eb + "</a>"; }).join("");
-    var sec = cat.closest("section"); if (sec) sec.style.display = SMC_BATCHES.length ? "" : "none"; /* v19: no batches → no chips section */
-  }
-  var dr = document.getElementById("dr-batches");
-  if (dr) dr.innerHTML = SMC_BATCHES.length ? SMC_BATCHES.map(function(b) { var eb = String(b).replace(/[&<>"']/g, function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); var icn = String(window.smcBatchIcon(b)).replace(/[^a-z0-9_-]/gi, ""); return '<a href="#courses" data-bt-go="' + eb + '"><i><svg><use href="#' + icn + '"/></svg></i>' + eb + "</a>"; }).join("") : '<a href="#courses"><i><svg><use href="#mi-sigma"/></svg></i>সকল কোর্স দেখুন</a>';
-  window.smcFillBatches();
-};
-window.smcRenderBatches(); /* hides the chips section until real batches arrive (or if admin empties the list) */
+// Storefront core module: header, drawer, search, chat, auth UI, courses, books, dashboard shell (ES Module)
+import { escapeHtml, safeUrl, safeCssColor, openPrintableInvoice } from '../utils/dom.js';
+import { SMC_BATCHES, smcFillBatches, smcBatchIcon, smcRenderBatches } from './batches.js';
 
-/* ===== Supabase connection moved into <head> (CFG-01 hard-fail guard runs before anything renders).
-   window.SMC_CONFIG / SMC are defined at the top of <head> — edit there. */
-window.SMC_PH = { phone: "", hours: "" }; /* filled by renderContact from settings.contact */
-window.SMC_CHAT = { welcome: "", fallback: "" }; /* v17.2: chat opener + unknown-question texts come from the CMS (pub.chat_welcome / pub.chat_fallback) */
-
-var dr = document.getElementById("dr"), ov = document.getElementById("ov");
+let dr = document.getElementById("dr"), ov = document.getElementById("ov");
 function t(o) {
   dr.classList.toggle("o", o);
   ov.classList.toggle("o", o);
@@ -42,7 +15,7 @@ document.getElementById("cx").onclick = ov.onclick = function() {
 };
 dr.querySelectorAll(".ah").forEach(function(b) {
   b.onclick = function() {
-    var o = b.parentNode.classList.toggle("o");
+    let o = b.parentNode.classList.toggle("o");
     b.setAttribute("aria-expanded", o);
   };
 });
@@ -54,17 +27,17 @@ dr.querySelector(".mn").addEventListener("click", function(e) {
 document.addEventListener("keydown", function(e) {
   if (e.key === "Escape") t(false);
 });
-var hd = document.querySelector(".hd"), buy = document.getElementById("buy");
+let hd = document.querySelector(".hd"), buy = document.getElementById("buy");
 function sc() {
-  var y = window.scrollY, h = document.documentElement.scrollHeight - innerHeight;
-  var lf = hd.classList.contains("lifted");
+  let y = window.scrollY, h = document.documentElement.scrollHeight - innerHeight;
+  let lf = hd.classList.contains("lifted");
   if (!lf && y > 24) hd.classList.add("lifted");
   else if (lf && y < 6) hd.classList.remove("lifted");
   hd.style.setProperty("--pn", h > 0 ? Math.min(1, y / h) : 0);
 }
 addEventListener("scroll", sc, { passive: true });
 sc();
-var $ = function(s, r) {
+let $ = function(s, r) {
   return (r || document).querySelector(s);
 }, $$ = function(s, r) {
   return [].slice.call((r || document).querySelectorAll(s));
@@ -77,9 +50,9 @@ function n2(s) {
     return "০১২৩৪৫৬৭৮৯".indexOf(d);
   }).replace(/[^0-9]/g, ""));
 }
-var tT;
+let tT;
 function toast(m) {
-  var e = $("#ts");
+  let e = $("#ts");
   e.textContent = m;
   e.classList.add("o");
   clearTimeout(tT);
@@ -87,7 +60,7 @@ function toast(m) {
     e.classList.remove("o");
   }, 2400);
 }
-var shE = $("#sh"), so = $("#so"), shb = $("#shb"), sht = $("#sht"), srE = $("#sr"), si = $("#si"), rs = $("#rs"), chE = $("#ch"), ms = $("#ms2"), user = null, pend = null; /* pend is now { f, at } - a stale continuation older than 60 s is dropped */
+let shE = $("#sh"), so = $("#so"), shb = $("#shb"), sht = $("#sht"), srE = $("#sr"), si = $("#si"), rs = $("#rs"), chE = $("#ch"), ms = $("#ms2"), user = null, pend = null; /* pend is now { f, at } - a stale continuation older than 60 s is dropped */
 function closeChat() {
   chE.classList.remove("o");
   document.body.classList.remove("chat-open");
@@ -108,23 +81,23 @@ function openSheet(t2, h, fn) {
   document.body.classList.add("lock");
   shE.scrollTop = 0;
   if (fn) fn();
-  var f = $("input", shb);
+  let f = $("input", shb);
   if (f) setTimeout(function() {
     f.focus({ preventScroll: true });
   }, 420);
 }
 $("#sxb").onclick = so.onclick = $("#sc2").onclick = closeAll;
   shb.addEventListener("input", function(e) {
-  var f = e.target.closest(".fld");
+  let f = e.target.closest(".fld");
   if (f) f.classList.remove("err");
 });
 /* while the sheet is open, Tab cycles inside it instead of falling behind the modal */
 document.addEventListener("keydown", function(e) {
   if (e.key !== "Tab" || !shE.classList.contains("o")) return;
-  var fs = [].slice.call(shE.querySelectorAll("a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex='-1'])"))
+  let fs = [].slice.call(shE.querySelectorAll("a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex='-1'])"))
     .filter(function(x) { return x.offsetParent !== null; });
   if (!fs.length) return;
-  var first = fs[0], last = fs[fs.length - 1], act = document.activeElement;
+  let first = fs[0], last = fs[fs.length - 1], act = document.activeElement;
   if (e.shiftKey && (act === first || !shE.contains(act))) { last.focus(); e.preventDefault(); }
   else if (!e.shiftKey && (act === last || !shE.contains(act))) { first.focus(); e.preventDefault(); }
 });
@@ -132,7 +105,7 @@ function fld(id, l, t2, p, e) {
   return `<label class='fld' id='f_${id}'><span>${l}</span><input id='${id}' type='${t2}' placeholder='${p}' autocomplete='off'><div class='er'>${e}</div></label>`;
 }
 function bad(id) {
-  var f = $("#f_" + id);
+  let f = $("#f_" + id);
   f.classList.remove("err");
   void f.offsetWidth;
   f.classList.add("err");
@@ -143,21 +116,21 @@ function spin(b) {
   b.disabled = true;
 }
 function hdAv() {
-  var b = $(".hd .rb");
+  let b = $(".hd .rb");
   if (!b || !user) return;
-  var n = pfP && pfP.name || acct && acct.name || uname || "";
+  let n = pfP && pfP.name || acct && acct.name || uname || "";
   b.classList.add("ava");
   b.setAttribute("aria-label", "প্রোফাইল");
   b.title = "প্রোফাইল";
   b.textContent = "";
   if (n) {
-    var sp = document.createElement("span");
+    let sp = document.createElement("span");
     sp.textContent = ini(n);
     b.appendChild(sp);
   } else b.innerHTML = '<svg aria-hidden="true"><use href="#au-user"/></svg>';
 }
 function setLb(t2) {
-  var b = $(".hd .rb");
+  let b = $(".hd .rb");
   if (!b) return;
   if (t2 === "লগইন") {
     b.classList.remove("ava");
@@ -195,12 +168,12 @@ function loginSheet(m) {
    The sheet only shows the course, the coupon and the total. bKash / Nagad / Rocket is chosen on the secure #pay
    gateway page. Removed from v20: the method tiles ("শীঘ্রই আসছে"), the "pm" button handlers, the instant fake order
    (setTimeout) and the fallback that showed "waiting for admin approval" when the gateway failed to open. */
-var GW_METHODS = ["bKash", "Nagad", "Rocket"];
+let GW_METHODS = ["bKash", "Nagad", "Rocket"];
 function gwFirstMethod(G) {
   return G && G.methodOn ? (GW_METHODS.filter(function(k) { return G.methodOn(k); })[0] || "") : "";
 }
 function gwErrMsg(e) {
-  var c = String(e && (e.code || e.message) || ""), st = e && e.status;
+  let c = String(e && (e.code || e.message) || ""), st = e && e.status;
   if (c === "bad_return_url") {
  /* v22: the most common cause of "the gateway never opens" - the site itself is not on https */
     if (!/^https:$/i.test(location.protocol)) return "নিরাপদ পেমেন্টের জন্য সাইটটি https দিয়ে চালু করতে হবে — হোস্টিং সেটিংসে SSL চালু করার পর আবার চেষ্টা করুন।";
@@ -218,16 +191,16 @@ function buySheet(title, price, old, done, cid) {
     loginSheet("in");
     return;
   }
-  var disc = 0, couponCode = "", G0 = window.SMC_GATEWAY;
+  let disc = 0, couponCode = "", G0 = window.SMC_GATEWAY;
   if (G0 && G0.config) G0.config().catch(function() {}); /* warm the gateway config while the student reads the sheet */
-  var phOk = !!(acct && /^01[3-9][0-9]{8}$/.test(auEn(String(acct.phone || "")).trim()));
+  let phOk = !!(acct && /^01[3-9][0-9]{8}$/.test(auEn(String(acct.phone || "")).trim()));
   openSheet("কোর্সটি কিনুন", `<div class='sum' style='margin-bottom:0.75rem'><b>${esc(title)}</b></div>${phOk ? "" : fld("pn", "পেমেন্ট নম্বর", "tel", "01XXXXXXXXX", "সঠিক নম্বর দিন")}<div class='cp'><input id='cu' placeholder='কুপন কোড' autocomplete='off'><button id='ca'>প্রয়োগ</button></div><div class='sum' id='ssum'></div><button class='rb f' id='pay'><i><svg><use href='#ar'/></svg></i><span>পেমেন্ট করুন</span></button>${window.SMC_RPC ? "<div class='pmrow' aria-label='bKash, Nagad, Rocket'><span><img src='assets/pay-bKash.webp' alt='bKash' width='28' height='28'><b>bKash</b></span><span><img src='assets/pay-Nagad.webp' alt='Nagad' width='28' height='28'><b>Nagad</b></span><span><img src='assets/pay-Rocket.webp' alt='Rocket' width='28' height='28'><b>Rocket</b></span></div>" : ""}<p class='tx2' style='font-size:0.75rem;text-align:center;margin:0.75rem 0 0;opacity:.7'>পরের ধাপে বিকাশ / নগদ / রকেট বেছে নেবেন। অ্যাডমিন যাচাই করার পর কোর্স চালু হবে।</p>`, function() {
     function rd() {
       $("#ssum").innerHTML = `<div><span>কোর্স মূল্য</span><span>৳${bn(old)}</span></div><div><span>ডিসকাউন্ট</span><span>−৳${bn(old - price)}</span></div>${disc ? `<div><span>কুপন</span><span>−৳${bn(disc)}</span></div>` : ""}<div class='t'><span>মোট</span><b>৳${bn(price - disc)}</b></div>`;
     }
     rd();
     $("#ca").onclick = function() {
-      var code = $("#cu").value.trim().toUpperCase();
+      let code = $("#cu").value.trim().toUpperCase();
  /* coupons are checked by the server only (validate_coupon) - no coupon code is known to this page */
       if (!window.SMC_RPC) { disc = 0; rd(); toast("কুপন যাচাই করা যায়নি"); return; }
       window.SMC_RPC("validate_coupon", { p_code: code, p_price: price }).then(function(r) {
@@ -236,17 +209,17 @@ function buySheet(title, price, old, done, cid) {
       }).catch(function() { disc = 0; rd(); toast("কুপন যাচাই করা যায়নি"); });
     };
     $("#pay").onclick = function() {
-      var pnEl = $("#pn"), pnv = pnEl ? auEn(pnEl.value).trim() : auEn(String(acct && acct.phone || "")).trim();
+      let pnEl = $("#pn"), pnv = pnEl ? auEn(pnEl.value).trim() : auEn(String(acct && acct.phone || "")).trim();
       if (!/^01[3-9][0-9]{8}$/.test(pnv)) return bad("pn");
-      var btn = this, btnHtml = btn.innerHTML, total = price - disc, G = window.SMC_GATEWAY;
+      let btn = this, btnHtml = btn.innerHTML, total = price - disc, G = window.SMC_GATEWAY;
       spin(btn);
-      var reset = function() { btn.innerHTML = btnHtml; btn.disabled = false; };
-      var fail = function(msg) { reset(); toast(msg); };
-      var orderFail = function(e) { fail(e && e.message && /[\u0980-\u09FF]/.test(e.message) ? e.message : "অর্ডার করা যায়নি — আবার চেষ্টা করুন"); };
+      let reset = function() { btn.innerHTML = btnHtml; btn.disabled = false; };
+      let fail = function(msg) { reset(); toast(msg); };
+      let orderFail = function(e) { fail(e && e.message && /[\u0980-\u09FF]/.test(e.message) ? e.message : "অর্ডার করা যায়নি — আবার চেষ্টা করুন"); };
 
  /* a ৳0 course or a coupon that covers the whole price (step26) enrolls directly - no gateway */
       if (window.SMC_RPC && total <= 0) {
-        var viaCoupon = price > 0 && !!couponCode;
+        let viaCoupon = price > 0 && !!couponCode;
         (viaCoupon ? window.SMC_RPC("create_course_order", { p_course: cid, p_method: gwFirstMethod(G) || "bKash", p_phone: pnv, p_code: couponCode })
                    : window.SMC_RPC("create_free_enrollment", { p_course: cid })).then(function(r) {
           if (!r || !r.ok) throw new Error(r && r.msg || "");
@@ -268,7 +241,7 @@ function buySheet(title, price, old, done, cid) {
       if (!G) return fail("পেমেন্ট সিস্টেম লোড হয়নি — পেজ রিফ্রেশ করুন");
 
  /* open the secure payment page for an order that already exists; never claims "pending approval" unless a TrxID was really submitted */
-      var openGw = function(oid, amt, m) {
+      let openGw = function(oid, amt, m) {
         return G.open({ kind: "course", orderId: oid, amount: amt, method: m, done: function(st) {
           if (st === "submitted") {
             if (done) done(oid, amt, m);
@@ -286,7 +259,7 @@ function buySheet(title, price, old, done, cid) {
       };
 
       (G.config ? G.config() : Promise.resolve(null)).catch(function() { return null; }).then(function() {
-        var m = gwFirstMethod(G);
+        let m = gwFirstMethod(G);
         if (!m) return fail("পেমেন্ট মাধ্যম এখনো চালু হয়নি — একটু পরে চেষ্টা করুন");
         if (!window.SMC_RPC) return fail("সার্ভারের সাথে সংযোগ নেই — পেজ রিফ্রেশ করুন");
         /* the server creates the pending order, computes the amount and redeems the coupon.
@@ -315,8 +288,8 @@ function rows(a) {
 function ptx(t2) {
   return `<p class='tx2'>${t2}</p>`;
 }
-var infoTitle = { privacy: "Privacy Policy", terms: "Terms & Conditions", refund: "Refund Policy" }; /* the TEXT of each policy comes only from the server (SMC_INFO) */
-var keyMap = [["Routine", "routine"], ["রুটিন", "routine"], ["বই", "books"], ["শিক্ষক", "teachers"], ["সম্পর্কে", "about"], ["Privacy", "privacy"], ["Terms", "terms"], ["Refund", "refund"]];
+let infoTitle = { privacy: "Privacy Policy", terms: "Terms & Conditions", refund: "Refund Policy" }; /* the TEXT of each policy comes only from the server (SMC_INFO) */
+let keyMap = [["Routine", "routine"], ["রুটিন", "routine"], ["বই", "books"], ["শিক্ষক", "teachers"], ["সম্পর্কে", "about"], ["Privacy", "privacy"], ["Terms", "terms"], ["Refund", "refund"]];
 window.SMC_INFO = { privacy: null, terms: null, refund: null }; /* v17.2: policy sheets read the admin-managed text (site_settings pub.privacy / pub.terms / pub.refund) when present */
 function showInfo(k) {
   if (k === "about" || k === "routine") {
@@ -325,17 +298,17 @@ function showInfo(k) {
   }
   if (k === "books") { bkGo("#books"); return; }
   if (k === "teachers") { go("#teachers"); return; }
-  var o = infoTitle[k] && window.SMC_INFO && SMC_INFO[k];
+  let o = infoTitle[k] && window.SMC_INFO && SMC_INFO[k];
   if (o) openSheet(infoTitle[k], o); /* a policy the admin has not written is simply not shown */
 }
 function go(s) {
-  var el = $(s);
+  let el = $(s);
   if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
 }
-var items = [["ক্লাস রুটিন", "পেজ", "mi-cal", "routine"], ["বইসমূহ", "পেজ", "mi-books", "books"], ["আমাদের শিক্ষকরা", "পেজ", "mi-board", "teachers"]];
+let items = [["ক্লাস রুটিন", "পেজ", "mi-cal", "routine"], ["বইসমূহ", "পেজ", "mi-books", "books"], ["আমাদের শিক্ষকরা", "পেজ", "mi-board", "teachers"]];
 function sf(q) {
   q = q.trim().toLowerCase();
-  var r = items.filter(function(i) {
+  let r = items.filter(function(i) {
     return !q || i[0].toLowerCase().indexOf(q) > -1;
   });
   rs.innerHTML = r.length ? r.map(function(i) {
@@ -358,14 +331,14 @@ si.oninput = function() {
 };
 si.onkeydown = function(e) {
   if (e.key === "Enter") {
-    var a = $("a", rs);
+    let a = $("a", rs);
     if (a) a.click();
   }
 };
 rs.onclick = function(e) {
-  var a = e.target.closest("a");
+  let a = e.target.closest("a");
   if (!a) return;
-  var i = items[a.dataset.n];
+  let i = items[a.dataset.n];
   closeAll();
   if (i[3] === "b" || i[3] === "c") goC();
   else if (i[3] === "books") bkGo("#books");
@@ -376,16 +349,16 @@ rs.onclick = function(e) {
     }, 60);
   } else showInfo(i[3]);
 };
-var qa = {}; /* quick-reply questions and answers come ONLY from the server (settings.chat_qa); none built in */
+let qa = {}; /* quick-reply questions and answers come ONLY from the server (settings.chat_qa); none built in */
 function say(t2, c) {
-  var d = document.createElement("div");
+  let d = document.createElement("div");
   d.className = "m " + c;
   d.textContent = t2;
   ms.appendChild(d);
   ms.scrollTop = 1e5;
 }
 function bot(t2) {
-  var d = document.createElement("div");
+  let d = document.createElement("div");
   d.className = "m b dots";
   d.innerHTML = "<i></i><i></i><i></i>";
   ms.appendChild(d);
@@ -398,11 +371,11 @@ function bot(t2) {
 }
 /* quick-reply buttons: one per question the server sent (qa). No questions -> no buttons. Rebuilt whenever qa changes. */
 function qrBuild() {
-  var box = $("#qr");
+  let box = $("#qr");
   if (!box) return;
   box.innerHTML = "";
   Object.keys(qa).forEach(function(k) {
-    var b = document.createElement("button");
+    let b = document.createElement("button");
     b.textContent = k;
     b.onclick = function() {
       say(k, "u");
@@ -414,7 +387,7 @@ function qrBuild() {
 }
 qrBuild();
 function sendC() {
-  var v = $("#ci").value.trim();
+  let v = $("#ci").value.trim();
   if (!v) return;
   say(v, "u");
   $("#ci").value = "";
@@ -423,15 +396,15 @@ function sendC() {
 /* chat answers may carry the tokens {phone} / {hours}: filled from settings.contact (server); never a made-up number */
 function fillPh(a) {
   a = String(a == null ? "" : a);
-  var p = SMC_PH.phone || "", h = SMC_PH.hours || "";
+  let p = SMC_PH.phone || "", h = SMC_PH.hours || "";
   if (!/\{phone\}/.test(a)) return a.split("{hours}").join(h);
   if (!p) return "কল সাপোর্ট শীঘ্রই চালু হবে।";
   return a.split("{phone}").join(p).split("{hours}").join(h);
 }
 function chatAns(v) {
-  var s = auEn(v).toLowerCase(), ks = Object.keys(qa), i;
+  let s = auEn(v).toLowerCase(), ks = Object.keys(qa), i;
  /* the typed text matches one of the server's questions (either contains the other) -> that answer */
-  for (i = 0; i < ks.length; i++) { var kk = ks[i].toLowerCase(); if (s === kk || (s.length > 3 && kk.indexOf(s) > -1) || (kk.length > 3 && s.indexOf(kk) > -1)) return fillPh(qa[ks[i]]); }
+  for (i = 0; i < ks.length; i++) { let kk = ks[i].toLowerCase(); if (s === kk || (s.length > 3 && kk.indexOf(s) > -1) || (kk.length > 3 && s.indexOf(kk) > -1)) return fillPh(qa[ks[i]]); }
   return null;
 }
 $("#cs").onclick = sendC;
@@ -449,9 +422,9 @@ $(".fab").onclick = function() {
   if (!ms.children.length) bot((window.SMC_CHAT && SMC_CHAT.welcome) || "আসসালামু আলাইকুম! কীভাবে সাহায্য করতে পারি?");
 };
 document.addEventListener("click", function(e) {
-  var a = e.target.closest("a");
+  let a = e.target.closest("a");
   if (!a) return;
-  var h = a.getAttribute("href");
+  let h = a.getAttribute("href");
   if (h !== "#top") return;
   e.preventDefault();
   if (a.classList.contains("logo")) {
@@ -470,8 +443,8 @@ document.addEventListener("click", function(e) {
     user ? profile() : loginSheet();
     return;
   }
-  var tx2 = a.textContent;
-  for (var i = 0; i < keyMap.length; i++) {
+  let tx2 = a.textContent;
+  for (let i = 0; i < keyMap.length; i++) {
     if (tx2.indexOf(keyMap[i][0]) > -1) {
       showInfo(keyMap[i][1]);
       return;
@@ -484,12 +457,12 @@ document.addEventListener("keydown", function(e) {
     closeChat();
   }
 });
-var RV = ".main h2,.in,.rt,.txt,.bh,.cc,.bi,.sk,.ck li,#home .h-h,#home .h-cat a,#home .h-why div,#home .h-st li,#home .h-tc div,#hq details,.h-today,.bk-c,.co-cd,.cx-cd,.ds-card,.pf-c,.rt-wk>*,.ab-mv>*";
-var rmQ = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
-var rvIO = "IntersectionObserver" in window && !rmQ ? new IntersectionObserver(function(es) {
+let RV = ".main h2,.in,.rt,.txt,.bh,.cc,.bi,.sk,.ck li,#home .h-h,#home .h-cat a,#home .h-why div,#home .h-st li,#home .h-tc div,#hq details,.h-today,.bk-c,.co-cd,.cx-cd,.ds-card,.pf-c,.rt-wk>*,.ab-mv>*";
+let rmQ = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
+let rvIO = "IntersectionObserver" in window && !rmQ ? new IntersectionObserver(function(es) {
   es.forEach(function(x) {
     if (x.isIntersecting) {
-      var el = x.target;
+      let el = x.target;
       rvIO.unobserve(el);
       el.classList.add("v");
       setTimeout(function() {
@@ -503,13 +476,13 @@ function rvScan() {
   $$(RV).forEach(function(el) {
     if (el.dataset.rv) return;
     el.dataset.rv = "1";
-    var i = el.parentElement ? [].indexOf.call(el.parentElement.children, el) : 0;
+    let i = el.parentElement ? [].indexOf.call(el.parentElement.children, el) : 0;
     el.classList.add("rv");
     el.style.transitionDelay = Math.min(i, 6) * 60 + "ms";
     rvIO.observe(el);
   });
 }
-var rvT;
+let rvT;
 if (rvIO) {
   new MutationObserver(function() {
     cancelAnimationFrame(rvT);
@@ -518,19 +491,19 @@ if (rvIO) {
   rvScan();
   setTimeout(function() {
     $$(".rv:not(.v)").forEach(function(el) {
-      var r = el.getBoundingClientRect();
+      let r = el.getBoundingClientRect();
       if (r.top < innerHeight && r.bottom > 0) {
         el.classList.add("v");
       }
     });
   }, 2500);
  /* safety net: anything the observer skipped (jump links, very fast scroll, page bottom) or that is printed is shown */
-  var rvS = 0;
+  let rvS = 0;
   function rvSweep() {
     rvS = 0;
-    var bot = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+    let bot = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
     $$(".rv:not(.v)").forEach(function(el) {
-      var r = el.getBoundingClientRect();
+      let r = el.getBoundingClientRect();
       if (r.bottom <= 0 || (bot && r.top < innerHeight)) el.classList.add("v");
     });
   }
@@ -542,9 +515,9 @@ if (rvIO) {
    /auth/v1/authorize?provider=google — which uses this client on the server side.
    It is embedded here for reference only (no client code uses it); keeping it in sync with
    Supabase → Auth → Providers → Google avoids "client mismatch" surprises. */
-var GOOGLE_CLIENT_ID = "771936724445-rkjahqukufd15kre407j3hikgp3mprn4.apps.googleusercontent.com";
-var AU_T = { in: ["আবার স্বাগতম", "লগইন করে তোমার কোর্সগুলো চালিয়ে যাও।"], up: ["নতুন অ্যাকাউন্ট", "কয়েক সেকেন্ডেই শুরু করো, কোনো ঝামেলা নেই।"], cp: ["প্রোফাইল সম্পূর্ণ করো", "কোর্স কেনা ও ক্লাস করার জন্য এই তথ্যগুলো দরকার।"], fg: ["পাসওয়ার্ড রিসেট", "মোবাইল বা ইমেইল দাও, আমরা রিসেট কোড পাঠাব।"] };
-var auMode = "in", auH = { login: "in", register: "up", forgot: "fg" };
+let GOOGLE_CLIENT_ID = "771936724445-rkjahqukufd15kre407j3hikgp3mprn4.apps.googleusercontent.com";
+let AU_T = { in: ["আবার স্বাগতম", "লগইন করে তোমার কোর্সগুলো চালিয়ে যাও।"], up: ["নতুন অ্যাকাউন্ট", "কয়েক সেকেন্ডেই শুরু করো, কোনো ঝামেলা নেই।"], cp: ["প্রোফাইল সম্পূর্ণ করো", "কোর্স কেনা ও ক্লাস করার জন্য এই তথ্যগুলো দরকার।"], fg: ["পাসওয়ার্ড রিসেট", "মোবাইল বা ইমেইল দাও, আমরা রিসেট কোড পাঠাব।"] };
+let auMode = "in", auH = { login: "in", register: "up", forgot: "fg" };
 function auEn(v) {
   return String(v).replace(/[০-৯]/g, function(d) {
     return "০১২৩৪৫৬৭৮৯".indexOf(d);
@@ -560,16 +533,16 @@ function auBad(el, c) {
   el.closest(".au-f").classList.toggle("err", c);
   return c;
 }
-function auSet(m) {
+let auSet = function auSet(m) {
   auMode = m;
-  var tabs = $("#au-tabs"), or = $("#au-or");
+  let tabs = $("#au-tabs"), or = $("#au-or");
   if (tabs) { if (m === "in" || m === "up") tabs.dataset.m = m; tabs.hidden = true; } /* v19: tabs/or are gone from the markup - Google + onboarding only */
   ["in", "up", "fg", "cp"].forEach(function(k) {
-    var f = $("#au-" + k); if (f) f.hidden = k !== m;
+    let f = $("#au-" + k); if (f) f.hidden = k !== m;
   });
   if (or) or.hidden = true;
   if (tabs) $$("#au-tabs button").forEach(function(b) {
-    var on = b.dataset.m === m;
+    let on = b.dataset.m === m;
     b.classList.toggle("on", on);
     b.setAttribute("aria-selected", on);
   });
@@ -581,7 +554,7 @@ function auSet(m) {
     f.classList.remove("err");
   });
 }
-var auFx = null;
+let auFx = null;
 function auFxEnd() {
   if (!auFx) return;
   clearTimeout(auFx.t);
@@ -590,53 +563,53 @@ function auFxEnd() {
     e.classList.remove("au-out", "au-rise", "au-risee");
     e.style.animationDelay = "";
   });
-  var c = auFx.card;
+  let c = auFx.card;
   c.style.height = "";
   c.style.overflow = "";
   c.style.transition = "";
   c.style.boxSizing = "";
   auFx = null;
 }
-function auSw(m) {
+let auSw = function auSw(m) {
   auFxEnd();
-  var rd = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let rd = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (m === auMode || rd || $("#au-main").hidden) {
     auSet(m);
     return;
   }
-  var card = $(".au-card"), tabs = $("#au-tabs"), old = $("#au-" + auMode), h0 = card.getBoundingClientRect().height;
+  let card = $(".au-card"), tabs = $("#au-tabs"), old = $("#au-" + auMode), h0 = card.getBoundingClientRect().height;
   if (tabs && (m === "in" || m === "up")) {
     tabs.dataset.m = m;
     $$("#au-tabs button").forEach(function(b) {
       b.classList.toggle("on", b.dataset.m === m);
     });
   }
-  var els = [old, $("#au-t"), $("#au-s")].filter(function(e) {
+  let els = [old, $("#au-t"), $("#au-s")].filter(function(e) {
     return e && !e.hidden;
   });
   els.forEach(function(e) {
     e.classList.add("au-out");
   });
-  var fx = auFx = { card };
+  let fx = auFx = { card };
   fx.t = setTimeout(function() {
     els.forEach(function(e) {
       e.classList.remove("au-out");
     });
     auSet(m);
-    var nf = $("#au-" + m);
+    let nf = $("#au-" + m);
     [].forEach.call(nf.children, function(c, i) {
       c.style.setProperty("--i", i + 2);
     });
     nf.classList.add("au-rise");
     ["#au-t", "#au-s"].forEach(function(q, i) {
-      var e = $(q);
+      let e = $(q);
       if (e && !e.hidden) {
         e.style.animationDelay = i * 45 + "ms";
         e.classList.add("au-risee");
       }
     });
     card.style.height = "";
-    var h1 = card.getBoundingClientRect().height;
+    let h1 = card.getBoundingClientRect().height;
     if (Math.abs(h1 - h0) > 2) {
       card.style.boxSizing = "border-box";
       card.style.overflow = "hidden";
@@ -648,8 +621,8 @@ function auSw(m) {
     fx.t2 = setTimeout(auFxEnd, 950);
   }, 170);
 }
-function auGo(m) {
-  var h = { in: "#login", up: "#register", fg: "#forgot" }[m];
+let auGo = function auGo(m) {
+  let h = { in: "#login", up: "#register", fg: "#forgot" }[m];
   if (document.body.classList.contains("au")) {
     auSw(m);
     try {
@@ -665,15 +638,15 @@ function auGo(m) {
     }
   }
 }
-var auY = 0, auPushed = false;
+let auY = 0, auPushed = false;
 function auTop(y) {
-  var d = document.documentElement, p = d.style.scrollBehavior;
+  let d = document.documentElement, p = d.style.scrollBehavior;
   d.style.scrollBehavior = "auto";
   window.scrollTo(0, y);
   d.style.scrollBehavior = p;
 }
 function auShow(m) {
-  var b = document.body;
+  let b = document.body;
   if (!b.classList.contains("au")) {
     auY = window.scrollY;
     try {
@@ -691,21 +664,21 @@ function auShow(m) {
   auSet(m);
   auTop(0);
 }
-function auHide() {
-  var b = document.body;
+let auHide = function auHide() {
+  let b = document.body;
   if (!b.classList.contains("au")) return;
   b.classList.remove("au");
   $("#au").hidden = true;
   auTop(auY);
 }
 function auRoute() {
-  var m = auH[location.hash.slice(1)];
+  let m = auH[location.hash.slice(1)];
   if (m) {
     if (document.body.classList.contains("au") && auMode === m) return;
     auShow(m);
   } else auHide();
 }
-function auLeave() {
+let auLeave = function auLeave() {
   auHide();
   pend = null; /* leaving the auth sheet never leaves a stale continuation behind */
   if (auPushed) {
@@ -719,7 +692,7 @@ function auLeave() {
   }
 }
 function auBusy(f, on) {
-  var b = $(".rb", f);
+  let b = $(".rb", f);
   if (on) {
     b.dataset.h = b.innerHTML;
     b.innerHTML = "<i><span class='spin'></span></i><span>অপেক্ষা করুন…</span>";
@@ -728,11 +701,11 @@ function auBusy(f, on) {
   }
   b.disabled = on;
 }
-var acct = null, ACCS = {};
+let acct = null, ACCS = {};
 /* persistence + auth layer (localStorage; replace with a real backend when you have one) */
-var STK = "smc.v2", SMC_DB = { accts: [], sess: null, own: {}, crd: {}, cart: {}, bo: {} }, auRm = true, dbT = 0;
+let STK = "smc.v2", SMC_DB = { accts: [], sess: null, own: {}, crd: {}, cart: {}, bo: {} }, auRm = true, dbT = 0;
 function dbNorm() {
-  var D = SMC_DB;
+  let D = SMC_DB;
   if (!Array.isArray(D.accts)) D.accts = [];
   ["own", "crd", "cart", "bo"].forEach(function(k) {
     if (!D[k] || typeof D[k] !== "object" || Array.isArray(D[k])) D[k] = {};
@@ -743,9 +716,9 @@ function dbNorm() {
 }
 function dbLoad() {
   try {
-    var r = localStorage.getItem(STK);
+    let r = localStorage.getItem(STK);
     if (r) {
-      var o = JSON.parse(r);
+      let o = JSON.parse(r);
       if (o && typeof o === "object") SMC_DB = { accts: o.accts, sess: o.sess || null, own: o.own, crd: o.crd, cart: o.cart, bo: o.bo };
     }
   } catch (x) {
@@ -781,8 +754,8 @@ dbLoad();
 reindex();
 /* password hashing: salted SHA-256 (falls back to a simple hash on non-secure origins) */
 function cy(str) {
-  var h1 = 3735928559, h2 = 1103547991;
-  for (var i = 0, c; i < str.length; i++) {
+  let h1 = 3735928559, h2 = 1103547991;
+  for (let i = 0, c; i < str.length; i++) {
     c = str.charCodeAt(i);
     h1 = Math.imul(h1 ^ c, 2654435761);
     h2 = Math.imul(h2 ^ c, 1597334677);
@@ -797,7 +770,7 @@ function hx(buf) {
   }).join("");
 }
 function pwHash(pw, salt, force) {
-  var s = salt + "|" + pw;
+  let s = salt + "|" + pw;
   try {
     if (force !== "c1" && window.crypto && crypto.subtle && window.TextEncoder) return crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)).then(function(b) {
       return "s2:" + hx(b);
@@ -807,12 +780,12 @@ function pwHash(pw, salt, force) {
   return Promise.resolve("c1:" + cy(s) + cy(s.split("").reverse().join("")));
 }
 function rndHex(n) {
-  var a = "";
-  for (var i = 0; i < n; i++) a += Math.floor(Math.random() * 16).toString(16);
+  let a = "";
+  for (let i = 0; i < n; i++) a += Math.floor(Math.random() * 16).toString(16);
   return a;
 }
 function pwMake(pw) {
-  var s = rndHex(16);
+  let s = rndHex(16);
   return pwHash(pw, s).then(function(h) {
     return { s, h };
   });
@@ -831,7 +804,7 @@ function slow(p, ms2) {
   });
 }
 function auMsg(el, m) {
-  var s = el && el.closest && el.closest(".au-f");
+  let s = el && el.closest && el.closest(".au-f");
   s = s && s.querySelector(".au-er");
   if (!s) return;
   if (s.dataset.d === void 0) s.dataset.d = s.textContent;
@@ -849,9 +822,9 @@ function crk(n) {
   return ukey() + "|" + n;
 }
 function authLogin(id, pw) {
-  var k = auEn(id).trim();
+  let k = auEn(id).trim();
   if (auMail(k)) k = k.toLowerCase();
-  var a = ACCS[k];
+  let a = ACCS[k];
   if (!a) return Promise.resolve({ f: "id", err: "এই নম্বর/ইমেইল দিয়ে কোনো অ্যাকাউন্ট পাওয়া যায়নি — রেজিস্ট্রেশন করুন" });
   if (a.lk && a.lk > Date.now()) return Promise.resolve({ f: "pw", err: "অনেকবার ভুল হয়েছে — " + bd(Math.ceil((a.lk - Date.now()) / 1e3)) + " সেকেন্ড পরে চেষ্টা করুন" });
   if (!a.h) return Promise.resolve({ f: "pw", err: "এই অ্যাকাউন্টে পাসওয়ার্ড সেট করা নেই — Google দিয়ে লগইন করুন বা পাসওয়ার্ড রিসেট করুন" });
@@ -864,7 +837,7 @@ function authLogin(id, pw) {
       return { a };
     }
     a.fail = (a.fail || 0) + 1;
-    var m = "পাসওয়ার্ড ভুল হয়েছে";
+    let m = "পাসওয়ার্ড ভুল হয়েছে";
     if (a.fail >= 5) {
       a.lk = Date.now() + 6e4;
       a.fail = 0;
@@ -875,7 +848,7 @@ function authLogin(id, pw) {
   });
 }
 /* session: "remember me" = localStorage (30 days), otherwise this tab only */
-function sessSave() {
+let sessSave = function sessSave() {
   if (!acct || !acct.uid) return;
   try {
     sessionStorage.removeItem("smc.s");
@@ -892,7 +865,7 @@ function sessSave() {
   }
   dbSave();
 }
-function sessClear() {
+let sessClear = function sessClear() {
   SMC_DB.sess = null;
   try {
     sessionStorage.removeItem("smc.s");
@@ -900,15 +873,15 @@ function sessClear() {
   }
   dbSave();
 }
-function sessRestore() {
-  var u = null;
+let sessRestore = function sessRestore() {
+  let u = null;
   try {
     u = sessionStorage.getItem("smc.s");
   } catch (x) {
   }
   if (!u && SMC_DB.sess && Date.now() - SMC_DB.sess.t < 2592e6) u = SMC_DB.sess.u;
   if (!u) return;
-  var a = SMC_DB.accts.filter(function(x) {
+  let a = SMC_DB.accts.filter(function(x) {
     return x.uid === u;
   })[0];
   if (!a) {
@@ -936,13 +909,13 @@ addEventListener("storage", function(e) {
   reindex();
   CRD = SMC_DB.crd;
   pfOwnM = SMC_DB.own;
-  var ss = null;
+  let ss = null;
   try {
     ss = sessionStorage.getItem("smc.s");
   } catch (x) {
   }
   if (acct) {
-    var a = SMC_DB.accts.filter(function(x) {
+    let a = SMC_DB.accts.filter(function(x) {
       return x.uid === acct.uid;
     })[0];
     if (!a || !ss && !SMC_DB.sess) {
@@ -952,13 +925,13 @@ addEventListener("storage", function(e) {
     acct = a;
     pfP = null;
   }
-  var ae = document.activeElement;
+  let ae = document.activeElement;
   if (document.body.classList.contains("pf") && !(ae && /INPUT|SELECT|TEXTAREA/.test(ae.tagName))) pfRender();
 });
-var DIST = "ঢাকা,গাজীপুর,নারায়ণগঞ্জ,নরসিংদী,মানিকগঞ্জ,মুন্সিগঞ্জ,কিশোরগঞ্জ,টাঙ্গাইল,ফরিদপুর,গোপালগঞ্জ,মাদারীপুর,রাজবাড়ী,শরীয়তপুর,চট্টগ্রাম,কক্সবাজার,কুমিল্লা,ফেনী,ব্রাহ্মণবাড়িয়া,চাঁদপুর,নোয়াখালী,লক্ষ্মীপুর,খাগড়াছড়ি,রাঙ্গামাটি,বান্দরবান,রাজশাহী,নাটোর,নওগাঁ,চাঁপাইনবাবগঞ্জ,পাবনা,সিরাজগঞ্জ,বগুড়া,জয়পুরহাট,খুলনা,বাগেরহাট,সাতক্ষীরা,যশোর,ঝিনাইদহ,মাগুরা,নড়াইল,কুষ্টিয়া,চুয়াডাঙ্গা,মেহেরপুর,বরিশাল,পটুয়াখালী,ভোলা,পিরোজপুর,ঝালকাঠি,বরগুনা,সিলেট,মৌলভীবাজার,হবিগঞ্জ,সুনামগঞ্জ,রংপুর,দিনাজপুর,কুড়িগ্রাম,গাইবান্ধা,লালমনিরহাট,নীলফামারী,পঞ্চগড়,ঠাকুরগাঁও,ময়মনসিংহ,জামালপুর,শেরপুর,নেত্রকোণা".split(",");
-var DIVS = { "ঢাকা": "ঢাকা,গাজীপুর,নারায়ণগঞ্জ,নরসিংদী,মানিকগঞ্জ,মুন্সিগঞ্জ,কিশোরগঞ্জ,টাঙ্গাইল,ফরিদপুর,গোপালগঞ্জ,মাদারীপুর,রাজবাড়ী,শরীয়তপুর", "চট্টগ্রাম": "চট্টগ্রাম,কক্সবাজার,কুমিল্লা,ফেনী,ব্রাহ্মণবাড়িয়া,চাঁদপুর,নোয়াখালী,লক্ষ্মীপুর,খাগড়াছড়ি,রাঙ্গামাটি,বান্দরবান", "রাজশাহী": "রাজশাহী,নাটোর,নওগাঁ,চাঁপাইনবাবগঞ্জ,পাবনা,সিরাজগঞ্জ,বগুড়া,জয়পুরহাট", "খুলনা": "খুলনা,বাগেরহাট,সাতক্ষীরা,যশোর,ঝিনাইদহ,মাগুরা,নড়াইল,কুষ্টিয়া,চুয়াডাঙ্গা,মেহেরপুর", "বরিশাল": "বরিশাল,পটুয়াখালী,ভোলা,পিরোজপুর,ঝালকাঠি,বরগুনা", "সিলেট": "সিলেট,মৌলভীবাজার,হবিগঞ্জ,সুনামগঞ্জ", "রংপুর": "রংপুর,দিনাজপুর,কুড়িগ্রাম,গাইবান্ধা,লালমনিরহাট,নীলফামারী,পঞ্চগড়,ঠাকুরগাঁও", "ময়মনসিংহ": "ময়মনসিংহ,জামালপুর,শেরপুর,নেত্রকোণা" };
+let DIST = "ঢাকা,গাজীপুর,নারায়ণগঞ্জ,নরসিংদী,মানিকগঞ্জ,মুন্সিগঞ্জ,কিশোরগঞ্জ,টাঙ্গাইল,ফরিদপুর,গোপালগঞ্জ,মাদারীপুর,রাজবাড়ী,শরীয়তপুর,চট্টগ্রাম,কক্সবাজার,কুমিল্লা,ফেনী,ব্রাহ্মণবাড়িয়া,চাঁদপুর,নোয়াখালী,লক্ষ্মীপুর,খাগড়াছড়ি,রাঙ্গামাটি,বান্দরবান,রাজশাহী,নাটোর,নওগাঁ,চাঁপাইনবাবগঞ্জ,পাবনা,সিরাজগঞ্জ,বগুড়া,জয়পুরহাট,খুলনা,বাগেরহাট,সাতক্ষীরা,যশোর,ঝিনাইদহ,মাগুরা,নড়াইল,কুষ্টিয়া,চুয়াডাঙ্গা,মেহেরপুর,বরিশাল,পটুয়াখালী,ভোলা,পিরোজপুর,ঝালকাঠি,বরগুনা,সিলেট,মৌলভীবাজার,হবিগঞ্জ,সুনামগঞ্জ,রংপুর,দিনাজপুর,কুড়িগ্রাম,গাইবান্ধা,লালমনিরহাট,নীলফামারী,পঞ্চগড়,ঠাকুরগাঁও,ময়মনসিংহ,জামালপুর,শেরপুর,নেত্রকোণা".split(",");
+let DIVS = { "ঢাকা": "ঢাকা,গাজীপুর,নারায়ণগঞ্জ,নরসিংদী,মানিকগঞ্জ,মুন্সিগঞ্জ,কিশোরগঞ্জ,টাঙ্গাইল,ফরিদপুর,গোপালগঞ্জ,মাদারীপুর,রাজবাড়ী,শরীয়তপুর", "চট্টগ্রাম": "চট্টগ্রাম,কক্সবাজার,কুমিল্লা,ফেনী,ব্রাহ্মণবাড়িয়া,চাঁদপুর,নোয়াখালী,লক্ষ্মীপুর,খাগড়াছড়ি,রাঙ্গামাটি,বান্দরবান", "রাজশাহী": "রাজশাহী,নাটোর,নওগাঁ,চাঁপাইনবাবগঞ্জ,পাবনা,সিরাজগঞ্জ,বগুড়া,জয়পুরহাট", "খুলনা": "খুলনা,বাগেরহাট,সাতক্ষীরা,যশোর,ঝিনাইদহ,মাগুরা,নড়াইল,কুষ্টিয়া,চুয়াডাঙ্গা,মেহেরপুর", "বরিশাল": "বরিশাল,পটুয়াখালী,ভোলা,পিরোজপুর,ঝালকাঠি,বরগুনা", "সিলেট": "সিলেট,মৌলভীবাজার,হবিগঞ্জ,সুনামগঞ্জ", "রংপুর": "রংপুর,দিনাজপুর,কুড়িগ্রাম,গাইবান্ধা,লালমনিরহাট,নীলফামারী,পঞ্চগড়,ঠাকুরগাঁও", "ময়মনসিংহ": "ময়মনসিংহ,জামালপুর,শেরপুর,নেত্রকোণা" };
 function divOf(d) {
-  for (var k in DIVS) if (DIVS[k].split(",").indexOf(d) > -1) return k;
+  for (let k in DIVS) if (DIVS[k].split(",").indexOf(d) > -1) return k;
   return "";
 }
 function distOpts(dv, cur) {
@@ -977,22 +950,22 @@ function auGeo(f, dv, di) {
   distFill(f.di, dv, di);
 }
 function geoFields(P) {
-  var dv = P.div || divOf(P.dist);
+  let dv = P.div || divOf(P.dist);
   return "<label class='au-f'><span>বিভাগ</span><div class='au-ib'><svg><use href='#pin'/></svg><select id='pf_dv' data-dv autocomplete='off'><option value=''>বিভাগ বেছে নিন</option>" + Object.keys(DIVS).map(function(k) {
     return "<option" + (k === dv ? " selected" : "") + ">" + k + "</option>";
   }).join("") + "</select></div><small class='au-er'></small></label><label class='au-f'><span>জেলা</span><div class='au-ib'><svg><use href='#pin'/></svg><select id='pf_di' data-dep='pf_dv' autocomplete='off'><option value=''>" + (dv ? "জেলা বেছে নিন" : "আগে বিভাগ বেছে নিন") + "</option>" + distOpts(dv, P.dist) + "</select></div><small class='au-er'></small></label>";
 }
 document.addEventListener("change", function(e) {
-  var t2 = e.target;
+  let t2 = e.target;
   if (!t2 || !t2.matches || !t2.matches("select[data-dv]")) return;
-  var sc2 = t2.closest("form,.pf-c") || document, di = sc2.querySelector("select[data-dep]");
+  let sc2 = t2.closest("form,.pf-c") || document, di = sc2.querySelector("select[data-dep]");
   distFill(di, t2.value, "");
   if (t2.value && di) setTimeout(function() {
-    var o = document.querySelector(".pk-ov.on");
+    let o = document.querySelector(".pk-ov.on");
     if (!o && di._b) di._b.click();
   }, 340);
 });
-function acctSave(a) {
+let acctSave = function acctSave(a) {
   if (!a.uid) a.uid = newUid();
   if (SMC_DB.accts.indexOf(a) < 0) SMC_DB.accts.push(a);
   reindex();
@@ -1000,7 +973,7 @@ function acctSave(a) {
 }
 function acctG(n, e) {
   e = String(e || "").toLowerCase();
-  var a = e && ACCS[e];
+  let a = e && ACCS[e];
   if (a) {
     a.ev = true;
     if (!a.name) a.name = n;
@@ -1008,11 +981,11 @@ function acctG(n, e) {
   acctSave(a);
   acct = a;
 }
-function acctMiss() {
+let acctMiss = function acctMiss() {
   return !(acct && acct.name && acct.email && acct.phone && acct.dist && acct.cls);
 }
 function auCp() {
-  var f = $("#au-cp"), a = acct, v = $("#au-cpv");
+  let f = $("#au-cp"), a = acct, v = $("#au-cpv");
   auSet("cp");
   f.nm.value = a.name || "";
   f.ph.value = a.phone || "";
@@ -1026,7 +999,7 @@ function auCp() {
 }
 function auDone(title, msg, id) {
   window.SMC_NEW = 0;
-  var ob = document.querySelector("#au-okb span");
+  let ob = document.querySelector("#au-okb span");
   if (ob) ob.textContent = "এগিয়ে যান";
   user = id;
   sessSave();
@@ -1046,7 +1019,7 @@ function auFirst(n) {
 }
 $("#au-okb").onclick = function() {
   auLeave();
-  var f = pend && Date.now() - pend.at < 6e4 ? pend.f : null; /* >60 s old continuations are dropped */
+  let f = pend && Date.now() - pend.at < 6e4 ? pend.f : null; /* >60 s old continuations are dropped */
   pend = null;
   if (f) setTimeout(f, 120);
   else setTimeout(function() {
@@ -1078,22 +1051,22 @@ $$("#au input[type=tel]").forEach(function(i) {
 });
 $$("#au .au-eye").forEach(function(b) {
   b.onclick = function() {
-    var i = b.parentNode.querySelector("input"), sh = i.type === "password";
+    let i = b.parentNode.querySelector("input"), sh = i.type === "password";
     i.type = sh ? "text" : "password";
     b.querySelector("use").setAttribute("href", sh ? "#au-eyeoff" : "#au-eye");
     b.setAttribute("aria-label", sh ? "পাসওয়ার্ড লুকান" : "পাসওয়ার্ড দেখান");
   };
 });
 $$("#au form").forEach(function(f) {
-  var c = function(e) {
-    var x = e.target.closest(".au-f");
+  let c = function(e) {
+    let x = e.target.closest(".au-f");
     if (x) x.classList.remove("err");
   };
   f.addEventListener("input", c);
   f.addEventListener("change", c);
 });
 function auScore(p) {
-  var s = 0;
+  let s = 0;
   if (p.length >= 6) s++;
   if (p.length >= 8 && /[a-zA-Z]/.test(p) && /[0-9]/.test(p)) s++;
   if (/[a-z]/.test(p) && /[A-Z]/.test(p) && p.length >= 8) s++;
@@ -1101,26 +1074,26 @@ function auScore(p) {
   return Math.min(4, s);
 }
 if ($("#au-up [name=pw]")) $("#au-up [name=pw]").addEventListener("input", function(e) {
-  var v = e.target.value, s = v ? auScore(v) : 0;
+  let v = e.target.value, s = v ? auScore(v) : 0;
   $("#au-bars").dataset.s = s;
   $("#au-bl").textContent = s ? "পাসওয়ার্ড: " + ["", "দুর্বল", "মোটামুটি", "ভালো", "দারুণ শক্তিশালী"][s] : "";
 });
 if ($("#au-in")) $("#au-in").addEventListener("submit", function(e) {
   e.preventDefault();
-  var f = e.target, id = f.id.value;
+  let f = e.target, id = f.id.value;
   auMsg(f.id);
   auMsg(f.pw);
-  var e1 = auBad(f.id, !(auPhone(id) || auMail(id))), e2 = auBad(f.pw, f.pw.value.length < 6);
+  let e1 = auBad(f.id, !(auPhone(id) || auMail(id))), e2 = auBad(f.pw, f.pw.value.length < 6);
   if (e1 || e2) {
     (e1 ? f.id : f.pw).focus();
     return;
   }
-  var pw = f.pw.value, rm = f.rm ? f.rm.checked : true;
+  let pw = f.pw.value, rm = f.rm ? f.rm.checked : true;
   auBusy(f, true);
   slow(authLogin(id, pw), 800).then(function(r) {
     auBusy(f, false);
     if (r.err) {
-      var el = r.f === "id" ? f.id : f.pw;
+      let el = r.f === "id" ? f.id : f.pw;
       auMsg(el, r.err);
       auBad(el, true);
       el.focus();
@@ -1135,15 +1108,15 @@ if ($("#au-in")) $("#au-in").addEventListener("submit", function(e) {
 });
 if ($("#au-up")) $("#au-up").addEventListener("submit", function(e) {
   e.preventDefault();
-  var f = e.target;
+  let f = e.target;
   auMsg(f.ph);
   auMsg(f.em);
-  var E = [auBad(f.nm, f.nm.value.trim().length < 2), auBad(f.ph, !auPhone(f.ph.value)), auBad(f.em, !auMail(f.em.value)), auBad(f.dv, !f.dv.value), auBad(f.di, !f.di.value), auBad(f.cl, !f.cl.value), auBad(f.pw, f.pw.value.length < 6), auBad(f.pw2, !f.pw2.value || f.pw2.value !== f.pw.value), auBad(f.tc, !f.tc.checked)], i = E.indexOf(true);
+  let E = [auBad(f.nm, f.nm.value.trim().length < 2), auBad(f.ph, !auPhone(f.ph.value)), auBad(f.em, !auMail(f.em.value)), auBad(f.dv, !f.dv.value), auBad(f.di, !f.di.value), auBad(f.cl, !f.cl.value), auBad(f.pw, f.pw.value.length < 6), auBad(f.pw2, !f.pw2.value || f.pw2.value !== f.pw.value), auBad(f.tc, !f.tc.checked)], i = E.indexOf(true);
   if (i > -1) {
     [f.nm, f.ph, f.em, f.dv, f.di, f.cl, f.pw, f.pw2, f.tc][i].focus();
     return;
   }
-  var ph0 = auEn(f.ph.value).trim(), em0 = f.em.value.trim().toLowerCase();
+  let ph0 = auEn(f.ph.value).trim(), em0 = f.em.value.trim().toLowerCase();
   if (ACCS[ph0]) {
     auMsg(f.ph, "এই নম্বরে আগেই অ্যাকাউন্ট আছে — লগইন করুন");
     auBad(f.ph, true);
@@ -1165,21 +1138,21 @@ if ($("#au-up")) $("#au-up").addEventListener("submit", function(e) {
     auRm = true;
     auDone("অ্যাকাউন্ট তৈরি হয়েছে", "স্বাগতম, " + auFirst(f.nm.value) + "! এবার তোমার প্রোফাইল সম্পূর্ণ করো — স্কুল/কলেজসহ বাকি তথ্য দিলে কোর্স কেনা ও ক্লাসে যুক্ত হওয়া সহজ হবে।", acct.phone);
     window.SMC_NEW = 1;
-    var ob = document.querySelector("#au-okb span");
+    let ob = document.querySelector("#au-okb span");
     if (ob) ob.textContent = "প্রোফাইল সম্পূর্ণ করুন";
   });
 });
 $("#au-cp").addEventListener("submit", function(e) {
   e.preventDefault();
-  var f = e.target;
+  let f = e.target;
   auMsg(f.ph);
   auMsg(f.em);
-  var E = [auBad(f.nm, f.nm.value.trim().length < 2), auBad(f.ph, !auPhone(f.ph.value)), auBad(f.em, !auMail(f.em.value)), auBad(f.dv, !f.dv.value), auBad(f.di, !f.di.value), auBad(f.cl, !f.cl.value)], i = E.indexOf(true);
+  let E = [auBad(f.nm, f.nm.value.trim().length < 2), auBad(f.ph, !auPhone(f.ph.value)), auBad(f.em, !auMail(f.em.value)), auBad(f.dv, !f.dv.value), auBad(f.di, !f.di.value), auBad(f.cl, !f.cl.value)], i = E.indexOf(true);
   if (i > -1) {
     [f.nm, f.ph, f.em, f.dv, f.di, f.cl][i].focus();
     return;
   }
-  var ph1 = auEn(f.ph.value).trim(), em1 = f.em.value.trim().toLowerCase(), o1 = ACCS[ph1], o2 = ACCS[em1];
+  let ph1 = auEn(f.ph.value).trim(), em1 = f.em.value.trim().toLowerCase(), o1 = ACCS[ph1], o2 = ACCS[em1];
   if (o1 && o1 !== acct) {
     auMsg(f.ph, "এই নম্বরে অন্য অ্যাকাউন্ট আছে");
     auBad(f.ph, true);
@@ -1211,8 +1184,8 @@ $("#au-cp").addEventListener("submit", function(e) {
 /* v37: the old Google One-Tap (GIS) loader and its #au-gb handler were removed. The CSP blocks accounts.google.com
    scripts; the only sign-in path is the Supabase redirect installed in the v17 block (/auth/v1/authorize?provider=google). */
 /* dashboard (logged-in) */
-var uname = "", pfP = null, pfN = null, pfPg = "dash";
-var PG = { dash: ["Dashboard", "dashboard", "grid"], co: ["Courses", "all-courses", "book"], cr: ["Enrolled Course", "enrolled", "cap"], ex: ["Exams", "exams", "exam"], od: ["Order History", "orders", "bag"], pr: ["My Profile", "profile", "user"] }, HM = {};
+let uname = "", pfP = null, pfN = null, pfPg = "dash";
+let PG = { dash: ["Dashboard", "dashboard", "grid"], co: ["Courses", "all-courses", "book"], cr: ["Enrolled Course", "enrolled", "cap"], ex: ["Exams", "exams", "exam"], od: ["Order History", "orders", "bag"], pr: ["My Profile", "profile", "user"] }, HM = {};
 Object.keys(PG).forEach(function(k) {
   HM[PG[k][1]] = k;
 });
@@ -1225,17 +1198,17 @@ function ic(n) {
   return `<svg><use href='#ds-${n}'/></svg>`;
 }
 function ini(n) {
-  var w = String(n).trim().split(/\s+/).filter(Boolean);
+  let w = String(n).trim().split(/\s+/).filter(Boolean);
   return (w.length > 1 ? w[0].charAt(0) + w[1].charAt(0) : (w[0] || "S").slice(0, 2)).toUpperCase();
 }
 function pfInit() {
   if (pfP && pfP.id === user) return;
-  var a = acct || {};
+  let a = acct || {};
   pfP = { id: user, name: a.name || "শিক্ষার্থী", phone: a.phone || "", email: a.email || "", ev: !!a.ev, cls: a.cls || "", school: a.school || "", div: a.div || divOf(a.dist), dist: a.dist || "", joined: new Date(a.created || Date.now()).toLocaleDateString("bn-BD", { month: "long", year: "numeric" }) };
   pfN = a.notif || { cls: true, exam: true, offer: false, sms: true };
 }
 function pfMiss() {
-  var m = [];
+  let m = [];
   if (!pfP.cls) m.push("ক্লাস / ব্যাচ");
   if (!pfP.school) m.push("স্কুল / কলেজ");
   if (!pfP.phone) m.push("মোবাইল নম্বর");
@@ -1245,16 +1218,16 @@ function pfMiss() {
 }
 /* PUB = ad-hoc external exams (metadata + link only) and PF_RT = weekly routine rows. Both start EMPTY and are
    filled only from the server (get_public_site / get_my_dashboard); with nothing there the section stays empty. */
-var PUB = [];
-var PF_RT = [];
-function pfData0() {
+let PUB = [];
+let PF_RT = [];
+let pfData0 = function pfData0() {
   return { courses: [], results: [], pays: [], streak: 0, nt: [] }; /* nothing built in: the real data comes from the server */
 }
 /* support details for the dashboard cards: ONLY from the server settings (settings.support / settings.contact).
    A value the server does not have is "" and the row / button / card that needs it is simply not drawn. */
 function pfSup(pay) {
-  var st = (window.SMC_PUBLIC && SMC_PUBLIC.settings) || {}, sp = st.support || {}, ct = st.contact || {};
-  var g = function(x) { return x == null ? "" : String(x).trim(); };
+  let st = (window.SMC_PUBLIC && SMC_PUBLIC.settings) || {}, sp = st.support || {}, ct = st.contact || {};
+  let g = function(x) { return x == null ? "" : String(x).trim(); };
   return { phone: g((pay && sp.payment_phone) || sp.phone || ct.phone), email: g(sp.email || ct.email), hours: g(sp.hours || ct.hours), coupon: g((st.dashboard || {}).coupon) };
 }
 function pfEmpty(t2, m, btn, pg) {
@@ -1263,14 +1236,14 @@ function pfEmpty(t2, m, btn, pg) {
 function pfPct(a, b) {
   return b ? Math.round(a / b * 100) : 0;
 }
-function pgDash(D) {
-  var tot = 0, dn = 0, today = (new Date()).getDay();
+let pgDash = function pgDash(D) {
+  let tot = 0, dn = 0, today = (new Date()).getDay();
   D.courses.forEach(function(c) {
     dn += c[2];
     tot += c[3];
   });
-  var all = pfPct(dn, tot);
-  var h = `<h2 class='ds-h'>Dashboard</h2>${pfMiss()}<div class='ds-cards'>` + [["cr", "cap", D.courses.length, "Enrolled Courses"], ["ex", "book", PUB.length, "Exams"], ["od", "clock", D.pays.length, "Order History"]].map(function(c) {
+  let all = pfPct(dn, tot);
+  let h = `<h2 class='ds-h'>Dashboard</h2>${pfMiss()}<div class='ds-cards'>` + [["cr", "cap", D.courses.length, "Enrolled Courses"], ["ex", "book", PUB.length, "Exams"], ["od", "clock", D.pays.length, "Order History"]].map(function(c) {
     return `<button class='ds-card' data-a='go' data-p='${c[0]}' type='button'><div class='ds-ci'>${ic(c[1])}</div><b>${c[2]}</b><span>${c[3]}</span></button>`;
   }).join("") + `</div><button class='ds-pb' data-a='go' data-p='co' type='button'>${ic("book")}Browse &amp; Buy Courses</button><button class='ds-pb' data-a='go' data-p='pr' type='button'>${ic("user")}My Profile</button>`;
   h += `<div class='pf-grid two'><div class='pf-c'><h3>সামগ্রিক অগ্রগতি</h3>${D.courses.length ? `<div style='display:flex;align-items:center;gap:1rem;margin-bottom:0.875rem'><div class='pf-big'>${bn(all)}%</div><div style='flex:1'><div class='pf-bar'><i style='width:${all}%'></i></div><small style='color:#52525b;font-size:0.875rem;display:block;margin-top:0.5rem'><svg class='ico'><use href='#i-flame'/></svg>${bn(D.streak)} দিনের স্টাডি স্ট্রিক · ${bn(dn)}/${bn(tot)} ক্লাস</small></div></div><button class='pf-b p' style='width:100%' data-a='cont' type='button'>ক্লাস চালিয়ে যান</button>` : pfEmpty("এখনো কোনো কোর্সে ভর্তি হননি", "প্রথম কোর্স বেছে নিয়ে পড়াশোনা শুরু করুন।", "কোর্স দেখুন", "browse")}</div>
@@ -1280,18 +1253,18 @@ function pgDash(D) {
   return h;
 }
 /* Enrolled course drill-down: list > course > subject > chapter > lecture */
-var crv = { l: 0, t: "a" }, CRD = SMC_DB.crd, CXT = {};
-var CXL = {}; /* lecture id -> { t: title, pdf: url, min: minutes } - filled from Supabase */
+let crv = { l: 0, t: "a" }, CRD = SMC_DB.crd, CXT = {};
+let CXL = {}; /* lecture id -> { t: title, pdf: url, min: minutes } - filled from Supabase */
 function cxLt(g, i) {
   return CXL[g] ? esc(CXL[g].t) : "Lecture " + cxP(i + 1);
 }
 function cxSub(g) {
-  var m = CXL[g];
+  let m = CXL[g];
   if (!m) return "ক্লাস নোট";
   return [m.min ? bn(m.min) + " মিনিট" : "", m.pdf ? "PDF নোট" : ""].filter(Boolean).join(" · ");
 }
 function cxMat(g) {
-  var m = CXL[g];
+  let m = CXL[g];
   if (!m) return "<span class='cx-chip'><i>PDF</i>Class notes</span>";
   return m.pdf ? "<a class='cx-chip' style='text-decoration:none' href='" + esc(m.pdf) + "' target='_blank' rel='noopener noreferrer'><i>PDF</i>Class notes</a>" : "<small style='color:#52525b'>এই লেকচারে কোনো ম্যাটেরিয়াল নেই</small>";
 }
@@ -1301,11 +1274,11 @@ function cxP(n) {
 /* banner image on a card thumbnail: class + style fragment (only http/https links reach here) */
 function cxImC(u) { return u ? " im" : ""; }
 /* v20: real <img> layer for admin-uploaded banners (subject / chapter / lecture / course cards); a broken link just removes itself */
-function cxImg(u) { return u ? "<img class='cx-im' src='" + String(u).replace(/["'<>\s]/g, function(c) { return "%" + c.charCodeAt(0).toString(16); }) + "' alt='' loading='lazy' decoding='async' referrerpolicy='no-referrer' onerror='this.remove()'>" : ""; }
+function cxImg(u) { const su = safeUrl(u, { allowDataImage: true }); return su ? "<img class='cx-im' src='" + escapeHtml(su) + "' alt='' loading='lazy' decoding='async' data-fb='rm'>" : ""; }
 function cxImS(u) { return u ? ";--im:url(\"" + String(u).replace(/["'()\\\s]/g, function(c) { return "%" + c.charCodeAt(0).toString(16); }) + "\")" : ""; }
 /* class video link -> something the page can embed (YouTube, Vimeo, Google Drive preview, direct mp4/webm) */
 function cxEmb(u) {
-  var x;
+  let x;
   if ((x = u.match(/^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/i)))
     return { k: "f", u: "https://www.youtube-nocookie.com/embed/" + x[1] + "?rel=0&modestbranding=1&playsinline=1" };
   if ((x = u.match(/^https?:\/\/(?:www\.)?vimeo\.com\/(?:video\/)?(\d+)(?:\/([0-9a-f]+))?/i)))
@@ -1323,45 +1296,45 @@ function cxEmb(u) {
   return null;
 }
 function cxVid(g) {
-  var m = CXL[g], e = m && m.vid ? cxEmb(m.vid) : null;
+  let m = CXL[g], e = m && m.vid ? cxEmb(m.vid) : null;
   if (!e) return "<div class='cx-nv'><span>" + (m && m.vid ? "ভিডিওটি এখানে চালানো যাচ্ছে না" : "এই ক্লাসের ভিডিও এখনো যোগ হয়নি") + "</span>"
-    + (m && m.vid ? "<a class='pf-b p' href='" + esc(m.vid) + "' target='_blank' rel='noopener noreferrer'>ভিডিও খুলুন ↗</a>" : "") + "</div>";
+    + (m && safeUrl(m.vid) ? "<a class='pf-b p' href='" + esc(safeUrl(m.vid)) + "' target='_blank' rel='noopener noreferrer'>ভিডিও খুলুন ↗</a>" : "") + "</div>";
   if (e.k === "f") return "<iframe class='cx-fr' src='" + esc(e.u) + "' title='" + esc(m.t) + "' allow='accelerometer; encrypted-media; picture-in-picture; fullscreen' allowfullscreen referrerpolicy='strict-origin-when-cross-origin'></iframe>";
   return "<video class='cx-fr' src='" + esc(e.u) + "' controls playsinline controlsList='nodownload' preload='metadata'></video>";
 }
 /* v16.2: live class in the routine tab. Embeddable link (YouTube / Facebook / Vimeo / Drive / mp4) -> player opens inside the page;
    anything else (Zoom, Google Meet, short Facebook links ...) only gets the "open link" button (see liveBtns in tabBody). */
 document.addEventListener("click", function(e) {
-  var b = e.target && e.target.closest ? e.target.closest("[data-lv]") : null;
+  let b = e.target && e.target.closest ? e.target.closest("[data-lv]") : null;
   if (!b) return;
-  var box = b.parentNode.querySelector(".lv-box");
+  let box = b.parentNode.querySelector(".lv-box");
   if (!box) return;
   if (!box.hidden) { box.hidden = true; box.innerHTML = ""; b.textContent = "▶ লাইভ ক্লাস দেখুন"; return; }
-  var u = b.getAttribute("data-lv"), m = /^https?:\/\//i.test(u) ? cxEmb(u) : null;
+  let u = b.getAttribute("data-lv"), m = /^https?:\/\//i.test(u) ? cxEmb(u) : null;
   if (!m) { window.open(u, "_blank", "noopener,noreferrer"); return; }
   box.innerHTML = m.k === "f"
     ? "<iframe class='lv-fr' src='" + esc(m.u) + "' title='লাইভ ক্লাস' allow='accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen' allowfullscreen referrerpolicy='strict-origin-when-cross-origin'></iframe>"
     : "<video class='lv-fr' src='" + esc(m.u) + "' controls playsinline></video>";
   box.hidden = false; b.textContent = "✕ বন্ধ করুন";
 });
-function cxD(c) {
-  var k = crk(c[0]);
+let cxD = function cxD(c) {
+  let k = crk(c[0]);
   if (!CRD[k]) {
     CRD[k] = {};
-    for (var i = 0; i < c[2]; i++) CRD[k][i] = 1;
+    for (let i = 0; i < c[2]; i++) CRD[k][i] = 1;
   }
   return CRD[k];
 }
 function cxN(o) {
   return Object.keys(o).length;
 }
-function cxCur(c) {
-  var n = c[3], nm = CXT[c[0]] || ["পার্ট ১", "পার্ট ২", "পার্ট ৩", "পার্ট ৪"], S = Math.max(1, Math.min(nm.length, Math.ceil(n / 6))), g = 0, o = [];
-  for (var i = 0; i < S; i++) {
-    var cnt = Math.floor(n / S) + (i < n % S ? 1 : 0), hc = Math.max(1, Math.ceil(cnt / 3)), H = [];
-    for (var j = 0; j < hc; j++) {
-      var m = Math.floor(cnt / hc) + (j < cnt % hc ? 1 : 0), L = [];
-      for (var k = 0; k < m; k++) L.push(g++);
+let cxCur = function cxCur(c) {
+  let n = c[3], nm = CXT[c[0]] || ["পার্ট ১", "পার্ট ২", "পার্ট ৩", "পার্ট ৪"], S = Math.max(1, Math.min(nm.length, Math.ceil(n / 6))), g = 0, o = [];
+  for (let i = 0; i < S; i++) {
+    let cnt = Math.floor(n / S) + (i < n % S ? 1 : 0), hc = Math.max(1, Math.ceil(cnt / 3)), H = [];
+    for (let j = 0; j < hc; j++) {
+      let m = Math.floor(cnt / hc) + (j < cnt % hc ? 1 : 0), L = [];
+      for (let k = 0; k < m; k++) L.push(g++);
       H.push(L);
     }
     o.push({ n: nm[i], H, c: cnt });
@@ -1369,38 +1342,38 @@ function cxCur(c) {
   return o;
 }
 function cxBan(k, t2, m, d, n, bg, x, im) {
-  var p = pfPct(d, n);
+  let p = pfPct(d, n);
   return `<div class='cx-ban${cxImC(im)}' style='--bg:${bg}'>${cxImg(im)}<small class='cx-k'>${esc(k)}</small><h2>${esc(t2)}</h2><div class='cx-m'>${m}</div><div class='cx-pr'><div class='pf-bar'><i style='width:${p}%'></i></div><b>${bn(d)}/${bn(n)} · ${bn(p)}%</b></div>${x || ""}</div>`;
 }
 function cxBk() {
   return `<button class='cx-bk' data-a='cxb' type='button'>← Back</button>`;
 }
 function cxList(C) {
-  var t2 = crv.t || "a";
-  var rows2 = C.map(function(c, i) {
-    var d = cxN(cxD(c)), fin = c[3] > 0 && d >= c[3];
+  let t2 = crv.t || "a";
+  let rows2 = C.map(function(c, i) {
+    let d = cxN(cxD(c)), fin = c[3] > 0 && d >= c[3];
     if (t2 === "a" === fin) return "";
-    var p = pfPct(d, c[3]);
+    let p = pfPct(d, c[3]);
     return `<button class='cx-row' data-a='cxo' data-i='${i}' type='button'><div class='cx-th${cxImC(c[7])}' style='--bg:${c[4]}${cxImS(c[7])}'>${cxImg(c[7])}${esc(c[1])}</div><div><span class='cx-og'>${fin ? "Completed" : "Ongoing"}</span><h4 style='margin:0 0 0.25rem;font-size:1.0625rem;line-height:1.4'>${esc(c[5] || c[0])}</h4><small style='color:#52525b'>কোর্স প্রগ্রেস • লেকচার ${bn(d)} / ${bn(c[3])}</small><div class='pf-bar' style='margin-top:0.625rem'><i style='width:${p}%'></i></div></div></button>`;
   }).join("");
   return `<h2 class='ds-h'>My enrolled course</h2><div class='cx-tabs' style='max-width:26.875rem'><button data-a='cxlt' data-t='a' class='${t2 === "a" ? "on" : ""}' type='button'>Active Course</button><button data-a='cxlt' data-t='c' class='${t2 === "c" ? "on" : ""}' type='button'>Completed course</button></div>` + (rows2 || `<div class='pf-c'>${pfEmpty(t2 === "a" ? "কোনো চলমান কোর্স নেই" : "কোনো সম্পন্ন কোর্স নেই", "")}</div>`);
 }
-function pgCr(D) {
-  var C = D.courses;
+let pgCr = function pgCr(D) {
+  let C = D.courses;
   if (!C.length) return pgCr0(D);
-  var v = crv;
+  let v = crv;
   if (v.l > 0 && !C[v.c]) v = crv = { l: 0, t: "a" };
   if (!v.l) return cxList(C);
-  var c = C[v.c], S = cxCur(c), dn = cxD(c), bg = c[4], ttl = c[5] || c[0], tot = c[3], cd = function(L2) {
+  let c = C[v.c], S = cxCur(c), dn = cxD(c), bg = c[4], ttl = c[5] || c[0], tot = c[3], cd = function(L2) {
     return L2.filter(function(g2) {
       return dn[g2];
     }).length;
   };
   if (v.l === 1) {
-    var tb = v.tb || "s", av = ["#7a2a3a", "#2a4a7a", "#2a7a5a"].map(function(x, i) {
+    let tb = v.tb || "s", av = ["#7a2a3a", "#2a4a7a", "#2a7a5a"].map(function(x, i) {
       return `<u style='background:${x}'>${"SAR"[i]}</u>`;
     }).join("");
-    var h = cxBk() + cxBan(c[1], ttl, `<span>${bn(S.length)} বিষয়</span><span>${bn(tot)} লেকচার</span>`, cxN(dn), tot, bg, `<div class='cx-av'>${av}<span>৩ জন মেন্টর</span></div>`, c[7]);
+    let h = cxBk() + cxBan(c[1], ttl, `<span>${bn(S.length)} বিষয়</span><span>${bn(tot)} লেকচার</span>`, cxN(dn), tot, bg, `<div class='cx-av'>${av}<span>৩ জন মেন্টর</span></div>`, c[7]);
     h += `<div class='cx-2'><button class='cx-lk' data-a='cxrv' type='button'><i class='cx-ic'>★ ৪.৯</i><div><b>রিভিউ দিন</b><br><small>১২০টি রিভিউ — আপনার ও অন্যের</small></div><span>›</span></button></div>`;
     h += `<div class='cx-tabs'>` + [["s", "Subjects"], ["n", "Announcements"], ["r", "Routine"], ["e", "Exams"]].map(function(x) {
       return `<button data-a='cxt' data-t='${x[0]}' class='${tb === x[0] ? "on" : ""}' type='button'>${x[1]}</button>`;
@@ -1419,27 +1392,27 @@ function pgCr(D) {
     }).join("") || `<div class='pf-c'>${pfEmpty("কোনো এক্সাম নেই", "")}</div>`;
     return h;
   }
-  var s = S[v.s];
+  let s = S[v.s];
   if (v.l === 2) {
     return cxBk() + cxBan(ttl, s.n, `<span>${bn(s.H.length)} অধ্যায়</span><span>${bn(s.c)} লেকচার</span>`, cd([].concat.apply([], s.H)), s.c, bg) + (s.H.length ? "" : `<div class='pf-c'>${pfEmpty("এই বিষয়ে এখনো কোনো অধ্যায় নেই", "")}</div>`) + `<div class='cx-g'>` + s.H.map(function(L2, i) {
       return `<button class='cx-cd' data-a='cxh' data-i='${i}' type='button'><div class='cx-th${cxImC(s.TB && s.TB[i])}' style='--bg:${bg}${cxImS(s.TB && s.TB[i])}'>${cxImg(s.TB && s.TB[i])}<span class='cx-nb'>${cxP(i + 1)}</span>${esc(s.n)}</div><div class='cx-bd'><b>${s.T ? esc(s.T[i]) : "Chapter " + cxP(i + 1)}</b><small>${bn(L2.length)} লেকচার${s.PD ? (s.PD[i] ? " · " + bn(s.PD[i]) + " PDF" : "") : i % 2 ? " · ১ PDF" : ""} · ${bn(cd(L2))}/${bn(L2.length)}</small></div></button>`;
     }).join("") + `</div>`;
   }
-  var L = s.H[v.h], cnRaw = s.T ? s.T[v.h] : "Chapter " + cxP(v.h + 1), cn = esc(cnRaw);
+  let L = s.H[v.h], cnRaw = s.T ? s.T[v.h] : "Chapter " + cxP(v.h + 1), cn = esc(cnRaw);
   if (v.l === 3) {
     return cxBk() + cxBan(s.n, cnRaw, `<span>${bn(L.length)} লেকচার</span>`, cd(L), L.length, bg) + (L.length ? "" : `<div class='pf-c'>${pfEmpty("এই অধ্যায়ে এখনো কোনো লেকচার নেই", "")}</div>`) + `<div class='cx-g'>` + L.map(function(g2, i) {
       return `<button class='cx-cd' data-a='cxl' data-i='${i}' type='button'><div class='cx-th${cxImC(CXL[g2] && CXL[g2].img)}' style='--bg:${bg}${cxImS(CXL[g2] && CXL[g2].img)}'>${cxImg(CXL[g2] && CXL[g2].img)}<span class='cx-nb'>${cxP(i + 1)}</span>${esc(c[1])}<span class='cx-pl'>▶ ভিডিও</span></div><div class='cx-bd'><b>${cxLt(g2, i)}</b><small>${cxSub(g2)}${dn[g2] ? (cxSub(g2) ? " · " : "") + "✓ সম্পন্ন" : ""}</small></div></button>`;
     }).join("") + `</div>`;
   }
-  var g = L[v.k], dd = cd(L), p = pfPct(dd, L.length);
+  let g = L[v.k], dd = cd(L), p = pfPct(dd, L.length);
   return cxBk() + `<div class='cx-pw'><div class='cx-main'><div class='cx-vd' style='--bg:${bg}'>${CXL[g] ? cxVid(g) : `<span class='cx-vt'>${esc(c[0])}</span>`}</div>
 <div class='pf-c cx-info'><div class='cx-meta'><span>${cn}</span><span>Lecture ${v.k + 1} of ${L.length}</span><span>Video</span></div><h2>${cxLt(g, v.k)}</h2><div class='cx-act'><button class='pf-b ${dn[g] ? "ok" : ""}' data-a='cxm' type='button'>${dn[g] ? "✓ Completed" : "Mark complete"}</button><button class='pf-b p' data-a='cxn' type='button'>Next lecture ›</button></div><div class='cx-mats'><b>Materials</b>${cxMat(g)}</div>${CXL[g] && CXL[g].notes ? `<div class='cx-notes'>${esc(CXL[g].notes)}</div>` : ""}</div></div>
 <div class='pf-c cx-plist'><div class='cx-ph'><h3>${cn}</h3><b>${p}%</b></div><div class='cx-pm'>${dd} completed · ${L.length - dd} left</div><div class='pf-bar'><i style='width:${p}%'></i></div><input class='cx-sr' id='cxq' type='search' placeholder='ক্লাস খুঁজুন' aria-label='ক্লাস খুঁজুন'><div id='cxls'>` + L.map(function(x, i) {
     return `<button class='cx-li ${i === v.k ? "on" : ""} ${dn[x] ? "dn" : ""}' data-a='cxl' data-i='${i}' type='button'><span class='d'>${i + 1}</span><b>${cxLt(x, i)}</b>${i === v.k ? `<small>Watching</small>` : ""}</button>`;
   }).join("") + `</div></div></div>`;
 }
-function cxAct(a, b) {
-  var d = b.dataset, v = crv;
+let cxAct = function cxAct(a, b) {
+  let d = b.dataset, v = crv;
   if (a === "cxo") crv = { l: 1, c: +d.i, tb: "s" };
   else if (a === "cxlt") v.t = d.t;
   else if (a === "cxt") v.tb = d.t;
@@ -1455,11 +1428,11 @@ function cxAct(a, b) {
     toast("রিভিউ দেওয়ার সুবিধা শীঘ্রই চালু হবে");
     return;
   } else if (a === "cxm") {
-    var c = pfData().courses[v.c], g = cxCur(c)[v.s].H[v.h][v.k], D = cxD(c);
+    let c = pfData().courses[v.c], g = cxCur(c)[v.s].H[v.h][v.k], D = cxD(c);
     if (D[g]) delete D[g];
     else D[g] = 1;
   } else if (a === "cxn") {
-    var c2 = pfData().courses[v.c], S = cxCur(c2), H = S[v.s].H;
+    let c2 = pfData().courses[v.c], S = cxCur(c2), H = S[v.s].H;
     if (v.k + 1 < H[v.h].length) v.k++, v.pl = false;
     else if (v.h + 1 < H.length) v.h++, v.k = 0, v.pl = false;
     else if (v.s + 1 < S.length) v.s++, v.h = 0, v.k = 0, v.pl = false;
@@ -1474,28 +1447,28 @@ function cxAct(a, b) {
 }
 $("#pf").addEventListener("input", function(e) {
   if (e.target.id !== "cxq") return;
-  var q = e.target.value.trim().toLowerCase();
+  let q = e.target.value.trim().toLowerCase();
   $$("#cxls .cx-li").forEach(function(x) {
     x.hidden = !!q && x.textContent.toLowerCase().indexOf(q) < 0;
   });
 });
 function pgCr0(D) {
-  var h = `<h2 class='ds-h'>Enrolled Course</h2>`;
+  let h = `<h2 class='ds-h'>Enrolled Course</h2>`;
   return h + (D.courses.length ? `<div class='pf-grid two'>` + D.courses.map(function(c) {
-    var p = pfPct(c[2], c[3]);
+    let p = pfPct(c[2], c[3]);
     return `<div class='pf-c' style='margin:0'><div class='pf-crs'><div class='th' style='background:${c[7] ? "url(\"" + String(c[7]).replace(/["'()\\\s]/g, function(q) { return "%" + q.charCodeAt(0).toString(16); }) + "\") center/cover" : "var(--s1,#f1f1f4)"}'></div><div><h4>${esc(c[5] || c[0])}</h4><div class='pf-bar'><i style='width:${p}%'></i></div><small>${bn(c[2])}/${bn(c[3])} ক্লাস · ${bn(p)}% সম্পন্ন</small><button class='pf-b ${c[2] ? "p" : ""}' data-a='cont' type='button' style='width:100%'>${c[2] ? "ক্লাস চালিয়ে যান" : "শুরু করুন"}</button></div></div></div>`;
   }).join("") + `</div>` : `<div class='pf-c'>${pfEmpty("আপনার কোনো কোর্স নেই", "সব কোর্স দেখুন এবং আজই ভর্তি হোন।", "কোর্স দেখুন", "browse")}</div>`);
 }
-function pgOd(D) {
+let pgOd = function pgOd(D) {
   return `<div class='od-c'><h2 class='od-h'>Order History</h2>${D.pays.length ? `<div class='od-w'><table class='od-t'><thead><tr><th>Order ID</th><th>Course</th><th>Time</th><th>Payment Methods</th><th>Amount</th><th>Status</th><th>Invoice</th></tr></thead><tbody>` + D.pays.map(function(x) {
-    var f = x[5] === "failed", pd = x[5] === "pending", ps = x[6] || (pd ? "unpaid" : "paid");
-    var s1 = "✓ অর্ডার", s2 = ps === "paid" ? "✓ পেমেন্ট যাচাই" : ps === "submitted" ? "◌ পেমেন্ট যাচাই" : "○ পেমেন্ট যাচাই", s3 = (!f && !pd) ? "✓ কনফার্মড" : "○ কনফার্মড";
-    var steps = `<div style='font-size:12px;margin-top:4px;color:#52525b'>${s1} → ${s2} → ${s3}</div>`;
+    const f = x[5] === "failed", pd = x[5] === "pending", ps = x[6] || (pd ? "unpaid" : "paid");
+    const s1 = "✓ অর্ডার", s2 = ps === "paid" ? "✓ পেমেন্ট যাচাই" : ps === "submitted" ? "◌ পেমেন্ট যাচাই" : "○ পেমেন্ট যাচাই", s3 = (!f && !pd) ? "✓ কনফার্মড" : "○ কনফার্মড";
+    const steps = `<div style='font-size:12px;margin-top:4px;color:#52525b'>${s1} → ${s2} → ${s3}</div>`;
     return `<tr><td data-l='Order ID'><b>${esc(x[3])}</b></td><td class='c' data-l='Course'>${esc(x[0])}</td><td data-l='Time'>${esc(x[4])}</td><td data-l='Payment'>${esc(x[2])}</td><td data-l='Amount'>৳${bn(x[1])}</td><td data-l='Status'><span class='od-s ${f ? "f" : ""}'>${f ? "Failed" : pd ? (ps === "paid" ? "পেমেন্ট সম্পন্ন" : ps === "submitted" ? "যাচাই চলছে" : "অপেক্ষমাণ") : "কনফার্মড"}</span>${steps}</td><td data-l='Invoice'><button class='od-d' data-a='inv' data-i='${esc(x[3])}' type='button'>Download ⤓</button></td></tr>`;
   }).join("") + `</tbody></table></div>` : `<div style='padding:1.125rem'>${pfEmpty("কোনো অর্ডার নেই", "কোর্স কিনলে আপনার পেমেন্ট ও ইনভয়েস এখানে থাকবে।", "কোর্স দেখুন", "browse")}</div>`}</div>${pfSup(true).phone ? `<div class='pf-c'><h3>পেমেন্ট সহায়তা</h3><p class='tx2' style='margin:0 0 0.75rem'>টাকা কেটে গেলে ট্রানজেকশন আইডিসহ আমাদের জানান।</p><button class='pf-b p' data-a='call' type='button' style='width:100%'>${esc(pfSup(true).phone)} নম্বরে কল করুন</button></div>` : ""}`;
 }
-function pgPr(D, P) {
-  var f = function(id, l, v, t2, ph, er, ls, ro) {
+let pgPr = function pgPr(D, P) {
+  let f = function(id, l, v, t2, ph, er, ls, ro) {
     return `<label class='au-f'><span>${l}</span><div class='au-ib'><input id='${id}' type='${t2 || "text"}' value='${esc(v)}' placeholder='${ph || ""}' autocomplete='off'${ls ? " list='" + ls + "'" : ""}${ro ? " readonly" : ""}></div><small class='au-er'>${er || ""}</small></label>`;
   }, nt = [["cls", "ক্লাসের রিমাইন্ডার", "লাইভ ক্লাসের আগে নোটিফিকেশন"], ["exam", "এক্সাম আপডেট", "রুটিন ও রেজাল্ট"], ["offer", "অফার ও নতুন কোর্স", "ডিসকাউন্ট ও ঘোষণা"], ["sms", "SMS অ্যালার্ট", "জরুরি নোটিশ মোবাইলে"]], tot = 0, dn = 0;
   D.courses.forEach(function(c) {
@@ -1514,21 +1487,21 @@ ${pfMiss().replace(/<button.*?<\/button>/, "")}<div class='pf-grid two'><div><di
 <div class='pf-c' style='border-color:rgba(223,34,50,.4)'><h3>অ্যাকাউন্ট</h3><button class='pf-b' data-a='out' type='button' style='width:100%'>লগআউট করুন</button></div></div></div>`;
 }
 /* dashboard: Courses (buy) page + sidebar */
-var CAT = [];
-var dsCat = "all", pfOwnM = SMC_DB.own;
+let CAT = [];
+let dsCat = "all", pfOwnM = SMC_DB.own;
 function pfOwn() {
-  var k = ukey();
+  let k = ukey();
   return pfOwnM[k] || (pfOwnM[k] = []);
 }
-function pfOwned(id) {
+let pfOwned = function pfOwned(id) {
   return pfOwn().some(function(o) {
     return o.id === id;
   });
 }
-function pfData() {
-  var D = pfData0();
+let pfData = function pfData() {
+  let D = pfData0();
   pfOwn().forEach(function(o) {
-    var c = CAT.filter(function(x) {
+    let c = CAT.filter(function(x) {
       return x.id === o.id;
     })[0];
     if (!c) return;
@@ -1536,7 +1509,7 @@ function pfData() {
     D.pays.push([c.t, o.amt != null ? o.amt : c.p, o.m, o.trx, o.d]);
   });
   D.courses.forEach(function(c) {
-    var q = CRD[crk(c[0])];
+    let q = CRD[crk(c[0])];
     if (q) c[2] = Object.keys(q).length;
   });
   (SMC_DB.bo[ukey()] || []).forEach(function(b) {
@@ -1545,31 +1518,31 @@ function pfData() {
   return D;
 }
 function pgCo(D) {
-  var FL = [["all", "সব কোর্স"]].concat(SMC_BATCHES.map(function(b) {
+  let FL = [["all", "সব কোর্স"]].concat(SMC_BATCHES.map(function(b) {
     return [b, b];
   })).concat([["own", "আমার কোর্স"]]), mt = function(c, k) {
     return k === "all" || (k === "own" ? pfOwned(c.id) : c.k.indexOf(k) === 0);
   };
-  var cnt = function(k) {
+  let cnt = function(k) {
     return CAT.filter(function(c) {
       return mt(c, k);
     }).length;
   };
-  var list = CAT.filter(function(c) {
+  let list = CAT.filter(function(c) {
     return mt(c, dsCat);
   });
-  var sb = `<aside class='co-sb' aria-label='Course filters'><div class='pf-c'><h3>ক্যাটাগরি</h3><div class='co-fl'>` + FL.map(function(f) {
+  let sb = `<aside class='co-sb' aria-label='Course filters'><div class='pf-c'><h3>ক্যাটাগরি</h3><div class='co-fl'>` + FL.map(function(f) {
     return `<button type='button' data-a='cat' data-c='${f[0]}' class='${f[0] === dsCat ? "on" : ""}'><span>${f[1]}</span><em>${bn(cnt(f[0]))}</em></button>`;
   }).join("") + `</div></div>${pfSup().coupon ? `<div class='pf-c co-x'><h3>কুপন অফার</h3><p class='tx2' style='margin:0'>${esc(pfSup().coupon)}</p></div>` : ""}${pfSup().phone ? `<div class='pf-c co-x'><h3>সাহায্য লাগবে?</h3>${pfSup().hours ? `<p class='tx2' style='margin:0 0 0.75rem'>${esc(pfSup().hours)}</p>` : ""}<button class='pf-b p' data-a='call' type='button' style='width:100%'>${esc(pfSup().phone)}</button></div>` : ""}</aside>`;
-  var cards = list.length ? list.map(function(c) {
-    var ow = pfOwned(c.id);
+  let cards = list.length ? list.map(function(c) {
+    let ow = pfOwned(c.id);
     return `<article class='co-cd'><div class='co-bn${c.img ? " im" : ""}' style='background:linear-gradient(135deg,${c.g})'>${cxImg(c.img)}${ow || !c.off ? "" : `<span class='co-of'>${bn(c.off)}% OFF</span>`}<small>${c.l}</small><h4>${c.h}<b>${c.b}</b></h4></div><div class='co-bd'><small>${c.k}</small><h4>${esc(c.t)}</h4><div class='co-pr'>${ow ? `<span class='pf-tg'>ভর্তি আছে</span>` : `<s>৳${bn(c.o)}</s><b>৳${bn(c.p)}</b>`}<span class='co-en'>${bn(c.en)} জন</span></div>${ow ? `<button class='pf-b p' data-a='cont' type='button'>ক্লাস চালিয়ে যান</button>` : `<button class='pf-b p' data-a='buyc' data-i='${c.id}' type='button'>কোর্সটি কিনুন</button>`}</div></article>`;
   }).join("") : `<div class='pf-c' style='grid-column:1/-1'>${pfEmpty("কোনো কোর্স নেই", "এই ক্যাটাগরিতে এখনো কোনো কোর্স যুক্ত হয়নি।")}</div>`;
   return `<h2 class='ds-h'>Courses</h2><p class='ds-sub'>পছন্দের কোর্স বেছে নিন এবং সরাসরি এখান থেকেই কিনুন।</p><div class='co-lay'>${sb}<div class='co-g'>${cards}</div></div>`;
 }
-function pfRender() {
+let pfRender = function pfRender() {
   pfInit();
-  var D = pfData(), P = pfP;
+  let D = pfData(), P = pfP;
   $("#ds-t").textContent = PG[pfPg][0];
   $("#ds-nav").innerHTML = Object.keys(PG).map(function(k) {
     return `<a href='#${PG[k][1]}' data-a='go' data-p='${k}' class='${k === pfPg ? "on" : ""}' ${k === pfPg ? "aria-current='page'" : ""}>${ic(PG[k][2])}<span>${PG[k][0]}</span></a>`;
@@ -1578,14 +1551,14 @@ function pfRender() {
   hdAv();
   $("#ds-dot").hidden = !D.nt.length;
   try {
-    var _s = $(".hd .logo img").src;
+    let _s = $(".hd .logo img").src;
     $("#ds-logo").src = _s;
     $("#ds-tlogo").src = _s;
   } catch (x) {
   }
   $("#ds-pg").innerHTML = { dash: pgDash, co: pgCo, cr: pgCr, ex: function(d, p) { return window.pgEx ? window.pgEx(d, p) : ""; }, od: pgOd, pr: pgPr }[pfPg](D, P);
   try {
-    var _on = $("#ds-pg .co-fl .on");
+    let _on = $("#ds-pg .co-fl .on");
     if (_on && _on.scrollIntoView) _on.scrollIntoView({ block: "nearest", inline: "center" });
   } catch (x) {
   }
@@ -1597,19 +1570,19 @@ function dsSide(o) {
 function pfSet(pg) {
   pfPg = PG[pg] ? pg : "dash";
   try {
-    var hh = "#" + PG[pfPg][1];
+    let hh = "#" + PG[pfPg][1];
     if (location.hash !== hh) location.hash = PG[pfPg][1];
   } catch (x) {
   }
 }
-function pfGo(pg) {
+let pfGo = function pfGo(pg) {
   dsSide(false);
   pfPg = PG[pg] ? pg : "dash";
   pfRender();
   auTop(0);
   pfSet(pfPg);
 }
-function pfOpen(pg) {
+let pfOpen = function pfOpen(pg) {
   if (!user) {
     pend = { f: function() {
       pfOpen(pg);
@@ -1617,7 +1590,7 @@ function pfOpen(pg) {
     loginSheet("in");
     return;
   }
-  var b = document.body;
+  let b = document.body;
   pfPg = PG[pg] ? pg : "dash";
   if (!b.classList.contains("pf")) {
     auY = window.scrollY;
@@ -1635,8 +1608,8 @@ function pfOpen(pg) {
   auTop(0);
   pfSet(pfPg);
 }
-function pfClose(skip) {
-  var b = document.body;
+let pfClose = function pfClose(skip) {
+  let b = document.body;
   if (!b.classList.contains("pf")) return;
   dsSide(false);
   b.classList.remove("pf");
@@ -1652,8 +1625,8 @@ function pfClose(skip) {
 function profile() {
   pfOpen("dash");
 }
-function pfRoute() {
-  var pg = HM[location.hash.slice(1)];
+let pfRoute = function pfRoute() {
+  let pg = HM[location.hash.slice(1)];
   if (pg) {
     if (user) {
       if (!document.body.classList.contains("pf")) pfOpen(pg);
@@ -1696,12 +1669,12 @@ function pfChat() {
   }, 120);
 }
 $("#pf").addEventListener("input", function(e) {
-  var x = e.target.closest(".au-f");
+  let x = e.target.closest(".au-f");
   if (x) x.classList.remove("err");
   if (e.target.type === "tel") e.target.value = auEn(e.target.value).replace(/\D/g, "").slice(0, 11);
 });
 $("#pf").addEventListener("change", function(e) {
-  var n = e.target.dataset && e.target.dataset.n;
+  let n = e.target.dataset && e.target.dataset.n;
   if (n) {
     pfN[n] = e.target.checked;
     if (acct) {
@@ -1718,9 +1691,9 @@ document.addEventListener("keydown", function(e) {
   if (e.key === "Escape") dsSide(false);
 });
 $("#pf").addEventListener("click", function(e) {
-  var b = e.target.closest("[data-a]");
+  let b = e.target.closest("[data-a]");
   if (!b) return;
-  var a = b.dataset.a;
+  let a = b.dataset.a;
   if (b.tagName === "A") e.preventDefault();
   if (a === "go") {
     if (b.dataset.p === "cr") crv = { l: 0, t: "a" };
@@ -1737,7 +1710,7 @@ $("#pf").addEventListener("click", function(e) {
     pfClose();
     auTop(0);
   } else if (a === "bell") {
-    var N = pfData().nt;
+    let N = pfData().nt;
     openSheet("Notifications", N.length ? N.map(function(n3) {
  /* notice texts can come from the database - always escape before innerHTML */
       return `<div class='row'><b style='font-weight:500'>${esc(n3[0])}</b><span>${esc(n3[1])}</span></div>`;
@@ -1752,20 +1725,30 @@ $("#pf").addEventListener("click", function(e) {
   } else if (a === "exam") {
     toast("এক্সটার্নাল এক্সামের লিংক অ্যাডমিন প্যানেলে যোগ করা হয়");
   } else if (a === "inv") {
-    var oid = b && b.getAttribute("data-i");
-    var ord = (pfData().pays || []).filter(function(p){ return p[3] === oid; })[0];
-    if(!ord) return toast("অর্ডার তথ্য পাওয়া যায়নি");
-    var w = window.open("", "_blank", "width=720,height=640");
-    if(!w) return toast("পপ-আপ ব্লক করা আছে — অনুগ্রহ করে অনুমতি দিন");
-    w.document.write("<!doctype html><html lang='bn'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Invoice " + esc(ord[3]) + "</title><style>body{font-family:system-ui,sans-serif;padding:20px;color:#18181b;max-width:640px;margin:auto;overflow-wrap:anywhere}h2{margin:0 0 6px}table{width:100%;border-collapse:collapse;margin-top:20px}td,th{padding:10px 8px;border-bottom:1px solid #e4e4e7;text-align:left}button{margin-top:20px;padding:10px 18px;border-radius:8px;border:1px solid #18181b;background:#18181b;color:#fff;cursor:pointer}@media print{button{display:none}}</style></head><body><h2>পেমেন্ট রসিদ / Invoice</h2><p>Order ID: <b>" + esc(ord[3]) + "</b></p><table><tr><th>আইটেম</th><td>" + esc(ord[0]) + "</td></tr><tr><th>সময়</th><td>" + esc(ord[4]) + "</td></tr><tr><th>মাধ্যম</th><td>" + esc(ord[2] || "—") + "</td></tr><tr><th>পরিমাণ</th><td><b>৳" + bn(ord[1]) + "</b></td></tr><tr><th>পেমেন্ট স্ট্যাটাস</th><td>" + esc(ord[6] === "paid" ? "পেমেন্ট সম্পন্ন" : ord[6] === "submitted" ? "যাচাই চলছে" : "অপরিশোধিত") + "</td></tr><tr><th>অর্ডার স্ট্যাটাস</th><td>" + esc(ord[5] === "failed" ? "বাতিল" : ord[5] === "pending" ? "অপেক্ষমাণ" : "কনফার্মড") + "</td></tr></table><button onclick='window.print()'>প্রিন্ট / PDF সেভ করুন</button></body></html>");
-    w.document.close();
+    const oid = b && b.getAttribute("data-i");
+    const ord = (pfData().pays || []).filter((p) => p[3] === oid)[0];
+    if (!ord) return toast("অর্ডার তথ্য পাওয়া যায়নি");
+    const ok = openPrintableInvoice({
+      title: "Invoice " + ord[3],
+      heading: "পেমেন্ট রসিদ / Invoice",
+      subtitle: "Order ID: " + ord[3],
+      rows: [
+        ["আইটেম", ord[0]],
+        ["সময়", ord[4]],
+        ["মাধ্যম", ord[2] || "—"],
+        ["পরিমাণ", "৳" + bn(ord[1])],
+        ["পেমেন্ট স্ট্যাটাস", ord[6] === "paid" ? "পেমেন্ট সম্পন্ন" : ord[6] === "submitted" ? "যাচাই চলছে" : "অপরিশোধিত"],
+        ["অর্ডার স্ট্যাটাস", ord[5] === "failed" ? "বাতিল" : ord[5] === "pending" ? "অপেক্ষমাণ" : "কনফার্মড"]
+      ]
+    });
+    if (!ok) return toast("পপ-আপ ব্লক করা আছে — অনুগ্রহ করে অনুমতি দিন");
   } else if (a === "call") {
     if (SMC_PH.phone) location.href = "tel:" + SMC_PH.phone.replace(/[\s()-]/g, "");
     else toast("সাপোর্ট নম্বর এখনো যুক্ত হয়নি");
   } else if (a === "chat") {
     pfChat();
   } else if (a === "edit") {
-    var ed = $("#pf-ed");
+    let ed = $("#pf-ed");
     ed.scrollIntoView({ behavior: "smooth", block: "start" });
     setTimeout(function() {
       $("#pf_nm").focus({ preventScroll: true });
@@ -1773,12 +1756,12 @@ $("#pf").addEventListener("click", function(e) {
   } else if (a === "savep") {
     auMsg($("#pf_ph"));
     auMsg($("#pf_em"));
-    var nm = $("#pf_nm"), ph = $("#pf_ph"), em = $("#pf_em"), E = [auBad(nm, nm.value.trim().length < 2), auBad(ph, !auPhone(ph.value)), auBad(em, !auMail(em.value)), auBad($("#pf_di"), $("#pf_di").value.trim().length < 2)], i = E.indexOf(true);
+    let nm = $("#pf_nm"), ph = $("#pf_ph"), em = $("#pf_em"), E = [auBad(nm, nm.value.trim().length < 2), auBad(ph, !auPhone(ph.value)), auBad(em, !auMail(em.value)), auBad($("#pf_di"), $("#pf_di").value.trim().length < 2)], i = E.indexOf(true);
     if (i > -1) {
       [nm, ph, em, $("#pf_di")][i].focus();
       return;
     }
-    var ph2 = auEn(ph.value).trim(), em2 = em.value.trim().toLowerCase(), x1 = ACCS[ph2], x2 = ACCS[em2];
+    let ph2 = auEn(ph.value).trim(), em2 = em.value.trim().toLowerCase(), x1 = ACCS[ph2], x2 = ACCS[em2];
     if (x1 && x1 !== acct) {
       auMsg(ph, "এই নম্বরে অন্য অ্যাকাউন্ট আছে");
       auBad(ph, true);
@@ -1791,7 +1774,7 @@ $("#pf").addEventListener("click", function(e) {
       em.focus();
       return;
     }
-    var oe = (acct && acct.email || "").toLowerCase();
+    let oe = (acct && acct.email || "").toLowerCase();
     pfP.name = nm.value.trim();
     pfP.phone = auEn(ph.value).trim();
     pfP.email = em.value.trim();
@@ -1818,15 +1801,15 @@ $("#pf").addEventListener("click", function(e) {
     auTop(0);
     toast("প্রোফাইল সেভ হয়েছে");
   } else if (a === "savepw") {
-    var o = $("#pw_o"), n = $("#pw_n"), c = $("#pw_c"), hp = !!(acct && acct.h);
+    let o = $("#pw_o"), n = $("#pw_n"), c = $("#pw_c"), hp = !!(acct && acct.h);
     auMsg(o);
     auMsg(n);
-    var E2 = [auBad(o, hp && o.value.length < 6), auBad(n, n.value.length < 6), auBad(c, !c.value || c.value !== n.value)], j = E2.indexOf(true);
+    let E2 = [auBad(o, hp && o.value.length < 6), auBad(n, n.value.length < 6), auBad(c, !c.value || c.value !== n.value)], j = E2.indexOf(true);
     if (j > -1) {
       [o, n, c][j].focus();
       return;
     }
-    var bt = b;
+    let bt = b;
     bt.disabled = true;
     (hp ? pwCheck(acct, o.value) : Promise.resolve(true)).then(function(ok) {
       if (!ok) {
@@ -1863,8 +1846,8 @@ $("#dpf").addEventListener("click", function(e) {
 });
 /* home page + routing */
 function navOn() {
-  var b = document.body, ck = document.getElementById("ckp");
-  var c = (b.classList.contains("au") || b.classList.contains("pf") || (ck && !ck.hidden)) ? "" : b.classList.contains("abt") ? "#about" : b.classList.contains("rtn") ? "#routine" : b.classList.contains("bkp") || b.classList.contains("pdp") ? "#books" : b.classList.contains("cpg") ? "#courses" : (location.hash === "#teachers" || location.hash === "#contact") ? location.hash : "#home";
+  let b = document.body, ck = document.getElementById("ckp");
+  let c = (b.classList.contains("au") || b.classList.contains("pf") || (ck && !ck.hidden)) ? "" : b.classList.contains("abt") ? "#about" : b.classList.contains("rtn") ? "#routine" : b.classList.contains("bkp") || b.classList.contains("pdp") ? "#books" : b.classList.contains("cpg") ? "#courses" : (location.hash === "#teachers" || location.hash === "#contact") ? location.hash : "#home";
   $$(".tn a").forEach(function(a) {
     if (c && a.getAttribute("href") === c) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
@@ -1875,7 +1858,7 @@ function goC() {
   else location.hash = "courses";
 }
 function goHome() {
-  var b = document.body;
+  let b = document.body;
   if (b.classList.contains("cpg") || b.classList.contains("bkp") || b.classList.contains("abt") || b.classList.contains("rtn") || b.classList.contains("pdp")) {
     try {
       history.pushState(null, "", location.pathname + location.search);
@@ -1901,7 +1884,7 @@ function goHome() {
   } else scrollTo({ top: 0, behavior: "smooth" });
 }
 function csRoute() {
-  var h = location.hash, b = document.body, was = b.classList.contains("cpg"), e;
+  let h = location.hash, b = document.body, was = b.classList.contains("cpg"), e;
   if (h === "#courses" || h.indexOf("#course-") === 0) {
     b.classList.add("cpg");
     if (!was) auTop(0);
@@ -1917,13 +1900,13 @@ function csRoute() {
   navOn();
 }
 (function() {
-  var M = function(a, f) {
+  let M = function(a, f) {
     return a.map(f).join("");
   }, I = function(n) {
     return '<i><svg><use href="#' + n + '"/></svg></i>';
   };
   window.smcRenderBatches(); /* v19: home chips + drawer submenu + class dropdowns come from one renderer */
-    var r = PF_RT.filter(function(x) {
+    let r = PF_RT.filter(function(x) {
     return x[0] === (new Date()).getDay();
   })[0];
   $("#htx").textContent = r ? r[2] + " — " + r[3] : "আজ লাইভ ক্লাস নেই।";
@@ -1936,9 +1919,9 @@ addEventListener("hashchange", auRoute);
 auRoute();
 pfRoute();
 /* external links: paste your real URLs here (empty = "coming soon" message) */
-var EXT = { "Facebook": "", "YouTube": "", "Instagram": "", "TikTok": "", "App Store": "", "Google Play": "" };
+let EXT = { "Facebook": "", "YouTube": "", "Instagram": "", "TikTok": "", "App Store": "", "Google Play": "" };
 $$("footer .so a,footer .apb").forEach(function(a) {
-  var k = a.getAttribute("aria-label") || (a.textContent.indexOf("App Store") > -1 ? "App Store" : "Google Play"), u = EXT[k];
+  let k = a.getAttribute("aria-label") || (a.textContent.indexOf("App Store") > -1 ? "App Store" : "Google Play"), u = EXT[k];
   if (u) {
     a.href = u;
     a.target = "_blank";
@@ -1948,10 +1931,10 @@ $$("footer .so a,footer .apb").forEach(function(a) {
   }
 });
 (function () {
-  var ap = document.querySelector("footer .ap");
+  let ap = document.querySelector("footer .ap");
   if (ap && ![].some.call(ap.querySelectorAll(".apb"), function (a) { return a.style.display !== "none"; })) {
     ap.style.display = "none";
-    var h = ap.previousElementSibling;
+    let h = ap.previousElementSibling;
     if (h && h.tagName === "H4") h.style.display = "none";
   }
 })();
@@ -1977,10 +1960,10 @@ $$("#dr .logo").forEach(function(a) {
 });
 /* BOOKS PAGE (বইসমূহ) */
 /* Edit this list to change books: st 'pub' = published, 'soon' = upcoming. Prices are in Taka. */
-var BOOKS = []; /* the book list comes ONLY from the server (get_public_site); none built in */
-var BKCATS = ["সব"], bkTab = "all", bkCat = "সব", bkQ = "";
+let BOOKS = []; /* the book list comes ONLY from the server (get_public_site); none built in */
+let BKCATS = ["সব"], bkTab = "all", bkCat = "সব", bkQ = "";
 /* categories come from the real books (+ the batches list) - nothing hardcoded */
-var BKH = { "#books": "all", "#published-books": "pub", "#upcoming-books": "soon" }, BKT = { all: "#books", pub: "#published-books", soon: "#upcoming-books" };
+let BKH = { "#books": "all", "#published-books": "pub", "#upcoming-books": "soon" }, BKT = { all: "#books", pub: "#published-books", soon: "#upcoming-books" };
 function BK(id) {
   return BOOKS.filter(function(b) {
     return b.id === id;
@@ -1988,26 +1971,26 @@ function BK(id) {
 }
 function bkCover(b) {
  /* B-01: real cover image (Admin → Books → cover upload) when present; gradient fallback otherwise */
-  var img = b.cv ? '<img class="bk-img" src="' + esc(b.cv) + '" alt="' + esc(b.t) + '" loading="lazy">' : "";
-  return '<div class="bk-cv' + (b.cv ? " has-img" : "") + '" style="--a:' + b.a + ";--b:" + b.b + '">' + img + '<small>SHAFIK<br>MATH CARE</small><h3>' + esc(b.t) + "<b>" + esc(b.s) + "</b></h3><em>" + b.sym + "</em></div>";
+  let img = b.cv ? '<img class="bk-img" src="' + esc(b.cv) + '" alt="' + esc(b.t) + '" loading="lazy">' : "";
+  return '<div class="bk-cv' + (b.cv ? " has-img" : "") + '" style="--a:' + safeCssColor(b.a) + ";--b:" + safeCssColor(b.b) + '">' + img + '<small>SHAFIK<br>MATH CARE</small><h3>' + esc(b.t) + "<b>" + esc(b.s) + "</b></h3><em>" + b.sym + "</em></div>";
 }
 function bkCard(b) {
-  var soon = b.st === "soon";
+  let soon = b.st === "soon";
   return '<article class="bk-c"><div class="bk-cw" data-open="' + b.id + '" tabindex="0" role="button" aria-label="' + esc(b.t) + ' — বিস্তারিত">' + bkCover(b) + (soon ? '<span class="bk-bd soon">আসন্ন</span>' : b.tag ? '<span class="bk-bd">' + b.tag + "</span>" : "") + '</div><div class="bk-i"><h3 class="bk-t" data-open="' + b.id + '">' + esc(b.t) + '<small class="bk-sub">' + esc(b.s) + '</small></h3><p class="bk-a">' + esc(b.au) + " · " + esc(b.cat) + "</p>" + (soon ? '<p class="bk-pr"><span class="bk-ss">শীঘ্রই আসছে</span></p>' : (b.rt > 0 ? '<div class="bk-rt">★ ' + bn(b.rt) + " <span>(" + bn(b.rv) + ')</span></div>' : "") + '<p class="bk-pr"><b>৳' + bn(b.p) + "</b><s>৳" + bn(b.o) + "</s></p>") + '</div><button type="button" class="bk-b' + (soon ? " o" : "") + '" data-act="' + (soon ? "notify" : "buy") + '" data-id="' + b.id + '">' + (soon ? "প্রকাশ হলে জানাও" : "অর্ডার করুন") + "</button></article>";
 }
 function bkList() {
-  var q = bkQ.trim().toLowerCase();
+  let q = bkQ.trim().toLowerCase();
   return BOOKS.filter(function(b) {
     return (bkTab === "all" || b.st === bkTab) && (bkCat === "সব" || b.cat === bkCat) && (!q || (b.t + " " + b.s + " " + b.au + " " + b.cat).toLowerCase().indexOf(q) > -1);
   });
 }
 function bkRender() {
-  var l = bkList();
+  let l = bkList();
   $("#bk-g").innerHTML = l.map(bkCard).join("");
   $("#bk-n").textContent = bn(l.length) + "টি বই";
   $("#bk-e").hidden = l.length > 0;
   $$("#bk-tabs button").forEach(function(b) {
-    var on = b.dataset.t === bkTab;
+    let on = b.dataset.t === bkTab;
     b.classList.toggle("on", on);
     b.setAttribute("aria-selected", on);
   });
@@ -2016,7 +1999,7 @@ function bkRender() {
   }).join("");
 }
 function bkRoute() {
-  var b = document.body, m = BKH[location.hash], was = b.classList.contains("bkp");
+  let b = document.body, m = BKH[location.hash], was = b.classList.contains("bkp");
   if (m) {
     b.classList.remove("cpg");
     b.classList.add("bkp");
@@ -2026,7 +2009,7 @@ function bkRoute() {
   } else {
     b.classList.remove("bkp");
     if (was) {
-      var h = location.hash, e = h.length > 1 && document.getElementById(h.slice(1));
+      let h = location.hash, e = h.length > 1 && document.getElementById(h.slice(1));
       if (e && $("#home").contains(e)) setTimeout(function() {
         e.scrollIntoView();
       }, 0);
@@ -2052,7 +2035,7 @@ function bkGo(h) {
   abRoute();
 }
 $("#bk-tabs").addEventListener("click", function(e) {
-  var b = e.target.closest("button");
+  let b = e.target.closest("button");
   if (!b) return;
   bkTab = b.dataset.t;
   try {
@@ -2062,7 +2045,7 @@ $("#bk-tabs").addEventListener("click", function(e) {
   bkRender();
 });
 $("#bk-ch").addEventListener("click", function(e) {
-  var b = e.target.closest("button");
+  let b = e.target.closest("button");
   if (!b) return;
   bkCat = b.dataset.c;
   bkRender();
@@ -2083,17 +2066,17 @@ $("#bk-r").onclick = function() {
   bkRender();
 };
 $("#bk-g").addEventListener("click", function(e) {
-  var a = e.target.closest("[data-act]");
+  let a = e.target.closest("[data-act]");
   if (a) {
     a.dataset.act === "buy" ? goBook(a.dataset.id) : bkNotify(a.dataset.id);
     return;
   }
-  var o = e.target.closest("[data-open]");
+  let o = e.target.closest("[data-open]");
   if (o) bkDetail(o.dataset.open);
 });
 $("#bk-g").addEventListener("keydown", function(e) {
   if (e.key !== "Enter" && e.key !== " ") return;
-  var o = e.target.closest("[data-open]");
+  let o = e.target.closest("[data-open]");
   if (o && o === e.target) {
     e.preventDefault();
     bkDetail(o.dataset.open);
@@ -2103,26 +2086,26 @@ $("#bk-g").addEventListener("keydown", function(e) {
    bkDetail is the goBook() redirect defined later (window.bkDetail), so every card click now
    opens the real book page, where "এখনই কিনুন" places a REAL order through create_book_order(). */
 function bkNotify(id) {
-  var b = BK(id);
+  let b = BK(id);
   if (!b) return;
-  var live = (function() { var c = window.SMC_CONFIG || {}; return !!(c.url && c.anonKey); })();
+  let live = (function() { let c = window.SMC_CONFIG || {}; return !!(c.url && c.anonKey); })();
   openSheet(
     "বইটি এলে জানাব",
     '<div class="bk-os"><div class="bk-mini" style="--a:' + b.a + ";--b:" + b.b + '"><em>' + b.sym + "</em></div><div><b>" + esc(b.t) + "</b><small>" + esc(b.s) + '</small><span class="bk-op">শীঘ্রই আসছে</span></div></div>' + ptx("বইটি প্রকাশ হলে সবার আগে তোমাকে জানাব। মোবাইল নম্বর দাও।") + fld("bk-nt", "মোবাইল নম্বর", "tel", "01XXXXXXXXX", "সঠিক নম্বর দিন") + '<button type="button" class="rb f" id="bk-ng"><i><svg><use href="#ar"/></svg></i><span>আমাকে জানাও</span></button>',
     function() {
-      var i = $("#bk-nt");
+      let i = $("#bk-nt");
       i.value = acct && acct.phone || "";
       i.addEventListener("input", function() {
         i.value = auEn(i.value).replace(/\D/g, "").slice(0, 11);
       });
       $("#bk-ng").onclick = function() {
         if (!/^01[3-9][0-9]{8}$/.test(i.value.trim())) return bad("bk-nt");
-        var ph = i.value.trim(), btn = this, lbl = btn.innerHTML;
+        let ph = i.value.trim(), btn = this, lbl = btn.innerHTML;
         spin(btn);
  /* PF-A6 (live): store the number for real - join_book_waitlist (sql/step27) */
-        var c = window.SMC_CONFIG, h = { apikey: c.anonKey, "Content-Type": "application/json" };
+        let c = window.SMC_CONFIG, h = { apikey: c.anonKey, "Content-Type": "application/json" };
         if (/^eyJ/.test(c.anonKey)) h.Authorization = "Bearer " + c.anonKey;
-        var ac = "AbortController" in window ? new AbortController() : null, to = setTimeout(function() { if (ac) ac.abort(); }, 15000);
+        let ac = "AbortController" in window ? new AbortController() : null, to = setTimeout(function() { if (ac) ac.abort(); }, 15000);
         fetch(String(c.url).replace(/\/+$/, "") + "/rest/v1/rpc/join_book_waitlist", {
           method: "POST", headers: h, body: JSON.stringify({ p_book: id, p_phone: ph }),
           signal: ac ? ac.signal : undefined, cache: "no-store"
@@ -2131,13 +2114,13 @@ function bkNotify(id) {
           return r.json().catch(function() { return null; }).then(function(d) { return { ok: r.ok, d: d }; });
         }).catch(function() { clearTimeout(to); return { ok: false, d: null, net: true }; })
           .then(function(res) {
-            var d = res && res.d;
+            let d = res && res.d;
             if (res && res.ok && (!d || d.ok !== false)) { /* d.okfalse → server-side rejection (rate limit, bad phone) */
-              var dup = d && d.already === true;
+              let dup = d && d.already === true;
               okView(dup ? "আগেই জানিয়েছেন!" : "ধন্যবাদ!", b.t + " প্রকাশ হলে " + (dup ? "এই নম্বরে আগেই জানানো হয়েছে।" : "তোমাকে জানানো হবে।"), "ঠিক আছে");
             } else {
               if (btn) { btn.disabled = false; btn.innerHTML = lbl; }
-              var m = (d && (d.message || d.msg)) || "";
+              let m = (d && (d.message || d.msg)) || "";
               toast(m || (res && res.net ? "ইন্টারনেট সমস্যা, আবার চেষ্টা করুন" : "এখন সম্ভব হচ্ছে না, একটু পরে চেষ্টা করুন"));
             }
           });
@@ -2150,20 +2133,20 @@ BOOKS.forEach(function(b) {
   items.push([b.t + " — " + b.s, b.st === "soon" ? "আসন্ন বই" : "বই — ৳" + bn(b.p), "mi-book", "bk:" + b.id]);
 });
 /* view switching for courses / home / books links, even if the address already matches */
-var VW = { "#courses": "cpg", "#books": "bkp", "#published-books": "bkp", "#upcoming-books": "bkp", "#home": "" };
+let VW = { "#courses": "cpg", "#books": "bkp", "#published-books": "bkp", "#upcoming-books": "bkp", "#home": "" };
 document.addEventListener("click", function(e) {
-  var a = e.target.closest("a");
+  let a = e.target.closest("a");
   if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || a.target) return;
-  var h = a.getAttribute("href");
+  let h = a.getAttribute("href");
   if (!(h in VW)) return;
-  var b = document.body;
+  let b = document.body;
   if (b.classList.contains("au") || b.classList.contains("pf")) return;
-  var cur = b.classList.contains("bkp") ? "bkp" : b.classList.contains("cpg") ? "cpg" : "";
+  let cur = b.classList.contains("bkp") ? "bkp" : b.classList.contains("cpg") ? "cpg" : "";
   if (cur === VW[h] && (!BKH[h] || BKH[h] === bkTab)) return;
   e.preventDefault();
   bkGo(h);
 });
-var PGV = { "#about": "abt", "#routine": "rtn" };
+let PGV = { "#about": "abt", "#routine": "rtn" };
 function abGo(h) {
   h = h || "#about";
   if (location.hash !== h) {
@@ -2179,25 +2162,25 @@ function abGo(h) {
   abRoute();
 }
 document.addEventListener("click", function(e) {
-  var a = e.target.closest && e.target.closest("a"), h = a && a.getAttribute("href");
+  let a = e.target.closest && e.target.closest("a"), h = a && a.getAttribute("href");
   if (!a || !PGV[h] || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
   e.preventDefault();
   abGo(h);
 });
 function rtBuild() {
-  var td = (new Date()).getDay(), R = PF_RT.some(function(r) {
+  let td = (new Date()).getDay(), R = PF_RT.some(function(r) {
     return r[0] === 5;
   }) ? PF_RT.slice() : PF_RT.concat([[5, "শুক্র", "লাইভ ক্লাস নেই", "রেকর্ডেড ক্লাস দেখার দিন", "বিরতি"]]), t2 = R.filter(function(r) {
     return r[0] === td;
   })[0];
   $("#rt-wk").innerHTML = R.map(function(r) {
-    var on = r[0] === td;
+    let on = r[0] === td;
     return '<div class="rt-d' + (on ? " on" : "") + '"><span class="rt-n">' + r[1] + (on ? "<em>আজ</em>" : "") + "</span><b>" + r[3] + "</b><small>" + r[4] + "</small><time>" + r[2] + "</time></div>";
   }).join("");
   $("#rt-today").innerHTML = t2 && td !== 5 ? '<small><i class="rt-dot"></i>আজকের ক্লাস</small><b>' + t2[3] + "</b><span>" + t2[1] + " · " + t2[2] + " · " + t2[4] + "</span>" : "<small>আজকের ক্লাস</small><b>আজ লাইভ ক্লাস নেই</b>";
 }
 function abRoute() {
-  var b = document.body, c = PGV[location.hash], cur = b.classList.contains("abt") ? "abt" : b.classList.contains("rtn") ? "rtn" : "";
+  let b = document.body, c = PGV[location.hash], cur = b.classList.contains("abt") ? "abt" : b.classList.contains("rtn") ? "rtn" : "";
   if (c) {
     b.classList.remove("cpg");
     b.classList.remove("bkp");
@@ -2213,7 +2196,7 @@ function abRoute() {
     if (c === "rtn") rtBuild();
   } else if (cur) {
     b.classList.remove(cur);
-    var h = location.hash, e = h.length > 1 && document.getElementById(h.slice(1));
+    let h = location.hash, e = h.length > 1 && document.getElementById(h.slice(1));
     if (e && $("#home").contains(e)) setTimeout(function() {
       e.scrollIntoView();
     }, 0);
@@ -2222,7 +2205,7 @@ function abRoute() {
   navOn();
 }
 $("#ab-chat").onclick = function() {
-  var f = $(".fab");
+  let f = $(".fab");
   if (f) f.click();
 };
 addEventListener("hashchange", abRoute);
@@ -2243,13 +2226,13 @@ bkRoute();
   function put(el, v) { if (el) el.textContent = v; show(el, !!v); }
   function link(el, href, label) {
     if (!el) return;
-    if (href) { el.setAttribute("href", href); if (label != null) { var t = el.querySelector("span"); (t || el).textContent = label; } }
+    if (href) { el.setAttribute("href", href); if (label != null) { let t = el.querySelector("span"); (t || el).textContent = label; } }
     else el.removeAttribute("href");
     show(el, !!href);
   }
   function row(el, label, value) {
     if (!el) return;
-    var b = el.querySelector("b"), sp = el.querySelector("span");
+    let b = el.querySelector("b"), sp = el.querySelector("span");
     if (b) b.textContent = value;
     if (sp && label) sp.textContent = label;
     show(el, !!value);
@@ -2258,8 +2241,8 @@ bkRoute();
      Settings simply does not render: no dead #top links, no "coming soon" notes. */
   window.renderContact = function(C, PAY) {
     C = C || {}; PAY = PAY || {};
-    var ph = S(C.phone).trim(), tel = ph.replace(/[\s()-]/g, ""), em = S(C.email).trim(), ad = S(C.address).trim(), hr = S(C.hours).trim();
-    var digits = S(C.whatsapp).replace(/\D/g, "");
+    let ph = S(C.phone).trim(), tel = ph.replace(/[\s()-]/g, ""), em = S(C.email).trim(), ad = S(C.address).trim(), hr = S(C.hours).trim();
+    let digits = S(C.whatsapp).replace(/\D/g, "");
     if (/^01[3-9]\d{8}$/.test(digits)) digits = "88" + digits; /* local 01XXXXXXXXX -> wa.me needs the country code */
     if (digits.length < 10 || digits.length > 15) digits = ""; /* empty or not a plausible number: no WhatsApp button */
     if (window.SMC_PH) { SMC_PH.phone = ph; SMC_PH.hours = hr; }
@@ -2277,36 +2260,36 @@ bkRoute();
     link(document.getElementById("ab-mail"), em ? "mailto:" + em : "");
     /* social, app stores, floating chat links — v19: unconfigured icons are hidden, and when
        NO social link at all is configured the whole "সোশ্যাল মিডিয়া" block disappears */
-    var soc = { Facebook: C.facebook, YouTube: C.youtube, Instagram: C.instagram, TikTok: C.tiktok };
-    var socN = 0;
+    let soc = { Facebook: C.facebook, YouTube: C.youtube, Instagram: C.instagram, TikTok: C.tiktok };
+    let socN = 0;
     QA("footer .so a").forEach(function(x) {
-      var u = url(soc[x.getAttribute("aria-label")]);
+      let u = url(soc[x.getAttribute("aria-label")]);
       if (u) { x.href = u; x.target = "_blank"; x.rel = "noopener noreferrer"; x.style.display = ""; socN++; }
       else { x.removeAttribute("href"); x.style.display = "none"; }
     });
-    var soWrap = document.querySelector("footer .so");
+    let soWrap = document.querySelector("footer .so");
     if (soWrap) soWrap.style.display = socN ? "" : "none";
-    var soH = document.getElementById("ft-so-h");
+    let soH = document.getElementById("ft-so-h");
     if (soH) soH.style.display = socN ? "" : "none";
-    var anyApp = false; /* v17.2: dead badges stay hidden until Admin → Website Settings has a real store URL */
-    QA("footer .apb").forEach(function(x) { var u = url(x.textContent.indexOf("App Store") > -1 ? C.appStore : C.playStore); if (u) { anyApp = true; x.href = u; x.target = "_blank"; x.rel = "noopener noreferrer"; x.style.display = ""; } else { x.removeAttribute("href"); x.style.display = "none"; } });
-    var apWrap = document.querySelector("footer .ap");
-    if (apWrap) { var apOn = anyApp ? "" : "none"; apWrap.style.display = apOn; var apH = apWrap.previousElementSibling; if (apH && apH.tagName === "H4") apH.style.display = apOn; }
+    let anyApp = false; /* v17.2: dead badges stay hidden until Admin → Website Settings has a real store URL */
+    QA("footer .apb").forEach(function(x) { let u = url(x.textContent.indexOf("App Store") > -1 ? C.appStore : C.playStore); if (u) { anyApp = true; x.href = u; x.target = "_blank"; x.rel = "noopener noreferrer"; x.style.display = ""; } else { x.removeAttribute("href"); x.style.display = "none"; } });
+    let apWrap = document.querySelector("footer .ap");
+    if (apWrap) { let apOn = anyApp ? "" : "none"; apWrap.style.display = apOn; let apH = apWrap.previousElementSibling; if (apH && apH.tagName === "H4") apH.style.display = apOn; }
     QA("#fabm a").forEach(function(x) {
-      var l = x.getAttribute("aria-label");
+      let l = x.getAttribute("aria-label");
       if (l === "WhatsApp") {
  /* the page holds no number: the button exists only while settings.contact.whatsapp is a real number */
         if (digits) { x.href = "https://wa.me/" + digits; x.style.display = ""; }
         else { x.removeAttribute("href"); x.style.display = "none"; }
       }
  /* PC-4: no hardcoded brand links - the FAB appears only when Admin → Website Settings provides a real URL */
-      else if (l === "Telegram") { var t = url(C.telegram); if (t) { x.href = t; x.style.display = ""; } else { x.removeAttribute("href"); x.style.display = "none"; } }
-      else if (l === "Facebook Page") { var fbu = url(C.facebook); if (fbu) { x.href = fbu; x.style.display = ""; } else { x.removeAttribute("href"); x.style.display = "none"; } }
+      else if (l === "Telegram") { let t = url(C.telegram); if (t) { x.href = t; x.style.display = ""; } else { x.removeAttribute("href"); x.style.display = "none"; } }
+      else if (l === "Facebook Page") { let fbu = url(C.facebook); if (fbu) { x.href = fbu; x.style.display = ""; } else { x.removeAttribute("href"); x.style.display = "none"; } }
     });
  /* v19: the floating contact button is only useful while it has at least one target */
-    var fabOn = false;
+    let fabOn = false;
     QA("#fabm a").forEach(function(x) { if (x.style.display !== "none") fabOn = true; });
-    var fab = document.getElementById("fab");
+    let fab = document.getElementById("fab");
     if (fab) fab.style.display = fabOn ? "" : "none";
     /* v19: the payment strip is owned by the gateway module's paintNote() — it merges the gateway
        methods (gw_settings) with the manual numbers (pub.payment) and hides everything when a
@@ -2319,17 +2302,17 @@ bkRoute();
   /* ===== Course cards + course detail page =====
      Everything comes from data.courses[i] (RPC get_public_site).
      renderHome(home, courses) draws the hero + popular courses and hands the same courses to the detail page. */
-  var BUY = {}, RAW = {}, STATE = "loading"; /* STATE: loading -> ready | error */
-  var EXT = ' target="_blank" rel="noopener noreferrer"';
-  var T0 = document.title, G = "linear-gradient(135deg,#b81d29,#df2232)";
-  var THEME = {
+  let BUY = {}, RAW = {}, STATE = "loading"; /* STATE: loading -> ready | error */
+  let EXT = ' target="_blank" rel="noopener noreferrer"';
+  let T0 = document.title, G = "linear-gradient(135deg,#b81d29,#df2232)";
+  let THEME = {
     navy: "radial-gradient(circle at 50% 30%,rgba(43,91,214,.55),transparent 55%),linear-gradient(160deg,#07122e,#050505)",
     magenta: "radial-gradient(circle at 50% 30%,rgba(214,31,122,.5),transparent 55%),linear-gradient(160deg,#240617,#050505)",
     emerald: "radial-gradient(circle at 50% 30%,rgba(53,194,138,.45),transparent 55%),linear-gradient(160deg,#062118,#050505)",
     amber: "radial-gradient(circle at 50% 30%,rgba(216,154,16,.48),transparent 55%),linear-gradient(160deg,#261a04,#050505)"
   };
-  var CD = {};
-  var OR = [], M = function(a, f) {
+  let CD = {};
+  let OR = [], M = function(a, f) {
     return a.map(f).join("");
   }, I = function(n) {
     return '<svg><use href="#' + n + '"/></svg>';
@@ -2343,28 +2326,28 @@ bkRoute();
   function url(u) { u = S(u).trim(); return /^(https?:\/\/|tel:|mailto:)/i.test(u) ? u : ""; }
   function css(c) { c = S(c); return /^[#\w\s%.,()\-]+$/.test(c) && !/url|expression|import/i.test(c) ? c : ""; }
   function dec1(n) { return Number(n).toLocaleString("bn-BD", { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
-  function first1(name) { var a = Array.from(S(name).trim()); return (a[0] || "S").toUpperCase(); }
+  function first1(name) { let a = Array.from(S(name).trim()); return (a[0] || "S").toUpperCase(); }
  /* v20: admin-uploaded images (ImgBB / any https link) -> a value that is safe inside url('…') */
   function imgU(u) { u = S(u).trim(); return /^https?:\/\/\S+$/i.test(u) ? u.replace(/["'()\\<>\s]/g, function(ch) { return "%" + ch.charCodeAt(0).toString(16); }) : ""; }
   function mapCourse(c, gen) {
-    var chips = [];
+    let chips = [];
     if (c.batch) chips.push(S(c.batch));
     A(c.chips).forEach(function(x) { x = S(x); if (x && chips.indexOf(x) < 0) chips.push(x); });
-    var price = Number(c.price) || 0, old = Number(c.old_price) || 0, outline = A(c.outline), chCount = 0;
-    var md = outline.map(function(s) {
-      var ch = A(s.chapters); chCount += ch.length;
-      var sub = S(s.subtitle) || "{n}টি চ্যাপ্টার";
+    let price = Number(c.price) || 0, old = Number(c.old_price) || 0, outline = A(c.outline), chCount = 0;
+    let md = outline.map(function(s) {
+      let ch = A(s.chapters); chCount += ch.length;
+      let sub = S(s.subtitle) || "{n}টি চ্যাপ্টার";
       return [E(s.title), E(sub.replace("{n}", bn(ch.length))), ch.map(E)];
     });
-    var bund = A(c.bundles).map(function(b) { return [E(b.code), E(b.name), css(b.grad) || G]; });
-    var th = A(c.teachers)[0];
-    var rating = c.rating == null ? null : Number(c.rating), rc = Number(c.review_count) || 0, en = Number(c.enrolled) || 0;
-    var st = [];
+    let bund = A(c.bundles).map(function(b) { return [E(b.code), E(b.name), css(b.grad) || G]; });
+    let th = A(c.teachers)[0];
+    let rating = c.rating == null ? null : Number(c.rating), rc = Number(c.review_count) || 0, en = Number(c.enrolled) || 0;
+    let st = [];
     if (c.duration) st.push([E(c.duration), "কোর্স সময়কাল"]);
     st.push(bund.length ? [bn(bund.length) + "টি", "কোর্স বান্ডেল"] : [bn(chCount) + "টি", "চ্যাপ্টার"]);
     st.push([bn(en), "শিক্ষার্থী"]);
     if (rating) st.push([dec1(rating), "রেটিং (" + bn(rc) + ")"]);
-    var o = {
+    let o = {
       cat: E(c.cat), sh: E(c.short_title || c.title), title: E(c.title),
       h: [E(c.h1 || c.title), E(c.h2)], chips: chips.map(E),
       off: old > price && old > 0 ? Math.round((old - price) / old * 100) : 0,
@@ -2382,16 +2365,16 @@ bkRoute();
   }
   function rebuildSearch() {
     if (!window.items) return;
-    var it = [];
+    let it = [];
     OR.forEach(function(id) {
-      var c = CD[id];
+      let c = CD[id];
       it.push([c.title, P(c.price), /^HSC/.test(c.chips[0] || "") ? "mi-cap" : "mi-sigma", "c"]);
       (c.bn || []).forEach(function(b) { it.push([b[1], "Bundle", "mi-calc", "b"]); });
     });
     items.splice.apply(items, [0, items.length].concat(it, items.filter(function(i) { return i[3] !== "c" && i[3] !== "b"; })));
   }
   function setCourses(list, gen) {
-    var g = A(gen).map(function(q) { return [E(q[0]), E(q[1])]; }), ids = [], cd = {}, buy = {}, raw = {};
+    let g = A(gen).map(function(q) { return [E(q[0]), E(q[1])]; }), ids = [], cd = {}, buy = {}, raw = {};
     A(list).forEach(function(c) {
       if (!c || !/^[a-z0-9-]+$/i.test(S(c.id))) return;
       ids.push(c.id); raw[c.id] = c; cd[c.id] = mapCourse(c, g); buy[c.id] = url(c.buy_url) || "#course-" + c.id;
@@ -2400,7 +2383,7 @@ bkRoute();
     ids.forEach(function(id) { CD[id] = cd[id]; BUY[id] = buy[id]; RAW[id] = raw[id]; });
     OR.splice.apply(OR, [0, OR.length].concat(ids));
     STATE = "ready";
-    var h = ids.length ? "#course-" + ids[0] : "#courses";
+    let h = ids.length ? "#course-" + ids[0] : "#courses";
     $$("#hf .rb").forEach(function(a) { a.setAttribute("href", h); });
     /* v19: the drawer course submenu is the batch list (smcRenderBatches) — its links must keep
        pointing at #courses with a batch pre-filter, so nothing rewrites them here any more. */
@@ -2408,30 +2391,30 @@ bkRoute();
   }
  /* renderHome(data.settings.home, data.courses): hero + popular courses; the same courses feed the detail page */
   function renderHome(home, courses, opts) {
-    var H = home || {}, hero = $("#home .h-hero");
+    let H = home || {}, hero = $("#home .h-hero");
     /* v19: keep the share/SEO meta in sync with what the admin has set in Website Settings
        (the <head> keeps its generic fallback for the very first paint) */
     try {
       if (H.heroTitle) {
-        var mt = "Shafik Math Care – " + H.heroTitle;
-        var ogt = document.querySelector('meta[property="og:title"]'), twt = document.querySelector('meta[name="twitter:title"]');
+        let mt = "Shafik Math Care – " + H.heroTitle;
+        let ogt = document.querySelector('meta[property="og:title"]'), twt = document.querySelector('meta[name="twitter:title"]');
         if (ogt) ogt.content = mt; if (twt) twt.content = mt;
       }
       if (H.heroSub) {
-        var mde = document.querySelector('meta[name="description"]'), ogd = document.querySelector('meta[property="og:description"]');
+        let mde = document.querySelector('meta[name="description"]'), ogd = document.querySelector('meta[property="og:description"]');
         if (mde) mde.content = H.heroSub; if (ogd) ogd.content = H.heroSub;
       }
     } catch (e) {}
     if (hero) {
-      var set = function(sel, v) { var el = $(sel, hero); if (el) el.textContent = S(v); };
+      let set = function(sel, v) { let el = $(sel, hero); if (el) el.textContent = S(v); };
       set("#h-eb", H.eyebrow); set("#h-title", H.heroTitle); set("#h-sub", H.heroSub);
-      var cta = $("#h-cta", hero), tr = $("#h-tr", hero);
+      let cta = $("#h-cta", hero), tr = $("#h-tr", hero);
       if (cta) cta.innerHTML = (H.ctaPrimary ? '<a class="hb p" href="#courses">' + E(H.ctaPrimary) + "</a>" : "") + (H.ctaSecondary ? '<a class="hb" href="#contact">' + E(H.ctaSecondary) + "</a>" : "");
       if (tr) tr.innerHTML = A(H.stats).map(function(x) { return "<li><b>" + E(x.v) + "</b><span>" + E(x.l) + "</span></li>"; }).join("");
       hero.removeAttribute("aria-busy");
     }
     setCourses(courses, (opts || {}).faqGeneral);
-    var hc = $("#hc");
+    let hc = $("#hc");
     if (hc) hc.innerHTML = OR.length ? OR.slice(0, 4).map(card).join("") : '<p class="tx2" style="grid-column:1/-1;margin:0;padding:.5rem 0">' + emptyMsg() + "</p>";
     last = null;
     render();
@@ -2440,7 +2423,7 @@ bkRoute();
   function loadFailed() {
     if (STATE !== "loading") return;
     STATE = "error";
-    var hero = $("#home .h-hero"), t = $("#h-title"), hc = $("#hc");
+    let hero = $("#home .h-hero"), t = $("#h-title"), hc = $("#hc");
     if (hero && t && !t.textContent) {
       t.textContent = "সাইটের তথ্য লোড করা যায়নি";
       $("#h-sub").textContent = "ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করো।";
@@ -2448,13 +2431,13 @@ bkRoute();
       $("#h-retry").onclick = function(e) { e.preventDefault(); location.reload(); };
       hero.removeAttribute("aria-busy");
     }
-    if (hc) hc.innerHTML = '<p class="tx2" style="grid-column:1/-1;margin:0;padding:.5rem 0">' + emptyMsg() + "</p>";
+    if (hc) hc.innerHTML = '<div class="smc-err-box"><p>' + emptyMsg() + '</p>' + (failed ? '<button type="button" class="rb" data-smc-retry="site"><span>আবার চেষ্টা করুন</span></button>' : '') + '</div>';
     last = null;
     render();
   }
   function ban(c, f) {
  /* v20: the banner image the admin uploaded (courses.thumbnail) is the card/detail background; theme gradient is only the fallback */
-    var st = c.img ? ' style="background:url(\'' + c.img + '\') center/cover no-repeat"' : "";
+    let st = c.img ? ' style="background:url(\'' + c.img + '\') center/cover no-repeat"' : "";
     return '<div class="ban' + (c.img ? ' has-img' : "") + '"' + st + '>' + (c.off ? '<span class="off">' + bn(c.off) + '% OFF</span>' : "") + '<span class="tl">SHAFIK MATH CARE</span><h3>' + c.h[0] + "<b>" + c.h[1] + '</b></h3><div class="chips">' + M(c.chips, function(x) {
       return "<span>" + x + "</span>";
     }) + "</div>" + (f ? '<div class="faces">' + M(["#7a2a3a", "#2a4a7a", "#4a2a7a", "#2a7a5a", "#7a5a2a"], function(x) {
@@ -2465,7 +2448,7 @@ bkRoute();
     return '<div class="pr"><div>' + (c.old > c.price ? "<s>" + P(c.old) + "</s>" : "") + "<b>" + P(c.price) + '</b></div><div class="en">' + I("us") + bn(c.en) + "</div></div>";
   }
   function card(id) {
-    var c = CD[id];
+    let c = CD[id];
     return '<article class="cc" data-cid="' + id + '">' + ban(c) + pr(c) + '<div class="cat">' + c.cat + '</div><div class="ttl">' + c.title + '</div><div class="star"><b style="margin:0">' + (c.rate ? (c.rtxt || "৪.৯ (১২০)") : "নতুন কোর্স") + '</b></div><button type="button" class="rb f" data-buy="' + id + '"' + "><i>" + I("rt") + '</i>কোর্সটি কিনুন</button><a class="gb" href="#course-' + id + '">বিস্তারিত দেখুন</a></article>';
   }
   function acc(a, o) {
@@ -2476,7 +2459,7 @@ bkRoute();
     }) + "</div>";
   }
   function detail(id) {
-    var c = CD[id], st = c.rate ? '<em class="stars" aria-label="5 star rating">' + I("st").repeat(5).replace(/<svg>/g, '<svg class="fi">') + "</em><b>" + (c.rtxt || "৪.৯ (১২০)") + "</b>" : '<b style="margin:0">নতুন কোর্স</b>';
+    let c = CD[id], st = c.rate ? '<em class="stars" aria-label="5 star rating">' + I("st").repeat(5).replace(/<svg>/g, '<svg class="fi">') + "</em><b>" + (c.rtxt || "৪.৯ (১২০)") + "</b>" : '<b style="margin:0">নতুন কোর্স</b>';
     return '<nav class="h-bc" aria-label="Breadcrumb"><a href="#home">হোম</a><span>/</span><a href="#courses">কোর্সসমূহ</a><span>/</span><a href="#course-' + id + '" aria-current="page">' + c.sh + '</a></nav><div class="lay"><aside class="side"><div class="card">' + ban(c, 1) + pr(c) + '<div class="cat">' + c.cat + '</div><h1 class="ttl">' + c.title + '</h1><div class="star">' + st + '</div><button id="buy" type="button" class="rb f" data-buy="' + id + '"' + "><i>" + I("rt") + '</i>কোর্সটি কিনুন</button></div></aside><div class="main"><section><div class="in"><h4>কোর্সে যা যা থাকছে</h4><ul class="ck">' + M(c.inc, function(x) {
       return "<li><i>" + I("ck") + "</i>" + x + "</li>";
     }) + "</ul></div></section><section><h2>কোর্স সম্পর্কে</h2>" + (c.rate ? '<div class="rt"><a href="#routine">ক্লাস রুটিন</a></div>' : "") + '<div class="txt" id="tx">' + M(c.ab, function(x) {
@@ -2494,32 +2477,32 @@ bkRoute();
     }), card) + '</div></section><section class="h-end"><div><h2>' + P(c.price) + '</h2></div><button id="buy2" type="button" class="hb p" data-buy="' + id + '"' + ">কোর্সটি কিনুন</button></section></div></div>";
   }
   function listBody() {
-    var s = window.SMC_BT || "", arr = OR.filter(function(id) {
+    let s = window.SMC_BT || "", arr = OR.filter(function(id) {
       return !s || CD[id].chips[0] === s;
     });
     return '<div class="bk-chips" role="group" aria-label="ক্লাস ও ব্যাচ">' + [""].concat(SMC_BATCHES).map(function(b) {
-      var eb = esc(b);
+      let eb = esc(b);
       return '<button type="button" data-bt="' + eb + '" class="' + (b === s ? "on" : "") + '" aria-pressed="' + (b === s) + '">' + (eb || "সব ব্যাচ") + "</button>";
     }).join("") + "</div>" + (arr.length ? '<div class="cg">' + M(arr, card) + "</div>" : '<div class="lh"><p>' + (s ? esc(s) + " ব্যাচের কোর্স শীঘ্রই আসছে। অন্য ব্যাচ দেখো।" : emptyMsg()) + "</p></div>");
   }
   function list() {
     return '<nav class="h-bc" aria-label="Breadcrumb"><a href="#home">হোম</a><span>/</span><a href="#courses" aria-current="page">কোর্সসমূহ</a></nav><div class="lh"><h2>সকল কোর্স</h2><p>কোর্স বেছে নাও, বিস্তারিত দেখে তারপর কিনো।</p></div>' + listBody();
   }
-  var last = null;
+  let last = null;
   function render() {
-    var b = document.body, top = document.getElementById("top"), bar = document.getElementById("cdb");
+    let b = document.body, top = document.getElementById("top"), bar = document.getElementById("cdb");
     if (!b.classList.contains("cpg")) {
       last = null;
       document.title = T0;
       return;
     }
-    var m = location.hash.match(/^#course-(.+)$/), id = m && CD[m[1]] ? m[1] : "", key = id || (m && STATE !== "ready" ? "wait-" + STATE : "list");
+    let m = location.hash.match(/^#course-(.+)$/), id = m && CD[m[1]] ? m[1] : "", key = id || (m && STATE !== "ready" ? "wait-" + STATE : "list");
     if (key === last) return;
-    var first = last === null;
+    let first = last === null;
     last = key;
     top.innerHTML = id ? detail(id) : /^wait-/.test(key) ? '<nav class="h-bc" aria-label="Breadcrumb"><a href="#home">হোম</a><span>/</span><a href="#courses">কোর্সসমূহ</a></nav><div class="lh"><p>' + emptyMsg() + "</p></div>" : list();
     if (id) {
-      var c = CD[id];
+      let c = CD[id];
       document.title = c.title + " – Shafik Math Care";
       document.getElementById("cdo").textContent = P(c.old);
       document.getElementById("cdp").textContent = P(c.price);
@@ -2536,51 +2519,51 @@ bkRoute();
      the site: the course's external buy_url is NOT opened, even as a fallback —
      without the bridge the button just goes to the course detail page instead. */
   document.addEventListener("click", function(e) {
-    var b = e.target.closest && e.target.closest("[data-buy]");
+    let b = e.target.closest && e.target.closest("[data-buy]");
     if (!b) return;
     e.preventDefault();
     e.stopImmediatePropagation(); /* a buy click must not also open the course detail */
-    var id = b.getAttribute("data-buy"), c = CD[id];
+    let id = b.getAttribute("data-buy"), c = CD[id];
     if (window.SMC_BUY_COURSE && c) {
       window.SMC_BUY_COURSE({ id: id, title: c.title, price: c.price, old_price: c.old });
       return;
     }
-    var h = "#course-" + id;
+    let h = "#course-" + id;
     if (typeof bkGo === "function") bkGo(h);
     else location.hash = h.slice(1);
   });
   document.addEventListener("click", function(e) {
-    var b = e.target.closest && e.target.closest("[data-bt]");
+    let b = e.target.closest && e.target.closest("[data-bt]");
     if (!b || !document.body.classList.contains("cpg") || /^#course-/.test(location.hash)) return;
     e.preventDefault();
     window.SMC_BT = b.dataset.bt;
     document.getElementById("top").innerHTML = list();
   }, true);
   window.goCourse = function(id) {
-    var h = "#course-" + id;
+    let h = "#course-" + id;
     if (typeof bkGo === "function") bkGo(h);
     else location.hash = h.slice(1);
     render();
   };
   document.addEventListener("click", function(e) {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
-    var l = e.target.closest && e.target.closest('a[href^="#course-"]');
+    let l = e.target.closest && e.target.closest('a[href^="#course-"]');
     if (!l) return;
-    var m = l.getAttribute("href").match(/^#course-(.+)$/);
+    let m = l.getAttribute("href").match(/^#course-(.+)$/);
     if (m && CD[m[1]]) {
       e.preventDefault();
       goCourse(m[1]);
     }
   }, true);
   document.addEventListener("click", function(e) {
-    var t = e.target;
-    var sm = t.closest && t.closest("#sm");
+    let t = e.target;
+    let sm = t.closest && t.closest("#sm");
     if (sm) {
-      var x = document.getElementById("tx").classList.toggle("o");
+      let x = document.getElementById("tx").classList.toggle("o");
       sm.textContent = x ? "কম দেখুন" : "আরও দেখুন";
       return;
     }
-    var cc = t.closest && t.closest(".cc[data-cid]");
+    let cc = t.closest && t.closest(".cc[data-cid]");
     if (cc && !t.closest("a")) goCourse(cc.dataset.cid);
   });
   window.renderHome = renderHome;
@@ -2595,15 +2578,15 @@ bkRoute();
 })();
 
 (function() {
-  var T1 = document.title, CART = (function() {
-    var o = {}, s = SMC_DB.cart || {};
+  let T1 = document.title, CART = (function() {
+    let o = {}, s = SMC_DB.cart || {};
     Object.keys(s).forEach(function(k) {
-      var b = BK(k), q = Math.floor(+s[k]);
+      let b = BK(k), q = Math.floor(+s[k]);
       if (b && b.st === "pub" && q > 0) o[k] = Math.min(10, q);
     });
     return o;
   })(), lastP = null, B = document.body;
-  var I = function(n) {
+  let I = function(n) {
     return '<svg><use href="#' + n + '"/></svg>';
   }, P = function(n) {
     return "৳" + bn(n);
@@ -2611,7 +2594,7 @@ bkRoute();
     return Math.round((b.o - b.p) / b.o * 100);
   };
   function goBook(id) {
-    var h = "#book-" + id;
+    let h = "#book-" + id;
     if (typeof bkGo === "function") bkGo(h);
     else location.hash = h.slice(1);
     pdpRoute();
@@ -2619,9 +2602,9 @@ bkRoute();
   window.goBook = goBook;
   document.addEventListener("click", function(e) {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
-    var l = e.target.closest && e.target.closest('a[href^="#book-"]');
+    let l = e.target.closest && e.target.closest('a[href^="#book-"]');
     if (!l) return;
-    var m = l.getAttribute("href").match(/^#book-(.+)$/);
+    let m = l.getAttribute("href").match(/^#book-(.+)$/);
     if (m && BK(m[1])) {
       e.preventDefault();
       goBook(m[1]);
@@ -2633,11 +2616,11 @@ bkRoute();
   /* PF-A1: the delivery-charge texts follow the admin's Website Settings (pub.contact.shipInside/shipOutside);
      falls back to 60/120 while the cache is cold or the keys are missing. */
   function ckShip() {
-    var n = { inside: 60, outside: 120 };
+    let n = { inside: 60, outside: 120 };
     try {
-      var c = JSON.parse(localStorage.getItem("smc.pub.v1") || "null");
-      var ct = c && typeof c.raw === "string" ? (JSON.parse(c.raw).settings || {}).contact || {} : {};
-      var a = Number(ct.shipInside), b2 = Number(ct.shipOutside);
+      let c = JSON.parse(localStorage.getItem("smc.pub.v1") || "null");
+      let ct = c && typeof c.raw === "string" ? (JSON.parse(c.raw).settings || {}).contact || {} : {};
+      let a = Number(ct.shipInside), b2 = Number(ct.shipOutside);
       if (isFinite(a) && a >= 0 && a <= 100000) n.inside = a;
       if (isFinite(b2) && b2 >= 0 && b2 <= 100000) n.outside = b2;
     } catch (e) {}
@@ -2651,12 +2634,12 @@ bkRoute();
     return (b.cv ? [b.cv] : []).concat(b.gal || []);
   }
   function bkView(b, i) {
-    var p = bkPics(b);
+    let p = bkPics(b);
     if (p[i] && (i > 0 || !b.cv)) return '<div class="bk-cv bk-x has-img" style="--a:' + b.a + ";--b:" + b.b + '"><img class="bk-img" src="' + esc(p[i]) + '" alt="' + esc(b.t) + '" loading="lazy"></div>';
     return front(b);
   }
   function bkThumbs(b) {
-    var p = bkPics(b);
+    let p = bkPics(b);
     if (p.length < 2) return "";
     return p.map(function(u, i) {
       return '<button type="button"' + (i === 0 ? ' class="on"' : "") + ' data-v="' + i + '" aria-label="ছবি ' + bn(i + 1) + '"><img class="pg-ti" src="' + esc(u) + '" alt="" loading="lazy"></button>';
@@ -2671,16 +2654,16 @@ bkRoute();
     return '<div class="bk-mini' + (c ? " " + c : "") + '" style="--a:' + b.a + ";--b:" + b.b + '">' + (b.cv ? '<img src="' + esc(b.cv) + '" alt="" loading="lazy">' : "<em>" + b.sym + "</em>") + "</div>";
   }
   function pdp(b) {
-    var soon = b.st === "soon", rel = BOOKS.filter(function(x) {
+    let soon = b.st === "soon", rel = BOOKS.filter(function(x) {
       return x.id !== b.id && x.st === "pub";
     }).slice(0, 4);
     return '<nav class="h-bc" aria-label="Breadcrumb"><a href="#home">হোম</a><span>/</span><a href="#books">বইসমূহ</a><span>/</span><a href="#book-' + b.id + '" aria-current="page">' + esc(b.t) + '</a></nav><div class="pd"><div class="pg"><div class="pg-m" id="pg-m">' + front(b) + '</div><div class="pg-t">' + bkThumbs(b) + '</div></div><div class="pi"><div class="pc">' + esc(b.cat) + " · " + esc(b.au) + '</div><h1 class="pt">' + esc(b.t) + '<small class="bk-sub">' + esc(b.s) + "</small></h1>" + (soon ? '<p class="bk-pr"><span class="bk-ss">শীঘ্রই আসছে</span></p>' : (b.rt > 0 ? '<div class="bk-rt" style="font-size:0.9375rem">★ ' + bn(b.rt) + " <span>(" + bn(b.rv) + ' রিভিউ)</span></div>' : "") + '<div class="pp"><b>' + P(b.p) + "</b><s>" + P(b.o) + "</s><em>" + bn(off(b)) + '% ছাড়</em></div><div style="color:#0e8a43;font-size:0.875rem">আপনি সাশ্রয় করছেন ' + P(b.o - b.p) + "</div>") + "<p>" + esc(b.d) + "</p>" + (soon ? '<div class="pbt"><button type="button" class="rb f" data-pa="notify"><i>' + I("ar") + "</i><span>প্রকাশ হলে জানাও</span></button></div>" : '<div class="pr2"><span class="bk-lbl" style="margin:0">কয়টি কপি?</span><div class="bk-q"><button type="button" data-q="-" aria-label="কমাও">−</button><b id="pq">১</b><button type="button" data-q="+" aria-label="বাড়াও">+</button></div></div><div class="pbt"><button type="button" class="rb f o" data-pa="cart"><i>' + I("cart-i") + '</i><span>কার্টে যোগ করুন</span></button><button type="button" class="rb f" data-pa="buy"><i>' + I("rt") + "</i><span>এখনই কিনুন</span></button></div>") + '<div class="ptr"><div>' + I("pin") + "সারা দেশে হোম ডেলিভারি</div><div>" + I("ck2") + "ক্যাশ অন ডেলিভারি</div><div>" + I("ph") + 'bKash / Nagad / Rocket পেমেন্ট</div></div><div class="cda"><details open><summary><span>বইয়ের বিশেষত্ব</span></summary><ul>' + b.f.map(function(x) {
       return "<li>" + I("ck") + esc(x) + "</li>";
-    }).join("") + '</ul></details><details><summary><span>বিস্তারিত তথ্য</span></summary><div style="padding:0 1.125rem 1rem">' + rows([["লেখক", esc(b.au)], ["শ্রেণি / লেভেল", esc(b.cat)], ["পৃষ্ঠা", "প্রায় " + bn(b.pg)], ["ভাষা", "বাংলা"], ["প্রকাশনী", "Shafik Math Care"]]) + "</div></details><details><summary><span>ডেলিভারি ও পেমেন্ট</span></summary><p>" + (function(){ var sp = ckShip(); return "ঢাকার ভেতরে ডেলিভারি চার্জ ৳" + bn(sp.inside) + ", ঢাকার বাইরে ৳" + bn(sp.outside) + "। পেমেন্ট করা যাবে ক্যাশ অন ডেলিভারিতে অথবা bKash / Nagad / Rocket-এ (Send Money)।"; })() + "</p></details></div></div></div>" + (rel.length ? '<section class="prl"><h2>আরও বই</h2><div class="bk-g">' + rel.map(bkCard).join("") + "</div></section>" : "");
+    }).join("") + '</ul></details><details><summary><span>বিস্তারিত তথ্য</span></summary><div style="padding:0 1.125rem 1rem">' + rows([["লেখক", esc(b.au)], ["শ্রেণি / লেভেল", esc(b.cat)], ["পৃষ্ঠা", "প্রায় " + bn(b.pg)], ["ভাষা", "বাংলা"], ["প্রকাশনী", "Shafik Math Care"]]) + "</div></details><details><summary><span>ডেলিভারি ও পেমেন্ট</span></summary><p>" + (function(){ let sp = ckShip(); return "ঢাকার ভেতরে ডেলিভারি চার্জ ৳" + bn(sp.inside) + ", ঢাকার বাইরে ৳" + bn(sp.outside) + "। পেমেন্ট করা যাবে ক্যাশ অন ডেলিভারিতে অথবা bKash / Nagad / Rocket-এ (Send Money)।"; })() + "</p></details></div></div></div>" + (rel.length ? '<section class="prl"><h2>আরও বই</h2><div class="bk-g">' + rel.map(bkCard).join("") + "</div></section>" : "");
   }
-  var last = null;
+  let last = null;
   function pdpRoute() {
-    var m = location.hash.match(/^#book-(.+)$/), b = m && BK(m[1]), el = document.getElementById("pdp"), bar = document.getElementById("pdb");
+    let m = location.hash.match(/^#book-(.+)$/), b = m && BK(m[1]), el = document.getElementById("pdp"), bar = document.getElementById("pdb");
     if (b) {
       ["cpg", "bkp", "abt", "rtn"].forEach(function(c) {
         if (B.classList.contains(c)) B.classList.remove(c);
@@ -2704,7 +2687,7 @@ bkRoute();
       if (bar) bar.hidden = true;
       last = null;
       document.title = T1;
-      var h2 = location.hash, e2 = h2.length > 1 && document.getElementById(h2.slice(1)), hm = document.getElementById("home");
+      let h2 = location.hash, e2 = h2.length > 1 && document.getElementById(h2.slice(1)), hm = document.getElementById("home");
       if (e2 && hm && hm.contains(e2) && !e2.hidden) setTimeout(function() { e2.scrollIntoView(); }, 0);
       navOn();
     }
@@ -2720,16 +2703,16 @@ bkRoute();
   function cartUI() {
     SMC_DB.cart = CART;
     dbSave();
-    var n = 0;
+    let n = 0;
     cartItems().forEach(function(x) {
       n += x[1];
     });
-    var c = document.getElementById("cartp");
+    let c = document.getElementById("cartp");
     c.hidden = !n;
     document.getElementById("cartn").textContent = bn(n);
   }
   function openCart() {
-    var it = cartItems();
+    let it = cartItems();
     if (!it.length) {
       openSheet("আপনার কার্ট", ptx("কার্ট এখন খালি। পছন্দের বই কার্টে যোগ করো।") + '<button type="button" class="rb f" id="cb-go"><i>' + I("rt") + "</i><span>বই দেখুন</span></button>", function() {
         $("#cb-go").onclick = function() {
@@ -2739,18 +2722,18 @@ bkRoute();
       });
       return;
     }
-    var sub = 0;
+    let sub = 0;
     it.forEach(function(x) {
       sub += x[0].p * x[1];
     });
     openSheet("আপনার কার্ট", '<div id="cb">' + it.map(function(x) {
-      var b = x[0];
+      let b = x[0];
       return '<div class="bk-os" data-id="' + b.id + '">' + mini(b) + '<div style="flex:1;min-width:0"><b>' + esc(b.t) + "</b><small>" + P(b.p) + " × " + bn(x[1]) + '</small><div class="bk-q" style="margin:0.5rem 0 0"><button type="button" data-c="-" aria-label="কমাও">−</button><b>' + bn(x[1]) + '</b><button type="button" data-c="+" aria-label="বাড়াও">+</button></div></div><button type="button" class="cx" data-c="x" aria-label="মুছে ফেলো">×</button></div>';
     }).join("") + '</div><div class="sum"><div class="t"><span>সাবটোটাল</span><b>' + P(sub) + '</b></div></div><button type="button" class="rb f" id="cb-ck"><i>' + I("rt") + "</i><span>অর্ডারে এগিয়ে যান</span></button>", function() {
       shb.onclick = function(e) {
-        var x = e.target.closest("[data-c]");
+        let x = e.target.closest("[data-c]");
         if (!x) return;
-        var id = x.closest("[data-id]").dataset.id, a = x.dataset.c;
+        let id = x.closest("[data-id]").dataset.id, a = x.dataset.c;
         if (a === "x") delete CART[id];
         else if (a === "+") {
           if (CART[id] < 10) CART[id]++;
@@ -2767,7 +2750,7 @@ bkRoute();
   }
  /* Checkout is its own page inside this file (route #checkout, script id="smc-checkout"). */
   function checkout(it, fromCart) {
-    var snap = it.map(function(x) { var b = x[0]; return { id: b.id, t: b.t, s: b.s, p: b.p, o: b.o, cv: b.cv || "", a: b.a, b: b.b, sym: b.sym, qty: x[1] }; });
+    let snap = it.map(function(x) { let b = x[0]; return { id: b.id, t: b.t, s: b.s, p: b.p, o: b.o, cv: b.cv || "", a: b.a, b: b.b, sym: b.sym, qty: x[1] }; });
     try { closeAll(); } catch (e) {}
     window.SMC_CHECKOUT(snap, fromCart);
   }
@@ -2776,12 +2759,12 @@ bkRoute();
     clear: function() { CART = {}; cartUI(); }
   };
   function act(e) {
-    var a = e.target.closest("[data-act]");
+    let a = e.target.closest("[data-act]");
     if (a) {
       a.dataset.act === "buy" ? goBook(a.dataset.id) : bkNotify(a.dataset.id);
       return;
     }
-    var o = e.target.closest("[data-open]");
+    let o = e.target.closest("[data-open]");
     if (o) goBook(o.dataset.open);
   }
   document.getElementById("hbk").innerHTML = BOOKS.filter(function(b) {
@@ -2789,8 +2772,8 @@ bkRoute();
   }).slice(0, 4).map(bkCard).join("");
   document.getElementById("hbk").addEventListener("click", act);
   document.getElementById("pdp").addEventListener("click", function(e) {
-    var t = e.target, id = last, b = id && BK(id);
-    var v = t.closest(".pg-t [data-v]");
+    let t = e.target, id = last, b = id && BK(id);
+    let v = t.closest(".pg-t [data-v]");
     if (v) {
       $$(".pg-t button").forEach(function(x) {
         x.classList.toggle("on", x === v);
@@ -2798,16 +2781,16 @@ bkRoute();
       document.getElementById("pg-m").innerHTML = bkView(b, +v.dataset.v || 0);
       return;
     }
-    var q = t.closest("[data-q]");
+    let q = t.closest("[data-q]");
     if (q) {
-      var n = n2(document.getElementById("pq").textContent) || 1;
+      let n = n2(document.getElementById("pq").textContent) || 1;
       n = q.dataset.q === "+" ? Math.min(10, n + 1) : Math.max(1, n - 1);
       document.getElementById("pq").textContent = bn(n);
       return;
     }
-    var pa = t.closest("[data-pa]");
+    let pa = t.closest("[data-pa]");
     if (pa && b) {
-      var n2q = n2(document.getElementById("pq") ? document.getElementById("pq").textContent : 1) || 1;
+      let n2q = n2(document.getElementById("pq") ? document.getElementById("pq").textContent : 1) || 1;
       if (pa.dataset.pa === "cart") {
         CART[id] = Math.min(10, (CART[id] || 0) + n2q);
         cartUI();
@@ -2826,7 +2809,7 @@ bkRoute();
     act(e);
   });
   document.getElementById("pdbb").addEventListener("click", function() {
-    var x = document.querySelector("#pdp [data-pa=buy]");
+    let x = document.querySelector("#pdp [data-pa=buy]");
     if (x) x.click();
   });
   document.getElementById("cartp").addEventListener("click", openCart);
@@ -2838,15 +2821,15 @@ bkRoute();
 
 /* Motion v3: ripple, cursor glow, tap flash */
 (function() {
-  var rm = matchMedia("(prefers-reduced-motion:reduce)").matches;
-  var BTN = ".rb,.hb,.pf-b,.bk-b,.gb,.cir,.fab,.apb,.au-g,.cin button,.bk-chips button,.co-fl button,.bk-tabs button,.sub a,.pg-t button";
-  var CARD = ".cc,.bk-c,.co-cd,.cx-cd,.bi,#home .h-why div,#home .h-tc div,#home .h-st li,#home .h-cat a,.ds-card";
+  let rm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  let BTN = ".rb,.hb,.pf-b,.bk-b,.gb,.cir,.fab,.apb,.au-g,.cin button,.bk-chips button,.co-fl button,.bk-tabs button,.sub a,.pg-t button";
+  let CARD = ".cc,.bk-c,.co-cd,.cx-cd,.bi,#home .h-why div,#home .h-tc div,#home .h-st li,#home .h-cat a,.ds-card";
   document.addEventListener("pointerdown", function(e) {
     if (e.button > 0 || !e.target.closest) return;
-    var t = e.target.closest(BTN);
+    let t = e.target.closest(BTN);
     if (t && !rm) {
       if (getComputedStyle(t).position === "static") t.style.position = "relative";
-      var r = t.getBoundingClientRect(), d = Math.hypot(Math.max(e.clientX - r.left, r.right - e.clientX), Math.max(e.clientY - r.top, r.bottom - e.clientY)) * 2, s = document.createElement("span");
+      let r = t.getBoundingClientRect(), d = Math.hypot(Math.max(e.clientX - r.left, r.right - e.clientX), Math.max(e.clientY - r.top, r.bottom - e.clientY)) * 2, s = document.createElement("span");
       s.className = "rp";
       s.style.cssText = "width:" + d + "px;height:" + d + "px;left:" + (e.clientX - r.left - d / 2) + "px;top:" + (e.clientY - r.top - d / 2) + "px";
       t.appendChild(s);
@@ -2854,7 +2837,7 @@ bkRoute();
         s.remove();
       }, 750);
     }
-    var c = e.target.closest(CARD);
+    let c = e.target.closest(CARD);
     if (c && e.pointerType !== "mouse" && !rm) {
       c.classList.add("tapped");
       setTimeout(function() {
@@ -2862,16 +2845,16 @@ bkRoute();
       }, 420);
     }
   }, { passive: true });
-  var raf = 0, pe = null;
+  let raf = 0, pe = null;
   document.addEventListener("pointermove", function(e) {
     if (e.pointerType !== "mouse") return;
     pe = e;
     if (raf) return;
     raf = requestAnimationFrame(function() {
       raf = 0;
-      var c = pe.target.closest && pe.target.closest(CARD);
+      let c = pe.target.closest && pe.target.closest(CARD);
       if (!c) return;
-      var r = c.getBoundingClientRect();
+      let r = c.getBoundingClientRect();
       c.style.setProperty("--mx", pe.clientX - r.left + "px");
       c.style.setProperty("--my", pe.clientY - r.top + "px");
     });
@@ -2880,7 +2863,7 @@ bkRoute();
 
 /* Contact speed-dial */
 (function() {
-  var f = document.querySelector(".fab"), m = document.getElementById("fabm"), s = document.getElementById("fabs");
+  let f = document.querySelector(".fab"), m = document.getElementById("fabm"), s = document.getElementById("fabs");
   if (!f || !m) return;
   function set(o) {
     [m, s, f].forEach(function(e) {
@@ -2914,16 +2897,16 @@ bkRoute();
 
 /* v8 behavior polish */
 document.addEventListener("click", function(e) {
-  var a = e.target.closest && e.target.closest("[data-bt-go]");
+  let a = e.target.closest && e.target.closest("[data-bt-go]");
   if (a) window.SMC_BT = a.dataset.btGo;
 }, true);
 (function() {
-  var T = { "#courses": "সব কোর্স", "#books": "বইসমূহ", "#routine": "ক্লাস রুটিন", "#about": "আমাদের সম্পর্কে", "#login": "লগইন" }, B = " – Shafik Math Care";
+  let T = { "#courses": "সব কোর্স", "#books": "বইসমূহ", "#routine": "ক্লাস রুটিন", "#about": "আমাদের সম্পর্কে", "#login": "লগইন" }, B = " – Shafik Math Care";
   function route() {
-    var h = location.hash.split("?")[0];
+    let h = location.hash.split("?")[0];
     if (T[h]) document.title = T[h] + B;
     else if (!h || h === "#home" || h === "#top") document.title = document.querySelector('meta[property="og:title"]').content;
-    var m = Array.prototype.find.call(document.querySelectorAll("main h1,main h2"), function(e) {
+    let m = Array.prototype.find.call(document.querySelectorAll("main h1,main h2"), function(e) {
       return e.offsetParent;
     });
     if (m && !/^#(teachers|faq|contact)$/.test(h)) {
@@ -2950,17 +2933,17 @@ document.addEventListener("click", function(e) {
 
 /* v8 themed dropdown */
 (function() {
-  var D = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value"), ov, cur, lastB;
+  let D = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value"), ov, cur, lastB;
   function label(sel) {
-    var o = sel.options[sel.selectedIndex];
+    let o = sel.options[sel.selectedIndex];
     return o ? o.textContent : "";
   }
   function name(sel) {
-    var f = sel.closest(".au-f"), t = f && f.querySelector("span");
+    let f = sel.closest(".au-f"), t = f && f.querySelector("span");
     return t ? t.textContent : "";
   }
   function sync(sel) {
-    var b = sel._b;
+    let b = sel._b;
     if (!b) return;
     b.querySelector(".sel-v").textContent = label(sel);
     b.classList.toggle("ph", !D.get.call(sel));
@@ -2988,7 +2971,7 @@ document.addEventListener("click", function(e) {
     ov.innerHTML = '<div class="pk" role="dialog" aria-modal="true" aria-labelledby="pk-t"><div class="pk-g"></div><div class="pk-h"><h3 id="pk-t"></h3><button type="button" class="pk-x" aria-label="বন্ধ করুন"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="pk-b"></div></div>';
     document.body.appendChild(ov);
     ov.addEventListener("click", function(e) {
-      var o = e.target.closest(".pk-o");
+      let o = e.target.closest(".pk-o");
       if (o && cur) {
         pick(cur, o.dataset.v);
         close();
@@ -3004,9 +2987,9 @@ document.addEventListener("click", function(e) {
     }, true);
   }
   function open(sel) {
-    var dp = sel.dataset.dep;
+    let dp = sel.dataset.dep;
     if (dp) {
-      var pr = sel.closest("form") && sel.closest("form").elements[dp] || document.getElementById(dp);
+      let pr = sel.closest("form") && sel.closest("form").elements[dp] || document.getElementById(dp);
       if (pr && !pr.value && pr._b) {
         open(pr);
         return;
@@ -3015,18 +2998,18 @@ document.addEventListener("click", function(e) {
     if (!ov) build();
     cur = sel;
     lastB = sel._b;
-    var cv = D.get.call(sel), g = {}, k = [], opts = [].filter.call(sel.options, function(o) {
+    let cv = D.get.call(sel), g = {}, k = [], opts = [].filter.call(sel.options, function(o) {
       return o.value;
     });
     opts.forEach(function(o) {
-      var m = /^([A-Za-z]+) \d+$/.exec(o.textContent.trim()), p = m ? m[1] : "";
+      let m = /^([A-Za-z]+) \d+$/.exec(o.textContent.trim()), p = m ? m[1] : "";
       if (!g[p]) {
         g[p] = [];
         k.push(p);
       }
       g[p].push(o);
     });
-    var grouped = k.length > 1 && k.indexOf("") < 0;
+    let grouped = k.length > 1 && k.indexOf("") < 0;
     function btn(o) {
       return '<button type="button" class="pk-o" role="radio" aria-checked="' + (o.value === cv) + '" data-v="' + smcEsc(o.value) + '">' + smcEsc(o.textContent) + "</button>";
     }
@@ -3038,7 +3021,7 @@ document.addEventListener("click", function(e) {
     document.documentElement.style.overflow = "hidden";
     ov.classList.add("on");
     setTimeout(function() {
-      var f = ov.querySelector("[aria-checked=true]") || ov.querySelector(".pk-o");
+      let f = ov.querySelector("[aria-checked=true]") || ov.querySelector(".pk-o");
       if (f) f.focus({ preventScroll: true });
     }, 60);
   }
@@ -3047,7 +3030,7 @@ document.addEventListener("click", function(e) {
     sel.classList.add("smc-n");
     sel.tabIndex = -1;
     sel.setAttribute("aria-hidden", "true");
-    var b = document.createElement("button");
+    let b = document.createElement("button");
     b.type = "button";
     b.className = "sel-b";
     b.setAttribute("aria-haspopup", "dialog");
@@ -3067,7 +3050,7 @@ document.addEventListener("click", function(e) {
     sel.addEventListener("change", function() {
       sync(sel);
     });
-    var lab = sel.closest("label");
+    let lab = sel.closest("label");
     if (lab) lab.addEventListener("click", function(e) {
       if (e.target.closest(".sel-b")) return;
       e.preventDefault();
@@ -3075,7 +3058,7 @@ document.addEventListener("click", function(e) {
     });
     sync(sel);
   }
-  var q = false;
+  let q = false;
   function scan() {
     q = false;
     document.querySelectorAll(".au-ib select:not(.smc-n)").forEach(enh);
@@ -3092,9 +3075,9 @@ document.addEventListener("click", function(e) {
 /* universal tab motion: a pill whose leading edge races ahead and trailing edge follows (stretch),
    plus a ghost cross-fade + staggered rise for the content that changes with the tab */
 (function() {
-  var SEL = ".tabs,.pf-tabs,.cx-tabs,.bk-tabs,.bk-chips,.co-fl,.au-tabs,header.hd .tn,#ds-nav";
-  var RM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var ST = new WeakMap(), REG = {}, lastClick = -9999;
+  let SEL = ".tabs,.pf-tabs,.cx-tabs,.bk-tabs,.bk-chips,.co-fl,.au-tabs,header.hd .tn,#ds-nav";
+  let RM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let ST = new WeakMap(), REG = {}, lastClick = -9999;
   function now() {
     return performance.now();
   }
@@ -3110,7 +3093,7 @@ document.addEventListener("click", function(e) {
     return kids(c).filter(isOn)[0] || null;
   }
   function sig(c) {
-    var i = [].indexOf.call(document.querySelectorAll(SEL), c);
+    let i = [].indexOf.call(document.querySelectorAll(SEL), c);
     return (c.id || c.className.replace(/\b(smc-tp|rdy)\b/g, "").replace(/\s+/g, " ").trim()) + "#" + i;
   }
   function labels(c) {
@@ -3127,15 +3110,15 @@ document.addEventListener("click", function(e) {
     p.style.width = Math.max(0, r.r - r.l) + "px";
     p.style.height = Math.max(0, r.b - r.t) + "px";
   }
-  var RO = window.ResizeObserver ? new ResizeObserver(function(es) {
+  let RO = window.ResizeObserver ? new ResizeObserver(function(es) {
     es.forEach(function(en) {
       refresh(en.target._tpc || en.target, true);
     });
   }) : null;
   function run(s, from, T) {
     cancelAnimationFrame(s.raf);
-    var FAST = 360, SLOW = 640, DEL = 70, MID = 480, dl, dr, dt, db;
-    var dx = T.l + T.r - (from.l + from.r), dy = T.t + T.b - (from.t + from.b);
+    let FAST = 360, SLOW = 640, DEL = 70, MID = 480, dl, dr, dt, db;
+    let dx = T.l + T.r - (from.l + from.r), dy = T.t + T.b - (from.t + from.b);
     if (dx > 1) {
       dr = [FAST, 0];
       dl = [SLOW, DEL];
@@ -3154,15 +3137,15 @@ document.addEventListener("click", function(e) {
     } else {
       dt = db = [MID, 0];
     }
-    var t0 = now();
+    let t0 = now();
     function v(a, b, sp, n, st) {
-      var p = Math.min(1, Math.max(0, (n - sp[1]) / sp[0]));
+      let p = Math.min(1, Math.max(0, (n - sp[1]) / sp[0]));
       if (p < 1) st.done = false;
       return a + (b - a) * (1 - Math.pow(1 - p, 4));
     }
     function frame() {
-      var n = now() - t0, st = { done: true };
-      var cur = { l: v(from.l, T.l, dl, n, st), r: v(from.r, T.r, dr, n, st), t: v(from.t, T.t, dt, n, st), b: v(from.b, T.b, db, n, st) };
+      let n = now() - t0, st = { done: true };
+      let cur = { l: v(from.l, T.l, dl, n, st), r: v(from.r, T.r, dr, n, st), t: v(from.t, T.t, dt, n, st), b: v(from.b, T.b, db, n, st) };
       s.cur = cur;
       apply(s.pill, cur);
       s.raf = st.done ? 0 : requestAnimationFrame(frame);
@@ -3178,7 +3161,7 @@ document.addEventListener("click", function(e) {
       }
       return;
     }
-    var s = ST.get(c);
+    let s = ST.get(c);
     if (!s) {
       s = { cur: null, tgt: null, raf: 0, pill: null, ro: null };
       ST.set(c, s);
@@ -3188,21 +3171,21 @@ document.addEventListener("click", function(e) {
         RO.observe(c);
       }
     }
-    var p = s.pill;
+    let p = s.pill;
     if (!p || p.parentNode !== c) {
       p = s.pill = document.createElement("i");
       p.className = "smc-pill";
       p.setAttribute("aria-hidden", "true");
       c.appendChild(p);
     }
-    var el = activeOf(c);
+    let el = activeOf(c);
     if (!el) {
       p.style.opacity = 0;
       c.classList.remove("rdy");
       s.tgt = null;
       return;
     }
-    var T = { l: el.offsetLeft, t: el.offsetTop, r: el.offsetLeft + el.offsetWidth, b: el.offsetTop + el.offsetHeight };
+    let T = { l: el.offsetLeft, t: el.offsetTop, r: el.offsetLeft + el.offsetWidth, b: el.offsetTop + el.offsetHeight };
     if (!snap && s.tgt && same(s.tgt, T) && c.classList.contains("rdy")) return;
     p.style.borderRadius = getComputedStyle(el).borderRadius;
     if (RO && s.ro !== el) {
@@ -3211,7 +3194,7 @@ document.addEventListener("click", function(e) {
       el._tpc = c;
       RO.observe(el);
     }
-    var from = s.cur, key = sig(c), lab = labels(c), e = REG[key];
+    let from = s.cur, key = sig(c), lab = labels(c), e = REG[key];
     if (!from && e && e.el !== c && !e.el.isConnected && e.lab === lab && now() - lastClick < 900 && !RM) from = e.rect;
     s.tgt = T;
     REG[key] = { el: c, lab, rect: T };
@@ -3230,20 +3213,20 @@ document.addEventListener("click", function(e) {
       }
     }
   }
-  var mo = new MutationObserver(function(ms) {
-    var set = [];
+  let mo = new MutationObserver(function(ms) {
+    let set = [];
     function add(c) {
       if (c && set.indexOf(c) < 0) set.push(c);
     }
     ms.forEach(function(m) {
       if (m.type === "attributes") {
-        var par = m.target.parentElement;
+        let par = m.target.parentElement;
         if (par && par.matches && par.matches(SEL)) add(par);
         return;
       }
-      var t = m.target;
+      let t = m.target;
       if (t.matches && t.matches(SEL)) {
-        var all = [].slice.call(m.addedNodes).concat([].slice.call(m.removedNodes));
+        let all = [].slice.call(m.addedNodes).concat([].slice.call(m.removedNodes));
         if (all.some(function(n) {
           return !(n.classList && n.classList.contains("smc-pill"));
         })) add(t);
@@ -3260,16 +3243,16 @@ document.addEventListener("click", function(e) {
   });
   mo.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "aria-current", "aria-selected"] });
   document.addEventListener("click", function(e) {
-    var t = e.target;
+    let t = e.target;
     if (t && t.closest && t.closest(SEL + ",[data-bt],[data-bt-go]")) lastClick = now();
   }, true);
  /* content zones: old content ghosts out, new content rises in (only right after a tab / filter tap) */
   function swap(zone, removed) {
     if (RM) return;
-    var cs = getComputedStyle(zone), w = zone.offsetWidth;
+    let cs = getComputedStyle(zone), w = zone.offsetWidth;
     if (cs.display === "none" || !w) return;
     if (cs.position === "static") zone.style.position = "relative";
-    var g = zone.cloneNode(false);
+    let g = zone.cloneNode(false);
     g.removeAttribute("id");
     g.className = (zone.className.replace(/\bsw-rise\b/g, "") + " sw-ghost").replace(/\s+/g, " ").trim();
     g.setAttribute("aria-hidden", "true");
@@ -3278,7 +3261,7 @@ document.addEventListener("click", function(e) {
     removed.forEach(function(n) {
       g.appendChild(n);
     });
-    var i = 0;
+    let i = 0;
     [].forEach.call(zone.children, function(c) {
       if (c.classList && c.classList.contains("sw-ghost")) return;
       c.style.setProperty("--i", Math.min(i++, 8));
@@ -3294,16 +3277,16 @@ document.addEventListener("click", function(e) {
     }, 1150);
   }
   ["#ds-pg", "#bk-g", "#top"].forEach(function(q) {
-    var z = document.querySelector(q);
+    let z = document.querySelector(q);
     if (!z) return;
     new MutationObserver(function(ms) {
       if (now() - lastClick > 900) return;
       ms.forEach(function(m) {
         if (!m.addedNodes.length) return;
-        var added = [].filter.call(m.addedNodes, function(n) {
+        let added = [].filter.call(m.addedNodes, function(n) {
           return !(n.classList && n.classList.contains("sw-ghost"));
         });
-        var rem = [].filter.call(m.removedNodes, function(n) {
+        let rem = [].filter.call(m.removedNodes, function(n) {
           return !(n.classList && n.classList.contains("sw-ghost")) && (n.nodeType === 1 || n.nodeType === 3 && n.textContent.trim());
         });
         if (added.length && rem.length) swap(z, rem);
@@ -3319,3 +3302,100 @@ document.addEventListener("click", function(e) {
     });
   });
 })();
+
+
+// Expose live getters/setters on window for cross-module overrides & test hooks (zero stale copies)
+Object.defineProperty(window, "acct", { configurable: true, enumerable: true, get() { return acct; }, set(val) { acct = val; } });
+Object.defineProperty(window, "crv", { configurable: true, enumerable: true, get() { return crv; }, set(val) { crv = val; } });
+Object.defineProperty(window, "uname", { configurable: true, enumerable: true, get() { return uname; }, set(val) { uname = val; } });
+Object.defineProperty(window, "user", { configurable: true, enumerable: true, get() { return user; }, set(val) { user = val; } });
+Object.defineProperty(window, "pfP", { configurable: true, enumerable: true, get() { return pfP; }, set(val) { pfP = val; } });
+Object.defineProperty(window, "pend", { configurable: true, enumerable: true, get() { return pend; }, set(val) { pend = val; } });
+Object.defineProperty(window, "auMode", { configurable: true, enumerable: true, get() { return auMode; }, set(val) { auMode = val; } });
+Object.defineProperty(window, "pfPg", { configurable: true, enumerable: true, get() { return pfPg; }, set(val) { pfPg = val; } });
+Object.defineProperty(window, "pfOwnM", { configurable: true, enumerable: true, get() { return pfOwnM; }, set(val) { pfOwnM = val; } });
+Object.defineProperty(window, "SMC_DB", { configurable: true, enumerable: true, get() { return SMC_DB; }, set(val) { SMC_DB = val; } });
+
+Object.defineProperty(window, "sessSave", { configurable: true, enumerable: true, get() { return sessSave; }, set(val) { sessSave = val; } });
+Object.defineProperty(window, "sessRestore", { configurable: true, enumerable: true, get() { return sessRestore; }, set(val) { sessRestore = val; } });
+Object.defineProperty(window, "sessClear", { configurable: true, enumerable: true, get() { return sessClear; }, set(val) { sessClear = val; } });
+Object.defineProperty(window, "acctSave", { configurable: true, enumerable: true, get() { return acctSave; }, set(val) { acctSave = val; } });
+Object.defineProperty(window, "pfData0", { configurable: true, enumerable: true, get() { return pfData0; }, set(val) { pfData0 = val; } });
+Object.defineProperty(window, "cxCur", { configurable: true, enumerable: true, get() { return cxCur; }, set(val) { cxCur = val; } });
+Object.defineProperty(window, "cxD", { configurable: true, enumerable: true, get() { return cxD; }, set(val) { cxD = val; } });
+Object.defineProperty(window, "pfData", { configurable: true, enumerable: true, get() { return pfData; }, set(val) { pfData = val; } });
+Object.defineProperty(window, "pgCr", { configurable: true, enumerable: true, get() { return pgCr; }, set(val) { pgCr = val; } });
+Object.defineProperty(window, "cxAct", { configurable: true, enumerable: true, get() { return cxAct; }, set(val) { cxAct = val; } });
+Object.defineProperty(window, "pfOwned", { configurable: true, enumerable: true, get() { return pfOwned; }, set(val) { pfOwned = val; } });
+Object.defineProperty(window, "pfRender", { configurable: true, enumerable: true, get() { return pfRender; }, set(val) { pfRender = val; } });
+Object.defineProperty(window, "pfOpen", { configurable: true, enumerable: true, get() { return pfOpen; }, set(val) { pfOpen = val; } });
+Object.defineProperty(window, "pfClose", { configurable: true, enumerable: true, get() { return pfClose; }, set(val) { pfClose = val; } });
+Object.defineProperty(window, "pgDash", { configurable: true, enumerable: true, get() { return pgDash; }, set(val) { pgDash = val; } });
+Object.defineProperty(window, "pgPr", { configurable: true, enumerable: true, get() { return pgPr; }, set(val) { pgPr = val; } });
+Object.defineProperty(window, "pgOd", { configurable: true, enumerable: true, get() { return pgOd; }, set(val) { pgOd = val; } });
+Object.defineProperty(window, "auHide", { configurable: true, enumerable: true, get() { return auHide; }, set(val) { auHide = val; } });
+Object.defineProperty(window, "auLeave", { configurable: true, enumerable: true, get() { return auLeave; }, set(val) { auLeave = val; } });
+Object.defineProperty(window, "pfGo", { configurable: true, enumerable: true, get() { return pfGo; }, set(val) { pfGo = val; } });
+Object.defineProperty(window, "pfRoute", { configurable: true, enumerable: true, get() { return pfRoute; }, set(val) { pfRoute = val; } });
+Object.defineProperty(window, "acctMiss", { configurable: true, enumerable: true, get() { return acctMiss; }, set(val) { acctMiss = val; } });
+Object.defineProperty(window, "auSet", { configurable: true, enumerable: true, get() { return auSet; }, set(val) { auSet = val; } });
+Object.defineProperty(window, "auSw", { configurable: true, enumerable: true, get() { return auSw; }, set(val) { auSw = val; } });
+Object.defineProperty(window, "auGo", { configurable: true, enumerable: true, get() { return auGo; }, set(val) { auGo = val; } });
+
+window.$ = $;
+window.$$ = $$;
+window.t = t;
+window.sc = sc;
+window.bn = bn;
+window.toast = toast;
+window.closeAll = closeAll;
+window.openSheet = openSheet;
+window.fld = fld;
+window.bad = bad;
+window.spin = spin;
+window.hdAv = hdAv;
+window.setLb = setLb;
+window.buySheet = buySheet;
+window.rows = rows;
+window.ptx = ptx;
+window.showInfo = showInfo;
+window.go = go;
+window.say = say;
+window.qrBuild = qrBuild;
+window.auEn = auEn;
+window.auPhone = auPhone;
+window.auMail = auMail;
+window.auBad = auBad;
+window.auFxEnd = auFxEnd;
+window.auTop = auTop;
+window.auShow = auShow;
+window.auBusy = auBusy;
+window.dbSave = dbSave;
+window.reindex = reindex;
+window.slow = slow;
+window.auMsg = auMsg;
+window.bd = bd;
+window.auCp = auCp;
+window.auFirst = auFirst;
+window.esc = esc;
+window.ic = ic;
+window.ini = ini;
+window.pfEmpty = pfEmpty;
+window.pfPct = pfPct;
+window.cxEmb = cxEmb;
+window.profile = profile;
+window.bkCard = bkCard;
+window.bkRender = bkRender;
+window.rtBuild = rtBuild;
+if (typeof hd !== 'undefined') window.hd = hd;
+if (typeof items !== 'undefined') window.items = items;
+if (typeof qa !== 'undefined') window.qa = qa;
+if (typeof AU_T !== 'undefined') window.AU_T = AU_T;
+if (typeof PG !== 'undefined') window.PG = PG;
+if (typeof PUB !== 'undefined') window.PUB = PUB;
+if (typeof PF_RT !== 'undefined') window.PF_RT = PF_RT;
+if (typeof CXL !== 'undefined') window.CXL = CXL;
+if (typeof CAT !== 'undefined') window.CAT = CAT;
+if (typeof BOOKS !== 'undefined') window.BOOKS = BOOKS;
+if (typeof BKCATS !== 'undefined') window.BKCATS = BKCATS;
+if (typeof HM !== 'undefined') window.HM = HM;

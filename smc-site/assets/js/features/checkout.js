@@ -1,10 +1,13 @@
+// Full-screen Book Checkout & Order Tracking module (ES Module)
+import { escapeHtml, safeUrl } from '../utils/dom.js';
+
 (function(){
 
 (function () {
 "use strict";
-var ROOT = document.getElementById("ckp");
-var $ = function (s, r) { return (r || ROOT).querySelector(s); };
-var $$ = function (s, r) { return Array.prototype.slice.call((r || ROOT).querySelectorAll(s)); };
+let ROOT = document.getElementById("ckp");
+let $ = function (s, r) { return (r || ROOT).querySelector(s); };
+let $$ = function (s, r) { return Array.prototype.slice.call((r || ROOT).querySelectorAll(s)); };
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 function bn(n) { return Number(n || 0).toLocaleString("bn-BD"); }
 function tk(n) { return "৳" + bn(n); }
@@ -13,28 +16,28 @@ function I(n) { return '<svg><use href="#cki-' + n + '"/></svg>'; }
 function jget(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
 function jset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
-var CFG = window.SMC_CONFIG || {};
-var LIVE = !!(CFG.url && CFG.anonKey), BASE = String(CFG.url || "").replace(/\/+$/, "");
+let CFG = window.SMC_CONFIG || {};
+let LIVE = !!(CFG.url && CFG.anonKey), BASE = String(CFG.url || "").replace(/\/+$/, "");
 function rpc(name, body) {
-  var h = { apikey: CFG.anonKey, "Content-Type": "application/json" };
+  let h = { apikey: CFG.anonKey, "Content-Type": "application/json" };
   if (/^eyJ/.test(CFG.anonKey)) h.Authorization = "Bearer " + CFG.anonKey;
-  var ac = "AbortController" in window ? new AbortController() : null, to = setTimeout(function () { if (ac) ac.abort(); }, 15000);
+  let ac = "AbortController" in window ? new AbortController() : null, to = setTimeout(function () { if (ac) ac.abort(); }, 15000);
   return fetch(BASE + "/rest/v1/rpc/" + name, { method: "POST", headers: h, body: JSON.stringify(body || {}), signal: ac ? ac.signal : undefined, cache: "no-store" })
-    .then(function (r) { clearTimeout(to); return r.json().catch(function () { return null; }).then(function (d) { if (!r.ok) { var e = new Error((d && (d.message || d.msg)) || "HTTP " + r.status); e.status = r.status; throw e; } return d; }); })
+    .then(function (r) { clearTimeout(to); return r.json().catch(function () { return null; }).then(function (d) { if (!r.ok) { let e = new Error((d && (d.message || d.msg)) || "HTTP " + r.status); e.status = r.status; throw e; } return d; }); })
     .catch(function (e) { clearTimeout(to); throw e; });
 }
 
 /* ---- payment gateway (the #pay page) ----
    A method goes through the gateway when the gateway database (step21) has its number;
    the manual TrxID box below stays as the fallback when it does not. */
-function gwOn(k) { var G = window.SMC_GATEWAY; return !!(G && G.methodOn && G.methodOn(k)); }
+function gwOn(k) { let G = window.SMC_GATEWAY; return !!(G && G.methodOn && G.methodOn(k)); }
 document.addEventListener("smc-gw-config", function () { if (S.view === "form") renderPay(); });
 
 /* Bangladesh address data: division -> district -> upazila/thana (Dhaka also has city thanas). */
-var GEO = {"ঢাকা":{"ঢাকা":["আদাবর","উত্তরখান","উত্তরা","ওয়ারী","কদমতলী","কলাবাগান","কাফরুল","কামরাঙ্গীরচর","কোতোয়ালী","ক্যান্টনমেন্ট","খিলক্ষেত","খিলগাঁও","গুলশান","গেণ্ডারিয়া","চকবাজার","ডেমরা","তুরাগ","তেজগাঁও","দক্ষিণখান","ধানমন্ডি","নিউমার্কেট","পল্টন","পল্লবী","বংশাল","বনানী","বাড্ডা","বিমানবন্দর","ভাটারা","মতিঝিল","মিরপুর","মুগদা","মোহাম্মদপুর","যাত্রাবাড়ী","রমনা","রামপুরা","লালবাগ","শাহজাহানপুর","শাহবাগ","শেরেবাংলা নগর","শ্যামপুর","সবুজবাগ","সূত্রাপুর","হাজারীবাগ","হাতিরঝিল","কেরাণীগঞ্জ","দোহার","ধামরাই","নবাবগঞ্জ","সাভার"],"কিশোরগঞ্জ":["অষ্টগ্রাম","ইটনা","কটিয়াদী","করিমগঞ্জ","কিশোরগঞ্জ সদর","কুলিয়ারচর","তাড়াইল","নিকলী","পাকুন্দিয়া","বাজিতপুর","ভৈরব","মিঠামইন","হোসেনপুর"],"গাজীপুর":["কাপাসিয়া","কালিয়াকৈর","কালীগঞ্জ","গাজীপুর সদর","শ্রীপুর"],"গোপালগঞ্জ":["কাশিয়ানী","কোটালীপাড়া","গোপালগঞ্জ সদর","টুংগীপাড়া","মুকসুদপুর"],"টাঙ্গাইল":["কালিহাতী","গোপালপুর","ঘাটাইল","টাঙ্গাইল সদর","দেলদুয়ার","ধনবাড়ী","নাগরপুর","বাসাইল","ভুয়াপুর","মধুপুর","মির্জাপুর","সখিপুর"],"নরসিংদী":["নরসিংদী সদর","পলাশ","বেলাবো","মনোহরদী","রায়পুরা","শিবপুর"],"নারায়ণগঞ্জ":["আড়াইহাজার","নারায়নগঞ্জ সদর","বন্দর","রূপগঞ্জ","সোনারগাঁ"],"ফরিদপুর":["আলফাডাঙ্গা","চরভদ্রাসন","নগরকান্দা","ফরিদপুর সদর","বোয়ালমারী","ভাঙ্গা","মধুখালী","সদরপুর","সালথা"],"মাদারীপুর":["কালকিনি","ডাসার","মাদারীপুর সদর","রাজৈর","শিবচর"],"মানিকগঞ্জ":["ঘিওর","দৌলতপুর","মানিকগঞ্জ সদর","শিবালয়","সাটুরিয়া","সিংগাইর","হরিরামপুর"],"মুন্সিগঞ্জ":["গজারিয়া","টংগীবাড়ি","মুন্সিগঞ্জ সদর","লৌহজং","শ্রীনগর","সিরাজদিখান"],"রাজবাড়ী":["কালুখালী","গোয়ালন্দ","পাংশা","বালিয়াকান্দি","রাজবাড়ী সদর"],"শরীয়তপুর":["গোসাইরহাট","জাজিরা","ডামুড্যা","নড়িয়া","ভেদরগঞ্জ","শরিয়তপুর সদর"]},"চট্টগ্রাম":{"চট্টগ্রাম":["আনোয়ারা","কর্ণফুলী","চন্দনাইশ","পটিয়া","ফটিকছড়ি","বাঁশখালী","বোয়ালখালী","মীরসরাই","রাউজান","রাঙ্গুনিয়া","লোহাগাড়া","সন্দ্বীপ","সাতকানিয়া","সীতাকুন্ড","হাটহাজারী"],"কক্সবাজার":["ঈদগাঁও","উখিয়া","কক্সবাজার সদর","কুতুবদিয়া","চকরিয়া","টেকনাফ","পেকুয়া","মহেশখালী","রামু"],"কুমিল্লা":["কুমিল্লা সদর","চান্দিনা","চৌদ্দগ্রাম","তিতাস","দাউদকান্দি","দেবিদ্বার","নাঙ্গলকোট","বরুড়া","বুড়িচং","ব্রাহ্মণপাড়া","মনোহরগঞ্জ","মুরাদনগর","মেঘনা","লাকসাম","লালমাই","সদর দক্ষিণ","হোমনা"],"খাগড়াছড়ি":["খাগড়াছড়ি সদর","গুইমারা","দিঘীনালা","পানছড়ি","মহালছড়ি","মাটিরাঙ্গা","মানিকছড়ি","রামগড়","লক্ষীছড়ি"],"চাঁদপুর":["কচুয়া","চাঁদপুর সদর","ফরিদগঞ্জ","মতলব উত্তর","মতলব দক্ষিণ","শাহরাস্তি\t","হাইমচর","হাজীগঞ্জ"],"নোয়াখালী":["কবিরহাট","কোম্পানীগঞ্জ","চাটখিল","নোয়াখালী সদর","বেগমগঞ্জ","সুবর্ণচর","সেনবাগ","সোনাইমুড়ী","হাতিয়া"],"ফেনী":["ছাগলনাইয়া","দাগনভূঞা","পরশুরাম","ফুলগাজী","ফেনী সদর","সোনাগাজী"],"বান্দরবান":["আলীকদম","থানচি","নাইক্ষ্যংছড়ি","বান্দরবান সদর","রুমা","রোয়াংছড়ি","লামা"],"ব্রাহ্মণবাড়িয়া":["আখাউড়া","আশুগঞ্জ","কসবা","নবীনগর","নাসিরনগর","বাঞ্ছারামপুর","বিজয়নগর","ব্রাহ্মণবাড়িয়া সদর","সরাইল"],"রাঙ্গামাটি":["কাউখালী","কাপ্তাই","জুরাছড়ি","নানিয়ারচর","বরকল","বাঘাইছড়ি","বিলাইছড়ি","রাঙ্গামাটি সদর","রাজস্থলী","লংগদু"],"লক্ষ্মীপুর":["কমলনগর","রামগঞ্জ","রামগতি","রায়পুর","লক্ষ্মীপুর সদর"]},"রাজশাহী":{"রাজশাহী":["গোদাগাড়ী","চারঘাট","তানোর","দুর্গাপুর","পবা","পুঠিয়া","বাগমারা","বাঘা","মোহনপুর"],"চাঁপাইনবাবগঞ্জ":["গোমস্তাপুর","চাঁপাইনবাবগঞ্জ সদর","নাচোল","ভোলাহাট","শিবগঞ্জ"],"জয়পুরহাট":["আক্কেলপুর","কালাই","ক্ষেতলাল","জয়পুরহাট সদর","পাঁচবিবি"],"নওগাঁ":["আত্রাই","ধামইরহাট","নওগাঁ সদর","নিয়ামতপুর","পত্নিতলা","পোরশা","বদলগাছী","মহাদেবপুর","মান্দা","রাণীনগর","সাপাহার"],"নাটোর":["গুরুদাসপুর","নলডাঙ্গা","নাটোর সদর","বড়াইগ্রাম","বাগাতিপাড়া","লালপুর","সিংড়া"],"পাবনা":["আটঘরিয়া","ঈশ্বরদী","চাটমোহর","পাবনা সদর","ফরিদপুর","বেড়া","ভাঙ্গুড়া","সাঁথিয়া","সুজানগর"],"বগুড়া":["আদমদিঘি","কাহালু","গাবতলী","দুপচাচিঁয়া","ধুনট","নন্দিগ্রাম","বগুড়া সদর","শাজাহানপুর","শিবগঞ্জ","শেরপুর","সারিয়াকান্দি","সোনাতলা"],"সিরাজগঞ্জ":["উল্লাপাড়া","কাজীপুর","কামারখন্দ","চৌহালি","তাড়াশ","বেলকুচি","রায়গঞ্জ","শাহজাদপুর","সিরাজগঞ্জ সদর"]},"খুলনা":{"খুলনা":["কয়রা","ডুমুরিয়া","তেরখাদা","দাকোপ","দিঘলিয়া","পাইকগাছা","ফুলতলা","বটিয়াঘাটা","রূপসা"],"কুষ্টিয়া":["কুমারখালী","কুষ্টিয়া সদর","খোকসা","দৌলতপুর","ভেড়ামারা","মিরপুর"],"চুয়াডাঙ্গা":["আলমডাঙ্গা","চুয়াডাঙ্গা সদর","জীবননগর","দামুড়হুদা"],"ঝিনাইদহ":["কালীগঞ্জ","কোটচাঁদপুর","ঝিনাইদহ সদর","মহেশপুর","শৈলকুপা","হরিণাকুন্ডু"],"নড়াইল":["কালিয়া","নড়াইল সদর","লোহাগড়া"],"বাগেরহাট":["কচুয়া","চিতলমারী","ফকিরহাট","বাগেরহাট সদর","মোংলা","মোড়েলগঞ্জ","মোল্লাহাট","রামপাল","শরণখোলা"],"মাগুরা":["মহম্মদপুর","মাগুরা সদর","শালিখা","শ্রীপুর"],"মেহেরপুর":["গাংনী","মুজিবনগর","মেহেরপুর সদর"],"যশোর":["অভয়নগর","কেশবপুর","চৌগাছা","ঝিকরগাছা","বাঘারপাড়া","মণিরামপুর","যশোর সদর","শার্শা"],"সাতক্ষীরা":["আশাশুনি","কলারোয়া","কালিগঞ্জ","তালা","দেবহাটা","শ্যামনগর","সাতক্ষীরা সদর"]},"বরিশাল":{"বরিশাল":["আগৈলঝাড়া","উজিরপুর","গৌরনদী","বরিশাল সদর","বাকেরগঞ্জ","বানারীপাড়া","বাবুগঞ্জ","মুলাদী","মেহেন্দিগঞ্জ","হিজলা"],"ঝালকাঠি":["কাঠালিয়া","ঝালকাঠি সদর","নলছিটি","রাজাপুর"],"পটুয়াখালী":["কলাপাড়া","গলাচিপা","দশমিনা","দুমকি","পটুয়াখালী সদর","বাউফল","মির্জাগঞ্জ","রাঙ্গাবালী"],"পিরোজপুর":["কাউখালী","জিয়ানগর","নাজিরপুর","নেছারাবাদ","পিরোজপুর সদর","ভান্ডারিয়া","মঠবাড়ীয়া"],"বরগুনা":["আমতলী","তালতলি","পাথরঘাটা","বরগুনা সদর","বামনা","বেতাগী"],"ভোলা":["চরফ্যাশন","তজুমদ্দিন","দৌলতখান","বোরহান উদ্দিন","ভোলা সদর","মনপুরা","লালমোহন"]},"সিলেট":{"সিলেট":["ওসমানী নগর","কানাইঘাট","কোম্পানীগঞ্জ","গোয়াইনঘাট","গোলাপগঞ্জ","জকিগঞ্জ","জৈন্তাপুর","দক্ষিণ সুরমা","ফেঞ্চুগঞ্জ","বালাগঞ্জ","বিয়ানীবাজার","বিশ্বনাথ","সিলেট সদর"],"মৌলভীবাজার":["কমলগঞ্জ","কুলাউড়া","জুড়ী","বড়লেখা","মৌলভীবাজার সদর","রাজনগর","শ্রীমঙ্গল"],"সুনামগঞ্জ":["ছাতক","জগন্নাথপুর","জামালগঞ্জ","তাহিরপুর","দক্ষিণ সুনামগঞ্জ","দিরাই","দোয়ারাবাজার","ধর্মপাশা","বিশ্বম্ভরপুর","মধ্যনগর","শাল্লা","সুনামগঞ্জ সদর"],"হবিগঞ্জ":["আজমিরীগঞ্জ","চুনারুঘাট","নবীগঞ্জ","বানিয়াচং","বাহুবল","মাধবপুর","লাখাই","হবিগঞ্জ সদর"]},"রংপুর":{"রংপুর":["কাউনিয়া","গংগাচড়া","তারাগঞ্জ","পীরগঞ্জ","পীরগাছা","বদরগঞ্জ","মিঠাপুকুর","রংপুর সদর"],"কুড়িগ্রাম":["উলিপুর","কুড়িগ্রাম সদর","চর রাজিবপুর","চিলমারী","নাগেশ্বরী","ফুলবাড়ী","ভুরুঙ্গামারী","রাজারহাট","রৌমারী"],"গাইবান্ধা":["গাইবান্ধা সদর","গোবিন্দগঞ্জ","পলাশবাড়ী","ফুলছড়ি","সাঘাটা","সাদুল্লাপুর","সুন্দরগঞ্জ"],"ঠাকুরগাঁও":["ঠাকুরগাঁও সদর","পীরগঞ্জ","বালিয়াডাঙ্গী","রাণীশংকৈল","হরিপুর"],"দিনাজপুর":["কাহারোল","খানসামা","ঘোড়াঘাট","চিরিরবন্দর","দিনাজপুর সদর","নবাবগঞ্জ","পার্বতীপুর","ফুলবাড়ী","বিরল","বিরামপুর","বীরগঞ্জ","বোচাগঞ্জ","হাকিমপুর"],"নীলফামারী":["কিশোরগঞ্জ","জলঢাকা","ডিমলা","ডোমার","নীলফামারী সদর","সৈয়দপুর"],"পঞ্চগড়":["আটোয়ারী","তেতুলিয়া","দেবীগঞ্জ","পঞ্চগড় সদর","বোদা"],"লালমনিরহাট":["আদিতমারী","কালীগঞ্জ","পাটগ্রাম","লালমনিরহাট সদর","হাতীবান্ধা"]},"ময়মনসিংহ":{"ময়মনসিংহ":["ঈশ্বরগঞ্জ","গফরগাঁও","গৌরীপুর","তারাকান্দা","ত্রিশাল","ধোবাউড়া","নান্দাইল","ফুলপুর","ফুলবাড়ীয়া","ভালুকা","ময়মনসিংহ সদর","মুক্তাগাছা","হালুয়াঘাট"],"জামালপুর":["ইসলামপুর","জামালপুর সদর","দেওয়ানগঞ্জ","বকশীগঞ্জ","মাদারগঞ্জ","মেলান্দহ","সরিষাবাড়ী"],"নেত্রকোণা":["আটপাড়া","কলমাকান্দা","কেন্দুয়া","খালিয়াজুরী","দুর্গাপুর","নেত্রকোণা সদর","পূর্বধলা","বারহাট্টা","মদন","মোহনগঞ্জ"],"শেরপুর":["ঝিনাইগাতী","নকলা","নালিতাবাড়ী","শেরপুর সদর","শ্রীবরদী"]}};
-var DV_LIST = Object.keys(GEO);
+let GEO = {"ঢাকা":{"ঢাকা":["আদাবর","উত্তরখান","উত্তরা","ওয়ারী","কদমতলী","কলাবাগান","কাফরুল","কামরাঙ্গীরচর","কোতোয়ালী","ক্যান্টনমেন্ট","খিলক্ষেত","খিলগাঁও","গুলশান","গেণ্ডারিয়া","চকবাজার","ডেমরা","তুরাগ","তেজগাঁও","দক্ষিণখান","ধানমন্ডি","নিউমার্কেট","পল্টন","পল্লবী","বংশাল","বনানী","বাড্ডা","বিমানবন্দর","ভাটারা","মতিঝিল","মিরপুর","মুগদা","মোহাম্মদপুর","যাত্রাবাড়ী","রমনা","রামপুরা","লালবাগ","শাহজাহানপুর","শাহবাগ","শেরেবাংলা নগর","শ্যামপুর","সবুজবাগ","সূত্রাপুর","হাজারীবাগ","হাতিরঝিল","কেরাণীগঞ্জ","দোহার","ধামরাই","নবাবগঞ্জ","সাভার"],"কিশোরগঞ্জ":["অষ্টগ্রাম","ইটনা","কটিয়াদী","করিমগঞ্জ","কিশোরগঞ্জ সদর","কুলিয়ারচর","তাড়াইল","নিকলী","পাকুন্দিয়া","বাজিতপুর","ভৈরব","মিঠামইন","হোসেনপুর"],"গাজীপুর":["কাপাসিয়া","কালিয়াকৈর","কালীগঞ্জ","গাজীপুর সদর","শ্রীপুর"],"গোপালগঞ্জ":["কাশিয়ানী","কোটালীপাড়া","গোপালগঞ্জ সদর","টুংগীপাড়া","মুকসুদপুর"],"টাঙ্গাইল":["কালিহাতী","গোপালপুর","ঘাটাইল","টাঙ্গাইল সদর","দেলদুয়ার","ধনবাড়ী","নাগরপুর","বাসাইল","ভুয়াপুর","মধুপুর","মির্জাপুর","সখিপুর"],"নরসিংদী":["নরসিংদী সদর","পলাশ","বেলাবো","মনোহরদী","রায়পুরা","শিবপুর"],"নারায়ণগঞ্জ":["আড়াইহাজার","নারায়নগঞ্জ সদর","বন্দর","রূপগঞ্জ","সোনারগাঁ"],"ফরিদপুর":["আলফাডাঙ্গা","চরভদ্রাসন","নগরকান্দা","ফরিদপুর সদর","বোয়ালমারী","ভাঙ্গা","মধুখালী","সদরপুর","সালথা"],"মাদারীপুর":["কালকিনি","ডাসার","মাদারীপুর সদর","রাজৈর","শিবচর"],"মানিকগঞ্জ":["ঘিওর","দৌলতপুর","মানিকগঞ্জ সদর","শিবালয়","সাটুরিয়া","সিংগাইর","হরিরামপুর"],"মুন্সিগঞ্জ":["গজারিয়া","টংগীবাড়ি","মুন্সিগঞ্জ সদর","লৌহজং","শ্রীনগর","সিরাজদিখান"],"রাজবাড়ী":["কালুখালী","গোয়ালন্দ","পাংশা","বালিয়াকান্দি","রাজবাড়ী সদর"],"শরীয়তপুর":["গোসাইরহাট","জাজিরা","ডামুড্যা","নড়িয়া","ভেদরগঞ্জ","শরিয়তপুর সদর"]},"চট্টগ্রাম":{"চট্টগ্রাম":["আনোয়ারা","কর্ণফুলী","চন্দনাইশ","পটিয়া","ফটিকছড়ি","বাঁশখালী","বোয়ালখালী","মীরসরাই","রাউজান","রাঙ্গুনিয়া","লোহাগাড়া","সন্দ্বীপ","সাতকানিয়া","সীতাকুন্ড","হাটহাজারী"],"কক্সবাজার":["ঈদগাঁও","উখিয়া","কক্সবাজার সদর","কুতুবদিয়া","চকরিয়া","টেকনাফ","পেকুয়া","মহেশখালী","রামু"],"কুমিল্লা":["কুমিল্লা সদর","চান্দিনা","চৌদ্দগ্রাম","তিতাস","দাউদকান্দি","দেবিদ্বার","নাঙ্গলকোট","বরুড়া","বুড়িচং","ব্রাহ্মণপাড়া","মনোহরগঞ্জ","মুরাদনগর","মেঘনা","লাকসাম","লালমাই","সদর দক্ষিণ","হোমনা"],"খাগড়াছড়ি":["খাগড়াছড়ি সদর","গুইমারা","দিঘীনালা","পানছড়ি","মহালছড়ি","মাটিরাঙ্গা","মানিকছড়ি","রামগড়","লক্ষীছড়ি"],"চাঁদপুর":["কচুয়া","চাঁদপুর সদর","ফরিদগঞ্জ","মতলব উত্তর","মতলব দক্ষিণ","শাহরাস্তি\t","হাইমচর","হাজীগঞ্জ"],"নোয়াখালী":["কবিরহাট","কোম্পানীগঞ্জ","চাটখিল","নোয়াখালী সদর","বেগমগঞ্জ","সুবর্ণচর","সেনবাগ","সোনাইমুড়ী","হাতিয়া"],"ফেনী":["ছাগলনাইয়া","দাগনভূঞা","পরশুরাম","ফুলগাজী","ফেনী সদর","সোনাগাজী"],"বান্দরবান":["আলীকদম","থানচি","নাইক্ষ্যংছড়ি","বান্দরবান সদর","রুমা","রোয়াংছড়ি","লামা"],"ব্রাহ্মণবাড়িয়া":["আখাউড়া","আশুগঞ্জ","কসবা","নবীনগর","নাসিরনগর","বাঞ্ছারামপুর","বিজয়নগর","ব্রাহ্মণবাড়িয়া সদর","সরাইল"],"রাঙ্গামাটি":["কাউখালী","কাপ্তাই","জুরাছড়ি","নানিয়ারচর","বরকল","বাঘাইছড়ি","বিলাইছড়ি","রাঙ্গামাটি সদর","রাজস্থলী","লংগদু"],"লক্ষ্মীপুর":["কমলনগর","রামগঞ্জ","রামগতি","রায়পুর","লক্ষ্মীপুর সদর"]},"রাজশাহী":{"রাজশাহী":["গোদাগাড়ী","চারঘাট","তানোর","দুর্গাপুর","পবা","পুঠিয়া","বাগমারা","বাঘা","মোহনপুর"],"চাঁপাইনবাবগঞ্জ":["গোমস্তাপুর","চাঁপাইনবাবগঞ্জ সদর","নাচোল","ভোলাহাট","শিবগঞ্জ"],"জয়পুরহাট":["আক্কেলপুর","কালাই","ক্ষেতলাল","জয়পুরহাট সদর","পাঁচবিবি"],"নওগাঁ":["আত্রাই","ধামইরহাট","নওগাঁ সদর","নিয়ামতপুর","পত্নিতলা","পোরশা","বদলগাছী","মহাদেবপুর","মান্দা","রাণীনগর","সাপাহার"],"নাটোর":["গুরুদাসপুর","নলডাঙ্গা","নাটোর সদর","বড়াইগ্রাম","বাগাতিপাড়া","লালপুর","সিংড়া"],"পাবনা":["আটঘরিয়া","ঈশ্বরদী","চাটমোহর","পাবনা সদর","ফরিদপুর","বেড়া","ভাঙ্গুড়া","সাঁথিয়া","সুজানগর"],"বগুড়া":["আদমদিঘি","কাহালু","গাবতলী","দুপচাচিঁয়া","ধুনট","নন্দিগ্রাম","বগুড়া সদর","শাজাহানপুর","শিবগঞ্জ","শেরপুর","সারিয়াকান্দি","সোনাতলা"],"সিরাজগঞ্জ":["উল্লাপাড়া","কাজীপুর","কামারখন্দ","চৌহালি","তাড়াশ","বেলকুচি","রায়গঞ্জ","শাহজাদপুর","সিরাজগঞ্জ সদর"]},"খুলনা":{"খুলনা":["কয়রা","ডুমুরিয়া","তেরখাদা","দাকোপ","দিঘলিয়া","পাইকগাছা","ফুলতলা","বটিয়াঘাটা","রূপসা"],"কুষ্টিয়া":["কুমারখালী","কুষ্টিয়া সদর","খোকসা","দৌলতপুর","ভেড়ামারা","মিরপুর"],"চুয়াডাঙ্গা":["আলমডাঙ্গা","চুয়াডাঙ্গা সদর","জীবননগর","দামুড়হুদা"],"ঝিনাইদহ":["কালীগঞ্জ","কোটচাঁদপুর","ঝিনাইদহ সদর","মহেশপুর","শৈলকুপা","হরিণাকুন্ডু"],"নড়াইল":["কালিয়া","নড়াইল সদর","লোহাগড়া"],"বাগেরহাট":["কচুয়া","চিতলমারী","ফকিরহাট","বাগেরহাট সদর","মোংলা","মোড়েলগঞ্জ","মোল্লাহাট","রামপাল","শরণখোলা"],"মাগুরা":["মহম্মদপুর","মাগুরা সদর","শালিখা","শ্রীপুর"],"মেহেরপুর":["গাংনী","মুজিবনগর","মেহেরপুর সদর"],"যশোর":["অভয়নগর","কেশবপুর","চৌগাছা","ঝিকরগাছা","বাঘারপাড়া","মণিরামপুর","যশোর সদর","শার্শা"],"সাতক্ষীরা":["আশাশুনি","কলারোয়া","কালিগঞ্জ","তালা","দেবহাটা","শ্যামনগর","সাতক্ষীরা সদর"]},"বরিশাল":{"বরিশাল":["আগৈলঝাড়া","উজিরপুর","গৌরনদী","বরিশাল সদর","বাকেরগঞ্জ","বানারীপাড়া","বাবুগঞ্জ","মুলাদী","মেহেন্দিগঞ্জ","হিজলা"],"ঝালকাঠি":["কাঠালিয়া","ঝালকাঠি সদর","নলছিটি","রাজাপুর"],"পটুয়াখালী":["কলাপাড়া","গলাচিপা","দশমিনা","দুমকি","পটুয়াখালী সদর","বাউফল","মির্জাগঞ্জ","রাঙ্গাবালী"],"পিরোজপুর":["কাউখালী","জিয়ানগর","নাজিরপুর","নেছারাবাদ","পিরোজপুর সদর","ভান্ডারিয়া","মঠবাড়ীয়া"],"বরগুনা":["আমতলী","তালতলি","পাথরঘাটা","বরগুনা সদর","বামনা","বেতাগী"],"ভোলা":["চরফ্যাশন","তজুমদ্দিন","দৌলতখান","বোরহান উদ্দিন","ভোলা সদর","মনপুরা","লালমোহন"]},"সিলেট":{"সিলেট":["ওসমানী নগর","কানাইঘাট","কোম্পানীগঞ্জ","গোয়াইনঘাট","গোলাপগঞ্জ","জকিগঞ্জ","জৈন্তাপুর","দক্ষিণ সুরমা","ফেঞ্চুগঞ্জ","বালাগঞ্জ","বিয়ানীবাজার","বিশ্বনাথ","সিলেট সদর"],"মৌলভীবাজার":["কমলগঞ্জ","কুলাউড়া","জুড়ী","বড়লেখা","মৌলভীবাজার সদর","রাজনগর","শ্রীমঙ্গল"],"সুনামগঞ্জ":["ছাতক","জগন্নাথপুর","জামালগঞ্জ","তাহিরপুর","দক্ষিণ সুনামগঞ্জ","দিরাই","দোয়ারাবাজার","ধর্মপাশা","বিশ্বম্ভরপুর","মধ্যনগর","শাল্লা","সুনামগঞ্জ সদর"],"হবিগঞ্জ":["আজমিরীগঞ্জ","চুনারুঘাট","নবীগঞ্জ","বানিয়াচং","বাহুবল","মাধবপুর","লাখাই","হবিগঞ্জ সদর"]},"রংপুর":{"রংপুর":["কাউনিয়া","গংগাচড়া","তারাগঞ্জ","পীরগঞ্জ","পীরগাছা","বদরগঞ্জ","মিঠাপুকুর","রংপুর সদর"],"কুড়িগ্রাম":["উলিপুর","কুড়িগ্রাম সদর","চর রাজিবপুর","চিলমারী","নাগেশ্বরী","ফুলবাড়ী","ভুরুঙ্গামারী","রাজারহাট","রৌমারী"],"গাইবান্ধা":["গাইবান্ধা সদর","গোবিন্দগঞ্জ","পলাশবাড়ী","ফুলছড়ি","সাঘাটা","সাদুল্লাপুর","সুন্দরগঞ্জ"],"ঠাকুরগাঁও":["ঠাকুরগাঁও সদর","পীরগঞ্জ","বালিয়াডাঙ্গী","রাণীশংকৈল","হরিপুর"],"দিনাজপুর":["কাহারোল","খানসামা","ঘোড়াঘাট","চিরিরবন্দর","দিনাজপুর সদর","নবাবগঞ্জ","পার্বতীপুর","ফুলবাড়ী","বিরল","বিরামপুর","বীরগঞ্জ","বোচাগঞ্জ","হাকিমপুর"],"নীলফামারী":["কিশোরগঞ্জ","জলঢাকা","ডিমলা","ডোমার","নীলফামারী সদর","সৈয়দপুর"],"পঞ্চগড়":["আটোয়ারী","তেতুলিয়া","দেবীগঞ্জ","পঞ্চগড় সদর","বোদা"],"লালমনিরহাট":["আদিতমারী","কালীগঞ্জ","পাটগ্রাম","লালমনিরহাট সদর","হাতীবান্ধা"]},"ময়মনসিংহ":{"ময়মনসিংহ":["ঈশ্বরগঞ্জ","গফরগাঁও","গৌরীপুর","তারাকান্দা","ত্রিশাল","ধোবাউড়া","নান্দাইল","ফুলপুর","ফুলবাড়ীয়া","ভালুকা","ময়মনসিংহ সদর","মুক্তাগাছা","হালুয়াঘাট"],"জামালপুর":["ইসলামপুর","জামালপুর সদর","দেওয়ানগঞ্জ","বকশীগঞ্জ","মাদারগঞ্জ","মেলান্দহ","সরিষাবাড়ী"],"নেত্রকোণা":["আটপাড়া","কলমাকান্দা","কেন্দুয়া","খালিয়াজুরী","দুর্গাপুর","নেত্রকোণা সদর","পূর্বধলা","বারহাট্টা","মদন","মোহনগঞ্জ"],"শেরপুর":["ঝিনাইগাতী","নকলা","নালিতাবাড়ী","শেরপুর সদর","শ্রীবরদী"]}};
+let DV_LIST = Object.keys(GEO);
 /* Estimated delivery time shown to the customer. Edit the two texts to match your courier. */
-var ETA = { inside: "১–২ কর্মদিবস", outside: "৩–৫ কর্মদিবস" };
+let ETA = { inside: "১–২ কর্মদিবস", outside: "৩–৫ কর্মদিবস" };
 function etaOf(dz) { return dz === "ঢাকা" ? ETA.inside : ETA.outside; }
 function distsOf(dv) { return GEO[dv] ? Object.keys(GEO[dv]) : []; }
 function upsOf(dv, dz) { return GEO[dv] && GEO[dv][dz] ? GEO[dv][dz] : []; }
@@ -43,48 +46,48 @@ function sel(id, label, ph, err, off) {
   return '<label class="ckf" id="f_' + id + '"><span>' + label + '</span><select id="' + id + '"' + (off ? " disabled" : "") + ' autocomplete="off">' + opts([], ph) + '</select><div class="cker">' + err + "</div></label>";
 }
 function fillSel(id, arr, ph, cur) {
-  var e = $("#" + id); if (!e) return "";
+  let e = $("#" + id); if (!e) return "";
   e.innerHTML = opts(arr, ph); e.disabled = !arr.length;
   e.value = cur && arr.indexOf(cur) > -1 ? cur : "";
   return e.value;
 }
-var PM = [
+let PM = [
   { k: "COD", n: "ক্যাশ অন ডেলিভারি", s: "বই হাতে পেয়ে টাকা দিন", c: "#18181b", l: "৳" },
   { k: "bKash", n: "bKash", s: "Send Money", c: "#e2136e", l: "bK" },
   { k: "Nagad", n: "Nagad", s: "Send Money", c: "#f26522", l: "Ng" },
   { k: "Rocket", n: "Rocket", s: "Send Money", c: "#8c3494", l: "Rk" }
 ];
 
-var S = { items: [], fromCart: false, pay: {}, method: "COD", busy: false, view: "load", done: null, ship: 60, dist: "", form: {} };
+let S = { items: [], fromCart: false, pay: {}, method: "COD", busy: false, view: "load", done: null, ship: 60, dist: "", form: {} };
 /* PF-A1: delivery charge is admin-configurable (Admin → Website Settings → pub.contact.shipInside/shipOutside).
    Defaults keep the old behaviour until the admin saves different numbers. */
-var SHIP = { inside: 60, outside: 120 };
+let SHIP = { inside: 60, outside: 120 };
 function jsonbNum(v) {
   if (typeof v === "boolean" || v == null || v === "") return null;
-  var n = Number(v);
+  let n = Number(v);
   return isFinite(n) && n >= 0 && n <= 100000 ? n : null;
 }
 
 /* load items */
 function clean(x) {
-  var q = Math.min(10, Math.max(1, parseInt(x.qty, 10) || 1));
+  let q = Math.min(10, Math.max(1, parseInt(x.qty, 10) || 1));
   return { id: String(x.id), t: String(x.t || x.id), s: String(x.s || ""), p: Number(x.p) || 0, o: Number(x.o) || Number(x.p) || 0, cv: /^https?:\/\//i.test(String(x.cv || "")) ? String(x.cv) : "", a: /^#[0-9a-f]{3,8}$/i.test(x.a) ? x.a : "#ea3a49", b: /^#[0-9a-f]{3,8}$/i.test(x.b) ? x.b : "#6e1a2a", sym: String(x.sym || "∑"), qty: q };
 }
 function fromSite(D, ids) {
-  var out = [];
+  let out = [];
   (D.books || []).forEach(function (b) {
     if (b.status !== "pub" || !ids[b.id]) return;
     out.push(clean({ id: b.id, t: b.title, s: b.subtitle, p: b.price, o: b.old_price, cv: b.cover, a: b.color_a, b: b.color_b, sym: b.symbol, qty: ids[b.id] }));
   });
   return out;
 }
-function cachedSite() { var c = jget("smc.pub.v1"); if (c && typeof c.raw === "string") { try { return JSON.parse(c.raw); } catch (e) {} } return null; }
+function cachedSite() { let c = jget("smc.pub.v1"); if (c && typeof c.raw === "string") { try { return JSON.parse(c.raw); } catch (e) {} } return null; }
 function loadItems() {
-  var ck = jget("smc.ck");
+  let ck = jget("smc.ck");
   if (ck && Array.isArray(ck.items) && ck.items.length) { S.items = ck.items.map(clean); S.fromCart = !!ck.cart; return; }
-  var db = jget("smc.v2"), cart = db && db.cart || {}, ids = {}, any = false;
+  let db = jget("smc.v2"), cart = db && db.cart || {}, ids = {}, any = false;
   Object.keys(cart).forEach(function (k) { if (cart[k] > 0) { ids[k] = cart[k]; any = true; } });
-  var D = cachedSite();
+  let D = cachedSite();
   if (any && D) { S.items = fromSite(D, ids); S.fromCart = true; }
 }
 function saveCart() {
@@ -100,32 +103,32 @@ function clearCart() {
 
 /* totals */
 function calc() {
-  var sub = 0, cnt = 0, old = 0;
+  let sub = 0, cnt = 0, old = 0;
   S.items.forEach(function (x) { sub += x.p * x.qty; old += x.o * x.qty; cnt += x.qty; });
-  var ship = S.dist ? (S.dist === "ঢাকা" ? SHIP.inside : SHIP.outside) : 0;
+  let ship = S.dist ? (S.dist === "ঢাকা" ? SHIP.inside : SHIP.outside) : 0;
   return { sub: sub, cnt: cnt, ship: ship, total: sub + ship, save: Math.max(0, old - sub) };
 }
 
 /* ui helpers */
 function steps(n) {
-  var a = ["কার্ট", "ঠিকানা ও পেমেন্ট", "নিশ্চিত"], h = "";
+  let a = ["কার্ট", "ঠিকানা ও পেমেন্ট", "নিশ্চিত"], h = "";
   a.forEach(function (x, i) {
-    var c = i < n ? "ckdn" : i === n ? "ckon" : "";
+    let c = i < n ? "ckdn" : i === n ? "ckon" : "";
     h += '<div class="st ' + c + '"><b>' + (i < n ? I("ck") : bn(i + 1)) + "</b><span>" + x + "</span></div>" + (i < 2 ? '<div class="st-l ' + (i < n ? "ckdn" : "") + '"></div>' : "");
   });
   $("#steps").innerHTML = h;
 }
 function cover(x) { return '<div class="cv" style="background:linear-gradient(150deg,' + x.a + "," + x.b + ')">' + (x.cv ? '<img src="' + esc(x.cv) + '" alt="" loading="lazy">' : esc(x.sym)) + "</div>"; }
 function copy(t) {
-  var done = function () { toast("কপি হয়েছে"); };
+  let done = function () { toast("কপি হয়েছে"); };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { fb(); });
   else fb();
-  function fb() { var e = document.createElement("textarea"); e.value = t; e.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(e); e.select(); try { document.execCommand("copy"); done(); } catch (x) {} e.remove(); }
+  function fb() { let e = document.createElement("textarea"); e.value = t; e.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(e); e.select(); try { document.execCommand("copy"); done(); } catch (x) {} e.remove(); }
 }
 function fld(id, label, type, ph, err, extra) {
   return '<label class="ckf" id="f_' + id + '"><span>' + label + "</span>" + '<input id="' + id + '" type="' + type + '" placeholder="' + ph + '" autocomplete="' + (extra && extra.ac || "off") + '"' + (extra && extra.mode ? ' inputmode="' + extra.mode + '"' : "") + (extra && extra.max ? ' maxlength="' + extra.max + '"' : "") + '><div class="cker">' + err + "</div></label>";
 }
-function bad(id) { var f = $("#f_" + id); if (!f) return; var dt = f.closest("details"); if (dt) dt.open = true; f.classList.remove("ckerr"); void f.offsetWidth; f.classList.add("ckerr"); f.scrollIntoView({ block: "center", behavior: "smooth" }); var i = $("#" + id); if (i) setTimeout(function () { i.focus({ preventScroll: true }); }, 250); }
+function bad(id) { let f = $("#f_" + id); if (!f) return; let dt = f.closest("details"); if (dt) dt.open = true; f.classList.remove("ckerr"); void f.offsetWidth; f.classList.add("ckerr"); f.scrollIntoView({ block: "center", behavior: "smooth" }); let i = $("#" + id); if (i) setTimeout(function () { i.focus({ preventScroll: true }); }, 250); }
 
 /* views */
 function viewEmpty() {
@@ -136,7 +139,7 @@ function viewEmpty() {
 
 function viewForm() {
   S.view = "form"; steps(1);
-  var info = jget("smc.ckinfo") || {};
+  let info = jget("smc.ckinfo") || {};
   S.form.ty = S.form.ty || info.ty || "বাসা";
   $("#app").innerHTML = '<div class="grid">'
     + '<section>'
@@ -162,19 +165,19 @@ function viewForm() {
     + '<button class="cta" id="go" type="button" style="margin-top:16px"><span>অর্ডার নিশ্চিত করুন</span></button>'
     + '<p class="fine">অর্ডার করলে আমাদের ডেলিভারি নীতিতে সম্মত হচ্ছেন বলে ধরা হবে</p>'
     + '<div class="trust"><div>' + I("truck") + "সারা দেশে<br>হোম ডেলিভারি</div><div>" + I("shield") + "নিরাপদ<br>অর্ডার</div><div>" + I("phone") + "কনফার্মেশন<br>কল</div></div></div></aside></div>";
-  var F = function (k) { return S.form[k] != null ? S.form[k] : (info[k] || ""); };
+  let F = function (k) { return S.form[k] != null ? S.form[k] : (info[k] || ""); };
   ["n1", "p1", "p2", "em", "a1", "lm"].forEach(function (k) { $("#" + k).value = F(k); });
   $("#nt").value = S.form.nt || "";
   if (F("p2") || F("em")) $("#more1").open = true;
   if (F("lm") || S.form.ty === "অফিস") $("#more2").open = true;
   fillSel("dv", DV_LIST, "বিভাগ নির্বাচন করুন", F("dv"));
   setDiv($("#dv").value, F("dz"), F("up"), true);
-  [["p1", 11], ["p2", 11]].forEach(function (x) { var e = $("#" + x[0]); e.addEventListener("input", function () { e.value = auEn(e.value).replace(/\D/g, "").slice(0, x[1]); }); });
-  $$(".ckf input,.ckf textarea,.ckf select").forEach(function (e) { e.addEventListener("input", function () { var f = e.closest(".ckf"); if (f) f.classList.remove("ckerr"); S.form[e.id] = e.value; }); });
+  [["p1", 11], ["p2", 11]].forEach(function (x) { let e = $("#" + x[0]); e.addEventListener("input", function () { e.value = auEn(e.value).replace(/\D/g, "").slice(0, x[1]); }); });
+  $$(".ckf input,.ckf textarea,.ckf select").forEach(function (e) { e.addEventListener("input", function () { let f = e.closest(".ckf"); if (f) f.classList.remove("ckerr"); S.form[e.id] = e.value; }); });
   $("#dv").onchange = function () { this.closest(".ckf").classList.remove("ckerr"); setDiv(this.value, "", ""); };
   $("#dz").onchange = function () { this.closest(".ckf").classList.remove("ckerr"); S.dist = this.value; S.form.dz = this.value; fillUps(""); renderTotals(); };
   $("#up").onchange = function () { this.closest(".ckf").classList.remove("ckerr"); S.form.up = this.value; };
-  var tyBtns = $$("#ty button"), paintTy = function () { tyBtns.forEach(function (b) { b.classList.toggle("ckon", b.dataset.t === S.form.ty); }); };
+  let tyBtns = $$("#ty button"), paintTy = function () { tyBtns.forEach(function (b) { b.classList.toggle("ckon", b.dataset.t === S.form.ty); }); };
   tyBtns.forEach(function (b) { b.onclick = function () { S.form.ty = b.dataset.t; paintTy(); }; }); paintTy();
   $("#go").onclick = submit; $("#bar-go").onclick = submit; $("#bar").hidden = false;
   renderItems(); renderTotals(); renderPay();
@@ -191,14 +194,14 @@ function fillUps(up) {
 }
 
 function renderItems() {
-  var h = S.items.map(function (x, i) {
+  let h = S.items.map(function (x, i) {
     return '<div class="it" data-i="' + i + '">' + cover(x) + '<div class="it-b"><b>' + esc(x.t) + "</b><small>" + esc(x.s) + '</small><div class="it-f"><div class="q"><button type="button" data-q="-" aria-label="কমান">−</button><span>' + bn(x.qty) + '</span><button type="button" data-q="+" aria-label="বাড়ান">+</button></div>'
       + '<div class="ckpr">' + (x.o > x.p ? "<s>" + tk(x.o * x.qty) + "</s>" : "") + tk(x.p * x.qty) + '</div></div><button class="rm" type="button" data-q="x">সরিয়ে দিন</button></div></div>';
   }).join("");
   $("#items").innerHTML = h;
   $("#items").onclick = function (e) {
-    var b = e.target.closest("[data-q]"); if (!b) return;
-    var i = +b.closest("[data-i]").dataset.i, x = S.items[i], a = b.dataset.q;
+    let b = e.target.closest("[data-q]"); if (!b) return;
+    let i = +b.closest("[data-i]").dataset.i, x = S.items[i], a = b.dataset.q;
     if (a === "x") S.items.splice(i, 1);
     else if (a === "+") { if (x.qty < 10) x.qty++; else toast("একসাথে সর্বোচ্চ ১০টি"); }
     else x.qty = Math.max(1, x.qty - 1);
@@ -208,25 +211,25 @@ function renderItems() {
   };
 }
 function renderTotals() {
-  var c = calc(), shipRange = SHIP.inside === SHIP.outside ? tk(SHIP.inside) : tk(Math.min(SHIP.inside, SHIP.outside)) + "–" + tk(Math.max(SHIP.inside, SHIP.outside));
+  let c = calc(), shipRange = SHIP.inside === SHIP.outside ? tk(SHIP.inside) : tk(Math.min(SHIP.inside, SHIP.outside)) + "–" + tk(Math.max(SHIP.inside, SHIP.outside));
   $("#cnt").textContent = bn(c.cnt) + "টি বই";
   $("#tot").innerHTML = "<div><span>বইয়ের মূল্য</span><span>" + tk(c.sub) + "</span></div>"
     + (c.save ? '<div class="sv"><span>আপনার সাশ্রয়</span><span>−' + tk(c.save) + "</span></div>" : "")
     + "<div><span>ডেলিভারি চার্জ</span><span>" + (S.dist ? tk(c.ship) : shipRange + " (জেলা অনুযায়ী)") + '</span></div>' + (S.dist ? "<div><span>আনুমানিক ডেলিভারি</span><span>" + etaOf(S.dist) + "</span></div>" : "") + '<div class="g"><span>সর্বমোট</span><b>' + tk(c.total) + (S.dist ? "" : " + ডেলিভারি") + "</b></div>";
   $("#bar-t").textContent = tk(c.total) + (S.dist ? "" : " + ডেলিভারি");
-  var h = $("#shiphint"); if (h) h.textContent = S.dist ? (S.dist === "ঢাকা" ? "ঢাকা জেলার ভেতরে ডেলিভারি চার্জ ৳" + bn(SHIP.inside) : "ঢাকার বাইরে ডেলিভারি চার্জ ৳" + bn(SHIP.outside)) + " · আনুমানিক ডেলিভারি " + etaOf(S.dist) : "ঢাকা জেলার ভেতরে ৳" + bn(SHIP.inside) + ", ঢাকার বাইরে ৳" + bn(SHIP.outside) + " ডেলিভারি চার্জ। জেলা বেছে নিলে ডেলিভারি সময় দেখাবে।";
+  let h = $("#shiphint"); if (h) h.textContent = S.dist ? (S.dist === "ঢাকা" ? "ঢাকা জেলার ভেতরে ডেলিভারি চার্জ ৳" + bn(SHIP.inside) : "ঢাকার বাইরে ডেলিভারি চার্জ ৳" + bn(SHIP.outside)) + " · আনুমানিক ডেলিভারি " + etaOf(S.dist) : "ঢাকা জেলার ভেতরে ৳" + bn(SHIP.inside) + ", ঢাকার বাইরে ৳" + bn(SHIP.outside) + " ডেলিভারি চার্জ। জেলা বেছে নিলে ডেলিভারি সময় দেখাবে।";
   renderPayBox();
 }
 function renderPay() {
   $("#pm").innerHTML = PM.map(function (m) {
-    var off = m.k !== "COD" && !S.pay[m.k.toLowerCase()] && !gwOn(m.k);
+    let off = m.k !== "COD" && !S.pay[m.k.toLowerCase()] && !gwOn(m.k);
     return '<button type="button" data-m="' + m.k + '"' + (off ? " disabled" : "") + ' class="' + (S.method === m.k ? "ckon" : "") + '"><i class="' + (m.k === "COD" ? "" : "pml") + '" style="background:' + (m.k === "COD" ? m.c : "#fff") + '">' + (m.k === "COD" ? m.l : '<img src="assets/pay-' + m.k + '.webp" alt="" width="38" height="38">') + "</i><span><b>" + m.n + "</b><small>" + (off ? "শীঘ্রই আসছে" : m.s) + '</small></span><em class="ckk">' + I("ck") + "</em></button>";
   }).join("");
-  $("#pm").onclick = function (e) { var b = e.target.closest("button[data-m]"); if (!b || b.disabled) return; S.method = b.dataset.m; renderPay(); };
+  $("#pm").onclick = function (e) { let b = e.target.closest("button[data-m]"); if (!b || b.disabled) return; S.method = b.dataset.m; renderPay(); };
   renderPayBox();
 }
 function renderPayBox() {
-  var box = $("#pbox"); if (!box) return;
+  let box = $("#pbox"); if (!box) return;
   if (S.method === "COD") { box.innerHTML = '<div class="cod">' + I("info") + "<span>পণ্য হাতে পাওয়ার সময় ডেলিভারি ম্যানকে টাকা দিন। কোনো অগ্রিম পেমেন্ট লাগবে না।</span></div>"; return; }
  /* gateway method: the secure #pay page shows the number, the steps and collects the TrxID */
   if (gwOn(S.method) && !S.gwFail) {
@@ -234,19 +237,19 @@ function renderPayBox() {
       + "<p>২) পেমেন্ট শেষে Transaction ID গেটওয়ে পেজেই জমা হবে — আলাদা কিছু লিখতে হবে না</p>"
       + '<button type="button" class="cta" id="gw-go" style="margin-top:4px">গেটওয়েতে পেমেন্ট করুন</button>'
       + '<p style="font-size:12px;margin-top:8px;opacity:.75">অর্ডারটি আগে তৈরি হবে, তারপর পেমেন্ট পেজ খুলবে।</p></div>';
-    var gb = $("#gw-go");
+    let gb = $("#gw-go");
     if (gb) gb.onclick = function () { if (S.busy) return; gb.disabled = true; submit(); };
     return;
   }
-  var keep = { tx: $("#ck-tx") && $("#ck-tx").value, sn: $("#sn") && $("#sn").value };
-  var no = S.pay[S.method.toLowerCase()], c = calc();
+  let keep = { tx: $("#ck-tx") && $("#ck-tx").value, sn: $("#sn") && $("#sn").value };
+  let no = S.pay[S.method.toLowerCase()], c = calc();
   box.innerHTML = '<div class="pbox"><p>১) আপনার ' + esc(S.method) + " অ্যাপ থেকে নিচের নম্বরে <b>Send Money</b> করুন <b>" + tk(c.total) + "</b></p>"
     + '<div class="num"><b>' + esc(no) + '</b><button class="ckcp" type="button" id="cpn">' + I("copy") + "কপি</button></div>"
     + "<p>২) পেমেন্ট শেষে পাওয়া Transaction ID ও যে নম্বর থেকে পাঠিয়েছেন সেটি লিখুন</p>"
     + fld("ck-tx", "ট্রানজেকশন আইডি (TrxID)", "text", "8N7A6D5E4C", "৮–১২ অক্ষরের সঠিক TrxID দিন", { max: 12 })
     + fld("sn", "যে নম্বর থেকে পাঠিয়েছেন", "tel", "01XXXXXXXXX", "সঠিক ১১ ডিজিটের নম্বর দিন", { mode: "numeric", max: 11 }) + "</div>";
   $("#cpn").onclick = function () { copy(no); };
-  var tx = $("#ck-tx"), sn = $("#sn");
+  let tx = $("#ck-tx"), sn = $("#sn");
   tx.value = keep.tx || S.form.tx || ""; sn.value = keep.sn || S.form.sn || "";
   tx.addEventListener("input", function () { tx.value = tx.value.replace(/[^A-Za-z0-9]/g, "").toUpperCase(); S.form.tx = tx.value; tx.closest(".ckf").classList.remove("ckerr"); });
   sn.addEventListener("input", function () { sn.value = auEn(sn.value).replace(/\D/g, "").slice(0, 11); S.form.sn = sn.value; sn.closest(".ckf").classList.remove("ckerr"); });
@@ -259,8 +262,8 @@ function setBusy(b) {
 }
 function submit() {
   if (S.busy) return;
-  var v = function (id) { var e = $("#" + id); return e ? e.value.trim() : ""; };
-  var okPh = function (x) { return /^01[3-9][0-9]{8}$/.test(auEn(x)); };
+  let v = function (id) { let e = $("#" + id); return e ? e.value.trim() : ""; };
+  let okPh = function (x) { return /^01[3-9][0-9]{8}$/.test(auEn(x)); };
   if (v("n1").length < 2) return bad("n1");
   if (!okPh(v("p1"))) return bad("p1");
   if (v("p2") && !okPh(v("p2"))) return bad("p2");
@@ -269,34 +272,34 @@ function submit() {
   if (!v("dz")) return bad("dz");
   if (!v("up")) return bad("up");
   if (v("a1").length < 8) return bad("a1");
-  var gwFlow = S.method !== "COD" && !S.gwFail && gwOn(S.method);
+  let gwFlow = S.method !== "COD" && !S.gwFail && gwOn(S.method);
   if (S.method !== "COD" && !gwFlow) {
     if (!/^[A-Za-z0-9]{8,12}$/.test(v("ck-tx"))) return bad("ck-tx");
     if (!okPh(v("sn"))) return bad("sn");
   }
-  var c = calc(), dv = v("dv"), dz = v("dz"), up = v("up"), a1 = v("a1"), lm = v("lm"), ty = S.form.ty || "বাসা", p2 = v("p2") ? auEn(v("p2")) : "", em = v("em"), unote = v("nt");
+  let c = calc(), dv = v("dv"), dz = v("dz"), up = v("up"), a1 = v("a1"), lm = v("lm"), ty = S.form.ty || "বাসা", p2 = v("p2") ? auEn(v("p2")) : "", em = v("em"), unote = v("nt");
  /* the order table has one address + one note column, so the extra details are packed into them */
-  var addr = a1 + ", " + up + (lm ? " (ল্যান্ডমার্ক: " + lm + ")" : "");
-  var meta = ["ঠিকানা: " + ty]; if (p2) meta.push("বিকল্প নম্বর: " + p2); if (em) meta.push("ইমেইল: " + em);
-  var note = (meta.join(" | ") + (unote ? " | নোট: " + unote : "")).slice(0, 300);
-  var order = { name: v("n1"), phone: auEn(v("p1")), district: dz, address: addr, method: S.method, trx: S.method === "COD" || gwFlow ? null : v("ck-tx"), sender: S.method === "COD" || gwFlow ? null : auEn(v("sn")), note: note,
+  let addr = a1 + ", " + up + (lm ? " (ল্যান্ডমার্ক: " + lm + ")" : "");
+  let meta = ["ঠিকানা: " + ty]; if (p2) meta.push("বিকল্প নম্বর: " + p2); if (em) meta.push("ইমেইল: " + em);
+  let note = (meta.join(" | ") + (unote ? " | নোট: " + unote : "")).slice(0, 300);
+  let order = { name: v("n1"), phone: auEn(v("p1")), district: dz, address: addr, method: S.method, trx: S.method === "COD" || gwFlow ? null : v("ck-tx"), sender: S.method === "COD" || gwFlow ? null : auEn(v("sn")), note: note,
     full: a1 + ", " + up + ", " + dz + ", " + dv + " বিভাগ", dz: dz, lm: lm, p2: p2, unote: unote,
     info: { name: v("n1"), phone: auEn(v("p1")), n1: v("n1"), p1: auEn(v("p1")), p2: p2, em: em, dv: dv, dz: dz, up: up, a1: a1, lm: lm, ty: ty } };
   setBusy(true);
-  var fin = function (id, total) {
+  let fin = function (id, total) {
     jset("smc.ckinfo", order.info);
     S.done = { id: id, total: total, sub: c.sub, ship: c.ship, cnt: c.cnt, order: order, items: S.items.map(function (x) { return { t: x.t, s: x.s, qty: x.qty, p: x.p, a: x.a, b: x.b, sym: x.sym }; }), at: Date.now() };
     clearCart(); S.items = []; setBusy(false); viewDone();
   };
  /* back from the #pay gateway: the order already exists, so finish the view either way */
-  var gwDone = function (st) {
-    var d = S.gwPend; S.gwPend = null; setBusy(false);
+  let gwDone = function (st) {
+    let d = S.gwPend; S.gwPend = null; setBusy(false);
     if (!d) return;
     if (!OPEN) show();
     fin(d.id, d.total);
     if (S.done) { if (st === "submitted") S.done.gw = true; else S.done.gwCancel = true; viewDone(); }
   };
-  var body = { p_name: order.name, p_phone: order.phone, p_district: order.district, p_address: order.address, p_method: order.method,
+  let body = { p_name: order.name, p_phone: order.phone, p_district: order.district, p_address: order.address, p_method: order.method,
     p_items: S.items.map(function (x) { return { id: x.id, qty: x.qty }; }), p_trx: order.trx, p_sender: order.sender, p_note: order.note };
   if (gwFlow) body.p_pending_payment = true; /* step21 SQL: place the order first, the #pay page collects the TrxID next */
   rpc("create_book_order", body)
@@ -319,8 +322,8 @@ function submit() {
 
 /* success */
 function viewDone() {
-  var d = S.done, o = d.order; S.view = "done"; steps(3); $("#bar").hidden = true; scrollTo(0, 0);
-  var cod = o.method === "COD";
+  let d = S.done, o = d.order; S.view = "done"; steps(3); $("#bar").hidden = true; scrollTo(0, 0);
+  let cod = o.method === "COD";
   $("#app").innerHTML = '<div class="mid"><div class="ckcard hero"><div class="big">' + I("ck") + "</div><h1>অর্ডার সম্পন্ন হয়েছে!</h1><p>ধন্যবাদ, " + esc(o.name) + "। আমরা শীঘ্রই আপনার নম্বরে কল করে অর্ডার কনফার্ম করব।</p>"
     + '<div class="oid"><b>' + esc(d.id) + '</b><button class="ckcp" id="cid" type="button">' + I("copy") + "কপি</button></div>"
     + '<p style="font-size:13px">অর্ডার নম্বরটি সংরক্ষণ করুন — ট্র্যাক করতে এটি ও আপনার মোবাইল নম্বর লাগবে।</p></div>'
@@ -335,13 +338,13 @@ function viewDone() {
 }
 
 /* track */
-var TL = [["pending", "অর্ডার গৃহীত", "created"], ["confirmed", "কনফার্ম হয়েছে", "confirmed_at"], ["shipped", "কুরিয়ারে পাঠানো হয়েছে", "shipped_at"], ["delivered", "ডেলিভারি সম্পন্ন", "delivered_at"]];
+let TL = [["pending", "অর্ডার গৃহীত", "created"], ["confirmed", "কনফার্ম হয়েছে", "confirmed_at"], ["shipped", "কুরিয়ারে পাঠানো হয়েছে", "shipped_at"], ["delivered", "ডেলিভারি সম্পন্ন", "delivered_at"]];
 function dt(x) { try { return new Date(x).toLocaleString("bn-BD", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }); } catch (e) { return ""; } }
 function viewTrack(id, phone) {
   S.view = "track"; steps(0); $("#bar").hidden = true; $("#steps").innerHTML = "";
   $("#app").innerHTML = '<div class="mid"><div class="ckcard"><h2>অর্ডার ট্র্যাক করুন</h2>' + fld("t-id", "অর্ডার নম্বর", "text", "BK8F2A91CD", "অর্ডার নম্বর লিখুন", { max: 14 }) + fld("t-ph", "মোবাইল নম্বর", "tel", "01XXXXXXXXX", "সঠিক ১১ ডিজিটের নম্বর দিন", { mode: "numeric", max: 11 })
     + '<button class="cta" id="t-go" type="button" style="margin-top:6px">খুঁজুন</button></div><div id="t-res"></div></div>';
-  var info = jget("smc.ckinfo") || {};
+  let info = jget("smc.ckinfo") || {};
   $("#t-id").value = typeof id === "string" ? id : ""; $("#t-ph").value = typeof phone === "string" ? phone : (info.phone || "");
   $("#t-id").addEventListener("input", function () { this.value = this.value.replace(/[^A-Za-z0-9]/g, "").toUpperCase(); });
   $("#t-ph").addEventListener("input", function () { this.value = auEn(this.value).replace(/\D/g, "").slice(0, 11); });
@@ -349,19 +352,19 @@ function viewTrack(id, phone) {
   if ($("#t-id").value && $("#t-ph").value) doTrack();
 }
 function doTrack() {
-  var id = $("#t-id").value.trim(), ph = auEn($("#t-ph").value.trim());
+  let id = $("#t-id").value.trim(), ph = auEn($("#t-ph").value.trim());
   if (id.length < 6) return bad("t-id");
   if (!/^01[3-9][0-9]{8}$/.test(ph)) return bad("t-ph");
-  var go = $("#t-go"); go.disabled = true; go.innerHTML = '<i class="ckspin"></i><span>খোঁজা হচ্ছে…</span>';
-  var fin = function () { go.disabled = false; go.textContent = "খুঁজুন"; };
+  let go = $("#t-go"); go.disabled = true; go.innerHTML = '<i class="ckspin"></i><span>খোঁজা হচ্ছে…</span>';
+  let fin = function () { go.disabled = false; go.textContent = "খুঁজুন"; };
   rpc("track_book_order", { p_id: id, p_phone: ph }).then(function (r) { fin(); showTrack(r); }).catch(function () { fin(); toast("ইন্টারনেট সমস্যা, আবার চেষ্টা করুন"); });
 }
 function showTrack(r) {
-  var box = $("#t-res");
+  let box = $("#t-res");
   if (!r || !r.ok) { box.innerHTML = '<div class="ckcard"><div class="alert" style="margin:0">' + I("info") + "<span>" + esc(r && r.msg || "অর্ডার পাওয়া যায়নি") + " — নম্বর ও মোবাইল মিলিয়ে দেখুন।</span></div></div>"; return; }
-  var idx = { pending: 0, confirmed: 1, shipped: 2, delivered: 3 }[r.status], canc = r.status === "cancelled";
-  var tl = TL.map(function (s, i) {
-    var when = s[2] === "created" ? r.date : r[s[2]], cls = canc ? (i === 0 ? "ckon" : "") : i < idx ? "ckon" : i === idx ? "ckon" + (i === 3 ? "" : " cur") : "";
+  let idx = { pending: 0, confirmed: 1, shipped: 2, delivered: 3 }[r.status], canc = r.status === "cancelled";
+  let tl = TL.map(function (s, i) {
+    let when = s[2] === "created" ? r.date : r[s[2]], cls = canc ? (i === 0 ? "ckon" : "") : i < idx ? "ckon" : i === idx ? "ckon" + (i === 3 ? "" : " cur") : "";
     return '<li class="' + cls + '"><i>' + (cls.indexOf("ckon") > -1 && cls.indexOf("cur") < 0 ? I("ck") : "") + "</i><b>" + s[1] + "</b><small>" + (when && cls ? dt(when) : "") + "</small></li>";
   }).join("");
   if (canc) tl += '<li class="bad"><i>' + I("x") + "</i><b>অর্ডার বাতিল</b><small>" + (r.cancelled_at ? dt(r.cancelled_at) : "") + "</small></li>";
@@ -371,7 +374,7 @@ function showTrack(r) {
 }
 
 /* open / close (own page inside index.html, route #checkout) */
-var OPEN = false;
+let OPEN = false;
 function show() { OPEN = true; ROOT.hidden = false; document.body.classList.add("ck-open"); ROOT.scrollTop = 0; }
 function hide() { OPEN = false; ROOT.hidden = true; document.body.classList.remove("ck-open"); S.busy = false; }
 function open(items, fromCart, fresh0) {
@@ -384,15 +387,15 @@ function open(items, fromCart, fresh0) {
   if (fresh0 !== false && location.hash !== "#checkout") { try { history.pushState({ ck: 1 }, "", "#checkout"); } catch (e) { location.hash = "checkout"; } }
 }
 function close(goto) {
-  var wasCk = location.hash === "#checkout";
+  let wasCk = location.hash === "#checkout";
   hide();
   if (goto) { if (location.hash !== goto) location.hash = goto; else window.dispatchEvent(new Event("hashchange")); }
   else if (wasCk) { try { history.back(); } catch (e) {} }
 }
 $("#ck-back").onclick = function (e) { e.preventDefault(); if (S.view === "done") close("#books"); else close(); };
 ROOT.addEventListener("click", function (e) {
-  var a = e.target.closest("a[href^='#']"); if (!a) return;
-  var h = a.getAttribute("href"); if (!h || h === "#checkout") return;
+  let a = e.target.closest("a[href^='#']"); if (!a) return;
+  let h = a.getAttribute("href"); if (!h || h === "#checkout") return;
   e.preventDefault(); close(h);
 });
 addEventListener("popstate", function () { if (OPEN && location.hash !== "#checkout") hide(); });
@@ -404,7 +407,7 @@ function restore() { if (location.hash === "#checkout") { loadItems(); if (S.ite
 if (document.readyState === "complete") setTimeout(restore, 0); else addEventListener("load", function () { setTimeout(restore, 0); });
 /* refresh prices, published status and payment numbers from the server (PF-05: 30 s cache —
    opening the checkout twice a minute no longer re-downloads the whole site each time) */
-var _freshC = null, _freshT = 0;
+let _freshC = null, _freshT = 0;
 function fresh(cb) {
   if (_freshC && Date.now() - _freshT < 30000) { applyFresh(_freshC, cb); return; }
   rpc("get_public_site", {}).then(function (D) {
@@ -416,14 +419,14 @@ function applyFresh(D, cb) {
   if (!D || !D.settings) return cb();
     S.pay = D.settings.payment || {};
  /* PF-A1: pick up the admin-configured delivery charges (server fallback 60/120) */
-    var SC = D.settings.contact || {};
+    let SC = D.settings.contact || {};
     if (jsonbNum(SC.shipInside) != null) SHIP.inside = jsonbNum(SC.shipInside);
     if (jsonbNum(SC.shipOutside) != null) SHIP.outside = jsonbNum(SC.shipOutside);
     if (S.items.length) {
-      var by = {}; (D.books || []).forEach(function (b) { by[b.id] = b; });
-      var before = S.items.length, changed = false;
+      let by = {}; (D.books || []).forEach(function (b) { by[b.id] = b; });
+      let before = S.items.length, changed = false;
       S.items = S.items.filter(function (x) { return by[x.id] && by[x.id].status === "pub"; }).map(function (x) {
-        var b = by[x.id], p = Number(b.price) || 0; if (p !== x.p) changed = true;
+        let b = by[x.id], p = Number(b.price) || 0; if (p !== x.p) changed = true;
         x.p = p; x.o = Number(b.old_price) || p; x.t = b.title || x.t; x.s = b.subtitle || x.s; return x;
       });
       if (S.items.length < before) toast("কিছু বই আর পাওয়া যাচ্ছে না, কার্ট হালনাগাদ হয়েছে");
@@ -435,3 +438,4 @@ function applyFresh(D, cb) {
 })();
 
 })();
+
