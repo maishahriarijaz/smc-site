@@ -3,6 +3,7 @@
 // delete guard, results download (xlsx + csv), error messages. Needs: node >= 22 and `npm i jsdom` (set JSDOM_PATH
 // to a node_modules folder if jsdom is installed elsewhere).
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
+import { bundleHtml } from './_loader.mjs';
 const ROOT = process.env.SMC_ROOT || path.resolve(import.meta.dirname, '../..');
 let JSDOM;
 try { ({ JSDOM } = createRequire(process.env.JSDOM_PATH ? path.join(process.env.JSDOM_PATH, 'x.js') : import.meta.url)('jsdom')); }
@@ -14,9 +15,7 @@ const ok = (c, m) => { c ? (pass++, console.log('  ok  ', m)) : (fail++, console
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const dir = path.join(ROOT, 'smc-site/admin/mcq');
-let html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
-const lib = fs.readFileSync(path.join(dir, 'xlsx.full.min.js'), 'utf8');
-html = html.replace('<script src="xlsx.full.min.js"></script>', () => '<script>' + lib.replace(/<\/script/gi, '<\\/script') + '</script>');   // function form: the library contains $ sequences
+const html = bundleHtml(path.join(dir, 'index.html'));
 
 // fake backend 
 const MIN = 60000, now = Date.now(), iso = ms => new Date(now + ms).toISOString();
@@ -223,9 +222,9 @@ ok(d.querySelector('#main .wrn') && /পুনর্মূল্যায়ন/
 
 // UX & UI regressions verified
 ok(!!d.querySelector('#top a.navm[href="../"]') && !!d.querySelector('#top [data-a="x_out"]'), 'mobile header exposes Back-to-Admin link and Logout button');
-ok(/button,input,textarea,select\{font:inherit;color:inherit\}/.test(html), 'CSS sets font/color inheritance on <select>');
-ok(/@media\(max-width:760px\)\{[\s\S]*#nav button span\{display:block!important/.test(html), 'mobile bottom nav keeps tab text labels visible');
-ok(/\.rm\.wrap b,\.rm\.wrap small\{white-space:normal/.test(html), 'exam & result rows wrap titles cleanly without slicing audience badges');
+ok(/button,\s*input,\s*textarea,\s*select\s*\{\s*font:\s*inherit;\s*color:\s*inherit;?\s*\}/.test(html), 'CSS sets font/color inheritance on <select>');
+ok(/@media\s*\(max-width:\s*760px\)\s*\{[\s\S]*#nav button span\s*\{\s*display:\s*block/.test(html), 'mobile bottom nav keeps tab text labels visible');
+ok(/\.rm\.wrap b,\s*\.rm\.wrap small\s*\{\s*white-space:\s*normal/.test(html), 'exam & result rows wrap titles cleanly without slicing audience badges');
 
 // 1) question modal: rm_opt shifts correct answer index and does not resurrect stale text on add_opt
 click(byAct('nq')); await sleep(20);

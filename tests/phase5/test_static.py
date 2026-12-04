@@ -74,7 +74,16 @@ check(adm.get('frame-ancestors') == ["'none'"], 'admin project: whole site is no
 
 print('[versioning]')
 ver = rd('VERSION').strip()
-tags = [re.search(r'SMC_BUILD\s*=\s*"([^"]+)"', rd('smc-site', *p)).group(1) for p in (('index.html',), ('admin', 'index.html'), ('mcq', 'index.html'), ('admin', 'mcq', 'index.html'))]
+def bundled_html(*p):
+    html = rd('smc-site', *p)
+    base = os.path.dirname(os.path.join(ROOT, 'smc-site', *p))
+    chunks = [html]
+    for src in re.findall(r'<script[^>]+src=["\']([^"\']+)["\']', html, re.I):
+        fp = os.path.join(base, src.split('?')[0].split('#')[0])
+        if os.path.isfile(fp):
+            chunks.append(open(fp, encoding='utf-8').read())
+    return '\n'.join(chunks)
+tags = [re.search(r'SMC_BUILD\s*=\s*"([^"]+)"', bundled_html(*p)).group(1) for p in (('index.html',), ('admin', 'index.html'), ('mcq', 'index.html'), ('admin', 'mcq', 'index.html'))]
 check(all(t == ver for t in tags), f'VERSION file ({ver}) matches the build tag in all 4 pages')
 check(os.name == 'nt' or os.access(os.path.join(ROOT, 'run_tests.sh'), os.X_OK), 'run_tests.sh is executable')
 check(all(os.path.exists(os.path.join(ROOT, 'smc-site', 'admin', 'assets', a)) for a in ('favicon.png', 'logo.png', 'logo-stacked-light.png')), 'admin/assets/*.png files exist')

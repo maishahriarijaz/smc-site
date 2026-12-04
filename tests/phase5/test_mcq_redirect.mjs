@@ -16,12 +16,13 @@ const ok = (c, m) => { c ? (pass++, console.log('  ok  ', m)) : (fail++, console
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const site = bundleHtml(path.join(ROOT, 'smc-site/index.html'));
-const redir = read('smc-site/mcq/index.html');
+const redir = bundleHtml(path.join(ROOT, 'smc-site/mcq/index.html'));
+const redirRaw = read('smc-site/mcq/index.html');
 
 console.log('Static: public entry points');
-ok(/<meta http-equiv="refresh" content="0;url=\.\.\/#exams">/.test(redir), 'mcq/index.html redirects (meta refresh) to ../#exams');
-ok(!/SMC_CONFIG|get_mcq_catalog|start_exam|save_exam_progress|mcq_answer_keys|exam_review|<script(?![^>]*>window\.SMC_BUILD)/i.test(redir), 'the redirect page holds no config, no RPC, no exam code (only its build tag script)');
-ok(redir.length < 2000, 'the redirect page is small (' + redir.length + ' bytes)');
+ok(/<meta http-equiv="refresh" content="0;url=\.\.\/#exams">/.test(redirRaw), 'mcq/index.html redirects (meta refresh) to ../#exams');
+ok(!/SMC_CONFIG|get_mcq_catalog|start_exam|save_exam_progress|mcq_answer_keys|exam_review/i.test(redir) && !/<script(?![^>]*src=["']build\.js["'])/i.test(redirRaw), 'the redirect page holds no config, no RPC, no exam code (only its external build tag script)');
+ok(redirRaw.length < 2000, 'the redirect page is small (' + redirRaw.length + ' bytes)');
 ok(!/href="mcq\/?"/.test(site) && !/<(a|button)\b[^>]*>[^<]*MCQ/.test(site), 'public header and drawer have no MCQ link or label (the MCQ words that remain are inside the dashboard Exams page)');
 ok(/PG = \{[^}]*ex: \["Exams", "exams", "exam"\]/.test(site), 'dashboard route #exams maps to the Exams page');
 

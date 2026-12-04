@@ -28,12 +28,27 @@ def bundle_assets(*a):
     p = os.path.join(*a)
     html = open(p, encoding='utf-8').read()
     d = os.path.dirname(p)
+    seen_js = set()
+    def _collect_js(fp):
+        fp = os.path.normpath(fp)
+        if fp in seen_js or not os.path.isfile(fp):
+            return ''
+        seen_js.add(fp)
+        src = open(fp, encoding='utf-8').read()
+        jdir = os.path.dirname(fp)
+        chunks = []
+        for m in re.finditer(r'^\s*import\s+(?:[\s\S]*?\bfrom\s+)?["\']([^"\']+)["\'];?', src, re.M):
+            dep = os.path.normpath(os.path.join(jdir, m.group(1)))
+            if os.path.isfile(dep):
+                chunks.append(_collect_js(dep))
+        chunks.append(src)
+        return '\n'.join(chunks)
     def _css(m):
         fp = os.path.normpath(os.path.join(d, re.sub(r'[?#].*$', '', m.group(1))))
         return '<style>\n' + open(fp, encoding='utf-8').read() + '\n</style>' if os.path.isfile(fp) else m.group(0)
     def _js(m):
         fp = os.path.normpath(os.path.join(d, re.sub(r'[?#].*$', '', m.group(1))))
-        return '<script>\n' + open(fp, encoding='utf-8').read() + '\n</script>' if os.path.isfile(fp) else m.group(0)
+        return '<script>\n' + _collect_js(fp) + '\n</script>' if os.path.isfile(fp) else m.group(0)
     html = re.sub(r'<link\b[^>]*rel=["\']stylesheet["\'][^>]*href=["\']([^"\']+)["\'][^>]*>', _css, html)
     html = re.sub(r'<script\b[^>]*src=["\']([^"\']+)["\'][^>]*>\s*</script>', _js, html)
     return html
@@ -42,8 +57,9 @@ print('\n[A] deploy folder & build tags')
 VERSION = rd(ROOT, 'VERSION').strip()
 site = bundle_assets(DEP, 'index.html')
 admin = bundle_assets(DEP, 'admin', 'index.html')
-admin_mcq = rd(DEP, 'admin', 'mcq', 'index.html')
-stu_mcq = rd(DEP, 'mcq', 'index.html')
+admin_mcq_raw = rd(DEP, 'admin', 'mcq', 'index.html')
+admin_mcq = bundle_assets(DEP, 'admin', 'mcq', 'index.html')
+stu_mcq = bundle_assets(DEP, 'mcq', 'index.html')
 
 mcq_dirs = sorted(os.path.relpath(os.path.join(dp, d), DEP).replace(os.sep, '/') for dp, dn, _ in os.walk(DEP) for d in dn if d.lower() == 'mcq')
 check(mcq_dirs == ['admin/mcq', 'mcq'], 'only the two intended mcq folders exist in the deploy: admin/mcq and mcq ' + str(mcq_dirs))
@@ -88,8 +104,8 @@ check(len(cp) == 2 and all('to authenticated' in x for x in re.findall(r'create 
 check('enable row level security' in s38 and s38.count('enable row level security') >= 2, 'RLS enabled on the new tables')
 
 print('\n[C] Frontend & Supply-Chain Security (Phase 1 & Phase 2)')
-ext_scripts = re.findall(r'<script[^>]+src=["\']([^"\']+)', admin_mcq)
-check('cdnjs.cloudflare.com' not in admin_mcq and ext_scripts == ['xlsx.full.min.js'], 'admin/mcq/index.html loads no CDN script; the only external script is the self-hosted xlsx.full.min.js (Excel download) ' + str(ext_scripts))
+ext_scripts = [re.sub(r'[?#].*$', '', s) for s in re.findall(r'<script[^>]+src=["\']([^"\']+)', admin_mcq_raw)]
+check('cdnjs.cloudflare.com' not in admin_mcq and 'xlsx.full.min.js' in ext_scripts and all(not s.startswith(('http:', 'https:', '//')) for s in ext_scripts), 'admin/mcq/index.html loads no CDN script; all external scripts are self-hosted including xlsx.full.min.js ' + str(ext_scripts))
 check('new Function' not in admin_mcq and 'eval(' not in admin_mcq, 'admin/mcq/index.html has zero eval() or new Function()')
 check('Content-Security-Policy' in admin_mcq and "default-src 'self'" in admin_mcq, 'admin/mcq/index.html has strict CSP meta tag')
 check('get_mcq_catalog' not in stu_mcq and 'mcq_answer_keys' not in stu_mcq and 'start_exam' not in stu_mcq, 'mcq/index.html holds no exam code (v35 Part 6)')

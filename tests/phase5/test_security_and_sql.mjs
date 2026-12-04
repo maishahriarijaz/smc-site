@@ -92,7 +92,7 @@ ok(/\(select auth\.uid\(\)\)/.test(s54) && !/[^(\s]auth\.uid\(\)/.test(s54.repla
 console.log('[2] Headers, admin assets, and VERSION parity');
 const ver = rd('VERSION').trim();
 const pages = [['index.html'], ['admin', 'index.html'], ['mcq', 'index.html'], ['admin', 'mcq', 'index.html']];
-const tags = pages.map(p => (rd('smc-site', ...p).match(/SMC_BUILD\s*=\s*"([^"]+)"/) || [])[1]);
+const tags = pages.map(p => (bundleHtml(path.join(ROOT, 'smc-site', ...p)).match(/SMC_BUILD\s*=\s*"([^"]+)"/) || [])[1]);
 ok(tags.every(t => t === ver), `VERSION (${ver}) matches SMC_BUILD in all 4 deployed pages`);
 
 const hAdm = rd('smc-site', 'admin', '_headers');
@@ -241,13 +241,13 @@ console.log('[4] Admin panel boot & auth gate (jsdom)');
 console.log('[5] UI & UX guards (v38)');
 {
   const siteHtml = bundleHtml(path.join(ROOT, 'smc-site', 'index.html'));
-  const mcqAdmHtml = rd('smc-site', 'admin', 'mcq', 'index.html');
+  const mcqAdmHtml = bundleHtml(path.join(ROOT, 'smc-site', 'admin', 'mcq', 'index.html'));
   ok(/html,body\{max-width:100%;overflow-x:clip\}/.test(siteHtml), 'public site locks html & body horizontal overflow');
-  ok(/@media \(min-width:40em\)\{\.cg\{grid-template-columns:repeat\(auto-fill/.test(siteHtml), 'course grid uses auto-fill from 40em+ so 1 card does not stretch full-bleed');
-  ok(/\.pbt \.rb\.o\{color:#b81428/.test(siteHtml), 'book detail Add-to-Cart outline button has high-contrast foreground');
-  ok(/#ckp \.ckf select\{[^}]*background-image:none!important/.test(siteHtml) && /#ckp \.ckf select\{[^}]*appearance:auto!important/.test(siteHtml), 'checkout <select> uses single native dropdown arrow without duplicate SVG chevron');
+  ok(/@media \(min-width:40em\)\{(?:[^{}]*\{[^{}]*\})*?[^{}]*\.cg\{grid-template-columns:repeat\(auto-fill/.test(siteHtml), 'course grid uses auto-fill from 40em+ so 1 card does not stretch full-bleed');
+  ok(/\.pbt \.rb\.o\{[^}]*color:#b81428/.test(siteHtml), 'book detail Add-to-Cart outline button has high-contrast foreground');
+  ok(/#ckp \.ckf select\{[^}]*background-image:none/.test(siteHtml) && /#ckp \.ckf select\{[^}]*appearance:auto/.test(siteHtml), 'checkout <select> uses single native dropdown arrow without duplicate SVG chevron');
   ok(/b\.cv\s*\?\s*'<img src="/.test(siteHtml) && /x\.cv\s*\?\s*'<img src="/.test(siteHtml), 'cart drawer and checkout render real book cover images when available');
-  ok(/: " \+ ডেলিভারি"/.test(siteHtml) && /var ship = S\.dist \?/.test(siteHtml), 'checkout does not silently add ৳60 shipping to total before district selection');
+  ok(/: " \+ ডেলিভারি"/.test(siteHtml) && /\b(?:const|let|var) ship = S\.dist \?/.test(siteHtml), 'checkout does not silently add ৳60 shipping to total before district selection');
   ok(/MX\.userTab/.test(siteHtml), 'student exams auto-switches away from an empty default tab unless manually chosen');
   ok(/শুধু <b>“" \+ esc\(ex\.class_name\) \+ "”<\/b> ক্লাসের/.test(mcqAdmHtml), 'MCQ admin publish confirmation explicitly warns when an exam is restricted to one class');
   ok(fs.existsSync(path.join(ROOT, 'docs', 'ci-workflow.yml')), 'GitHub Actions CI workflow template (docs/ci-workflow.yml) exists');

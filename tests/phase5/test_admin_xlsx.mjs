@@ -5,8 +5,8 @@ import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'
 import { createRequire as cr } from 'node:module';
 
 const ROOT = process.env.SMC_ROOT || path.resolve(import.meta.dirname, '../..');
-const html = fs.readFileSync(path.join(ROOT, 'smc-site/admin/mcq/index.html'), 'utf8');
-const pure = html.slice(html.indexOf('/* MQ-PURE-START */'), html.indexOf('/* MQ-PURE-END */'));
+const parserSrc = fs.readFileSync(path.join(ROOT, 'smc-site/admin/mcq/assets/js/xlsx-parser.js'), 'utf8');
+const pure = parserSrc.slice(parserSrc.indexOf('/* MQ-PURE-START */'), parserSrc.indexOf('/* MQ-PURE-END */'));
 const fx = fs.mkdtempSync(path.join(os.tmpdir(), 'xl-'));
 
 // Pure-Node minimal ZIP writer (DEFLATE + STORE) 
