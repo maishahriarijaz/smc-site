@@ -13,8 +13,7 @@
   <meta name="theme-color" content="#f5f5f8">
   <meta name="description"
     content="Shafik Math Care – Admin Control Center: Manage Courses, Curriculum, Books, Orders, Students, Live Routine, Exams, Teachers & Website CMS.">
-  <script>window.SMC_BUILD = "sites_v38-ui-ux-polished";</script>
-  <!-- paste in the console to verify which build is live -->
+  <meta name="smc-build" content="sites_v38-ui-ux-polished">
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <title>Shafik Math Care – Admin Panel</title>
   <link rel="preconnect" href="https://smydddymqgurntcgnuds.supabase.co" crossorigin>
@@ -28,14 +27,15 @@
  image uploader's endpoint - without it every course banner / teacher photo / book
  cover upload silently failed on the deployed panel. -->
   <meta http-equiv="Content-Security-Policy"
-    content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.imgbb.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://drive.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
-  <script src="assets/js/config.js?v=38"></script>
-  <link rel="stylesheet" href="assets/css/admin.css?v=38">
+    content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; style-src-elem 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.imgbb.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://drive.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <script src="assets/js/config.js?v=39"></script>
+  <link rel="stylesheet" href="assets/css/admin.css?v=39">
 </head>
 
 <body>
+  <a class="skip-link" href="#adm-pg">মূল কনটেন্টে যান</a>
   <!-- SVG ICON SPRITE -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <svg class="smc-svg-defs" width="0" height="0" aria-hidden="true">
     <defs>
       <symbol id="i-menu" viewBox="0 0 24 24">
         <path d="M4 7h16M4 12h16M4 17h16" />
@@ -226,7 +226,7 @@
           <b id="sb-nm">Admin</b>
           <small>Super Admin</small>
         </div>
-        <button class="cir" style="width:36px;height:36px;font-size:16px" id="btn-lock" type="button"
+        <button class="cir cir-sm" id="btn-lock" type="button"
           title="Lock Session" aria-label="Lock Session">
           <svg>
             <use href="#i-lock" />
@@ -289,7 +289,7 @@
       </svg><span>বই</span></button>
     <button type="button" data-nav="orders"><svg>
         <use href="#i-bag" />
-      </svg><span>অর্ডার</span><em id="mob-ord-cnt" class="mob-badge" style="display:none">0</em></button>
+      </svg><span>অর্ডার</span><em id="mob-ord-cnt" class="mob-badge" hidden>0</em></button>
     <button type="button" data-nav="settings"><svg>
         <use href="#i-cog" />
       </svg><span>সেটিংস</span></button>
@@ -387,10 +387,7 @@
   <!-- TOAST NOTIFICATION -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/js/admin.js?v=38"></script>
-
-  <link rel="stylesheet" href="assets/css/ux.css?v=38">
-  <script src="assets/js/ux.js?v=38"></script>
+  <script type="module" src="assets/js/main.js?v=39"></script>
 </body>
 
 </html>
