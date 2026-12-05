@@ -3439,8 +3439,10 @@ export function initWorkspaceModule() {
 
         return '<article class="pc pc-' + esc(p.status) + '">'
           + '<div class="pc-top">'
-          + '  <span class="pc-no"><svg class="pc-no-ic" aria-hidden="true"><use href="#' + (kind === 'book' ? 'i-book' : 'i-cap') + '"/></svg><span>#' + pn2(no) + '</span><span class="pc-no-nm">' + esc(studentName) + '</span></span>'
+          + '  <div class="pc-top-b">'
+          + '    <span class="pc-no"><svg class="pc-no-ic" aria-hidden="true"><use href="#' + (kind === 'book' ? 'i-book' : 'i-cap') + '"/></svg><span>#' + pn2(no) + '</span><span class="pc-no-nm">' + esc(studentName) + '</span></span>'
           + stBadge
+          + '  </div>'
           + '  <span class="pc-when">' + esc(whenTxt(p.created_at)) + (isPend && p.created_at ? '<small class="pc-ago"> · ' + esc(agoTxt(p.created_at)) + '</small>' : '') + '</span>'
           + '</div>'
           + '<div class="pc-rows">'
@@ -3448,7 +3450,7 @@ export function initWorkspaceModule() {
           + '  <div class="pc-kv pc-who"><span class="pc-lbl">মোবাইল নাম্বার</span><div class="pc-val"><b class="pc-who-nm">' + esc(studentName) + '</b><div class="pc-tel-grp">' + copyTel + '</div></div></div>'
           + '  <div class="pc-kv pc-trx"><span class="pc-lbl"><span class="pc-lbl-dt">Transaction ID</span><span class="pc-lbl-mb">ট্রানজেকশন আইডি</span></span><div class="pc-val"><div class="pc-trx-grp">' + copyTrx + '</div></div></div>'
           + '  <div class="pc-kv pc-amt"><span class="pc-lbl">টাকার পরিমাণ</span><div class="pc-val"><span class="pc-m ' + payMethodClass(p.method) + '">' + esc(p.method || '—') + '</span><b class="pc-taka">৳' + bn(p.amount) + '</b></div></div>'
-          + '  <div class="pc-kv pc-why"><span class="pc-lbl">' + kindLabel + '</span><div class="pc-val"><span class="pc-k ' + (kind === 'book' ? 'bk' : 'cr') + '">' + kindLabel + '</span><b class="pc-item-t">' + esc(od.item || '—') + '</b>' + (oid ? '<button type="button" class="pc-oid-link" data-act="goto-order" data-id="' + esc(oid) + '">#' + esc(oid) + (od.label ? ' · ' + esc(od.label) : '') + '</button>' : '') + '</div></div>'
+          + '  <div class="pc-kv pc-why"><span class="pc-lbl">' + kindLabel + '</span><div class="pc-val"><span class="pc-k ' + (kind === 'book' ? 'bk' : 'cr') + '">' + kindLabel + '</span><b class="pc-item-t">' + esc(od.item || '—') + '</b>' + (oid ? '<button type="button" class="pc-oid-link" data-act="goto-order" data-id="' + esc(oid) + '">#' + esc(oid) + '</button>' : '') + '</div></div>'
           + (oid ? '  <div class="pc-kv pc-oid"><span class="pc-lbl">অর্ডার আইডি</span><div class="pc-val"><button type="button" class="pc-oid-btn" data-act="goto-order" data-id="' + esc(oid) + '">' + esc(oid) + '</button></div></div>' : '')
           + '  <div class="pc-kv pc-dt-m"><span class="pc-lbl">তারিখ</span><div class="pc-val">' + esc(whenTxt(p.created_at)) + '</div></div>'
           + '  <div class="pc-kv pc-st-m"><span class="pc-lbl">অবস্থা</span><div class="pc-val"><span class="pc-st-inline ' + stCls + '"><svg aria-hidden="true"><use href="#' + stIcon + '"/></svg><span>' + esc(stDetailTxt) + '</span></span></div></div>'

@@ -752,6 +752,9 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible,.nav-i:focus-vi
 .pc,.oc{background:var(--s1, #fff);border:1px solid var(--ln);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 3px rgba(24, 20, 32, .05);min-width:0}
 .pc-pending,.oc-pending{background:#fffbeb;border-color:#f3c96b;box-shadow:0 4px 14px -6px rgba(180, 120, 12, .22)}
 .pc-top,.oc-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pc-top{justify-content:space-between}
+.pc-top-b{display:inline-flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+.pc-pending .pc-top-b{flex:1 1 auto;justify-content:space-between}
 .oc-top{justify-content:space-between}
 .pc-no{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:14.5px;line-height:1.1;background:var(--ac, #d41f2f);color:#fff;border-radius:9px;padding:6px 11px;letter-spacing:.02em;white-space:nowrap}
 .pc-no-ic{width:15px;height:15px;display:none;flex:none}
@@ -1189,39 +1192,41 @@ body.lock #fab-add,body.lock .to-top,body:has(#lock-ov:not([hidden])) #fab-add,b
 }
 
 @container (min-width:820px){
-  .pc-grid.py-list .pc{display:grid;grid-template-columns:minmax(0, 1.08fr) minmax(0, 1.1fr) minmax(0, 1.15fr) minmax(0, .62fr) minmax(0, 1.08fr) auto;align-items:center;gap:14px;padding:13px 18px;border-radius:16px;grid-column:1 / -1}
+  .pc-grid.py-list .pc{display:grid;grid-template-columns:minmax(0, .98fr) minmax(0, 1.05fr) minmax(0, 1.25fr) minmax(0, .58fr) minmax(0, 1.05fr) auto;align-items:center;gap:10px 16px;padding:13px 18px;border-radius:16px;grid-column:1 / -1}
   .pc-grid.py-list .pc:hover{border-color:#d4d6e0;box-shadow:0 6px 20px -12px rgba(24, 20, 32, .18)}
-  .pc-grid.py-list .pc-top{flex-wrap:wrap;gap:6px 8px;min-width:0}
-  .pc-grid.py-list .pc-no{padding:5px 10px;font-size:13.5px;border-radius:8px}
+  .pc-grid.py-list .pc-top{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;min-width:0}
+  .pc-grid.py-list .pc-top-b,.pc-grid.py-list .pc-pending .pc-top-b{flex:0 0 auto;justify-content:flex-start;gap:6px;flex-wrap:nowrap}
+  .pc-grid.py-list .pc-no{padding:5px 10px;font-size:13.5px;border-radius:8px;flex:none}
   .pc-grid.py-list .pc-pending .pc-no-ic,.pc-grid.py-list .pc-pending .pc-no-nm{display:none}
   .pc-grid.py-list .pc-st.pend{margin-left:0}
-  .pc-grid.py-list .pc-when,.pc-grid.py-list .pc-pending .pc-when{display:inline;margin-left:0;text-align:left;font-size:12.5px}
+  .pc-grid.py-list .pc-when,.pc-grid.py-list .pc-pending .pc-when{display:block;margin-left:0;text-align:left;font-size:12px;color:var(--mu);white-space:nowrap}
   .pc-grid.py-list .pc-ago{display:none}
   .pc-grid.py-list .pc-rows{display:contents}
-  .pc-grid.py-list .pc-stu-m,.pc-grid.py-list .pc-oid,.pc-grid.py-list .pc-dt-m,.pc-grid.py-list .pc-st-m{display:none}
-  .pc-grid.py-list .pc-kv{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-width:0;min-height:0}
+  .pc-grid.py-list .pc-kv{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-width:0;min-height:0}
+  .pc-grid.py-list .pc .pc-kv.pc-stu-m,.pc-grid.py-list .pc .pc-kv.pc-oid,.pc-grid.py-list .pc .pc-kv.pc-dt-m,.pc-grid.py-list .pc .pc-kv.pc-st-m{display:none}
   .pc-grid.py-list .pc-lbl{display:none}
-  .pc-grid.py-list .pc-trx .pc-lbl{display:block;font-size:11.5px;font-weight:500;color:var(--mu)}
+  .pc-grid.py-list .pc-trx .pc-lbl{display:block;font-size:11.5px;font-weight:500;color:var(--mu);line-height:1.2}
   .pc-grid.py-list .pc-lbl-dt{display:inline}
   .pc-grid.py-list .pc-lbl-mb{display:none}
-  .pc-grid.py-list .pc-val{justify-content:flex-start;text-align:left;width:100%}
-  .pc-grid.py-list .pc-who .pc-val{flex-direction:column;align-items:flex-start;gap:2px}
-  .pc-grid.py-list .pc-who-nm{display:block;font-size:14.5px;font-weight:700;color:var(--tx);line-height:1.25}
-  .pc-grid.py-list .pc-paren{display:inline}
-  .pc-grid.py-list .pc-tel{font-size:13px;font-weight:500;color:#4a4855}
-  .pc-grid.py-list .pc .cp-b{width:auto;height:auto;min-height:24px;padding:2px 9px;border-radius:6px;font-size:11.5px}
+  .pc-grid.py-list .pc-val{justify-content:flex-start;text-align:left;width:100%;min-width:0}
+  .pc-grid.py-list .pc-who .pc-val{flex-direction:column;align-items:flex-start;gap:3px}
+  .pc-grid.py-list .pc-who-nm{display:block;font-size:14px;font-weight:700;color:var(--tx);line-height:1.25;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pc-grid.py-list .pc-tel-grp,.pc-grid.py-list .pc-trx-grp{flex-wrap:nowrap;gap:6px;min-width:0;max-width:100%}
+  .pc-grid.py-list .pc-paren{display:none}
+  .pc-grid.py-list .pc-tel{font-size:13px;font-weight:500;color:#4a4855;white-space:nowrap}
+  .pc-grid.py-list .pc .cp-b{width:auto;height:auto;min-height:24px;padding:2px 9px;border-radius:6px;font-size:11.5px;flex:none}
   .pc-grid.py-list .pc .cp-b svg{display:none}
   .pc-grid.py-list .pc .cp-b span{display:inline}
-  .pc-grid.py-list .pc-code{font-size:13.5px}
-  .pc-grid.py-list .pc-amt .pc-val{flex-direction:column;align-items:flex-start;gap:1px}
-  .pc-grid.py-list .pc-m{order:1;font-size:12.5px;font-weight:600}
+  .pc-grid.py-list .pc-code{font-size:13.5px;white-space:nowrap;word-break:normal;overflow:hidden;text-overflow:ellipsis}
+  .pc-grid.py-list .pc-amt .pc-val{flex-direction:column;align-items:flex-start;gap:2px}
+  .pc-grid.py-list .pc-m{order:1;font-size:12.5px;font-weight:700;line-height:1.2}
   .pc-grid.py-list .pc-m::before,.pc-grid.py-list .pc-m::after{content:""}
-  .pc-grid.py-list .pc-taka{order:2;font-size:14px;font-weight:800}
-  .pc-grid.py-list .pc-why .pc-val{flex-direction:column;align-items:flex-start;gap:2px}
-  .pc-grid.py-list .pc-item-t{font-size:13.5px;font-weight:600;line-height:1.35}
+  .pc-grid.py-list .pc-taka{order:2;font-size:14.5px;font-weight:800;white-space:nowrap}
+  .pc-grid.py-list .pc-why .pc-val{flex-direction:column;align-items:flex-start;gap:3px}
+  .pc-grid.py-list .pc-item-t{font-size:13.5px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .pc-grid.py-list .pc-oid-link{display:inline-block;border:0;background:none;padding:0;font:600 11.5px ui-monospace, Menlo, Consolas, monospace;color:var(--mu);cursor:pointer;text-align:left}
   .pc-grid.py-list .pc-oid-link:hover{color:#1565d8;text-decoration:underline}
-  .pc-grid.py-list .pc-act{display:flex;align-items:center;gap:8px;margin-top:0;padding-top:0;border-top:0}
+  .pc-grid.py-list .pc-act{display:flex;align-items:center;justify-self:end;flex-wrap:nowrap;gap:8px;margin-top:0;padding-top:0;border-top:0}
   .pc-grid.py-list .pc-btn{min-height:34px;padding:0 14px;font-size:12.5px;font-weight:700}
   .pc-grid.py-list .pc-btn-ord{background:#fff;color:#1565d8;border:1.5px solid #4c88dc;box-shadow:none}
   .pc-grid.py-list .pc-btn-ord:hover{background:#eff6ff;border-color:#1565d8}
