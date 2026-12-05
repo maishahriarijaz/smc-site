@@ -191,6 +191,36 @@ fresh({ startFail: { ok: false, code: 'limit', msg: 'চেষ্টার ল�
 S.w.SMC_EXAM_RUN('e1'); await sleep(300);
 ok(/চেষ্টার লিমিট শেষ/.test(text(S.q('#mx-ov'))), 'attempt limit reached: plain message');
 S.q('#mx-ov [data-xa="close"]').click();
+
+// G: Bangladesh Board 3-Pattern rendering (stem + poly i,ii,iii + per-question marks/neg & XSS safety)
+console.log('G: BD 3-pattern questions (stem & poly) + weighted max_score');
+QS.length = 0;
+QS.push(
+  { id: 'qp0', qtype: 'stem', stem: 'উদ্দীপক: <u>safe</u> কিন্তু ট্যাগ এসকেইপড।', marks: 2, neg_mark: 0.5, q: 'উদ্দীপক প্রশ্ন?', options: ['ক', 'খ', 'গ', 'ঘ'] },
+  { id: 'qp1', qtype: 'poly', stmts: ['শর্ত ১', 'শর্ত ২', 'শর্ত ৩'], marks: 1.5, neg_mark: null, q: 'নিচের কোনটি সঠিক?', options: ['i ও ii', 'i ও iii', 'ii ও iii', 'i, ii ও iii'] }
+);
+fresh({
+  shuffle: false,
+  review: {
+    ok: true, available: true, title: 'Board Pattern Test', score: 3.5, max_score: 3.5, correct: 2, wrong: 0, skipped: 0, total: 2,
+    items: [
+      { id: 'qp0', qtype: 'stem', stem: 'উদ্দীপক: <u>safe</u>', q: 'উদ্দীপক প্রশ্ন?', options: ['ক', 'খ'], correct: 0, given: 0, marks: 2, explanation: 'ব্যাখ্যা' },
+      { id: 'qp1', qtype: 'poly', stmts: ['শর্ত ১', 'শর্ত ২', 'শর্ত ৩'], q: 'নিচের কোনটি?', options: ['i ও ii', 'i ও iii'], correct: 1, given: 1, marks: 1.5 }
+    ]
+  }
+});
+S = await boot(); await S.start();
+ok(!!S.q('#exq0 .mx-stem') && /<u>safe<\/u>/.test(text(S.q('#exq0 .mx-stem'))) && !S.q('#exq0 .mx-stem u'), 'stem (.mx-stem) renders escaped উদ্দীপক text cleanly');
+ok(!!S.q('#exq1 .mx-stmts') && /শর্ত ১/.test(text(S.q('#exq1 .mx-stmts'))) && !S.q('#exq1 b'), 'poly (.mx-stmts) renders i/ii/iii statements without <b> elements inside .ex-q');
+ok(/\+২ নম্বর/.test(text(S.q('#exq0 .ex-qh'))) && /ভুল −০\.৫/.test(text(S.q('#exq0 .ex-qh'))), 'per-question custom positive and negative marks show on question header');
+await S.tap(0, 0);
+S.q('#mx-ov .ex-bar [data-xa="ex-submit"]').click();
+S.q('#ex-md [data-xa="ex-yes"]').click();
+for (let i = 0; i < 40 && !S.q('#mx-ov .ex-rs'); i++) await sleep(50);
+S.q('#mx-ov [data-xa="review"]').click(); await sleep(150);
+ok(!!S.q('#mx-ov .mx-stem') && !!S.q('#mx-ov .mx-stmts'), 'answer review also renders উদ্দীপক (.mx-stem) and বহুপদী (.mx-stmts)');
+S.q('#mx-ov [data-xa="close"]').click();
+
 S.w.pfOut && S.w.pfOut();
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

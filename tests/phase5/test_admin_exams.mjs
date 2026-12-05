@@ -37,7 +37,7 @@ const RESULTS = [
 ];
 const STATS = [{ question_id: 'q1', pos: 1, q: 'Q one?', right_n: 2, wrong_n: 0, skipped_n: 0, pct_right: 100 }];
 const calls = []; let failNext = null;
-let mockQuestions = [], mockSubjects = [], slowRpcMs = 0, failResNext = false, captureNewExam = false;
+let mockQuestions = [], mockSubjects = [], slowRpcMs = 0, failResNext = false, captureNewExam = false, mockEpV2 = false;
 const json = (b, st = 200) => ({ ok: st < 300, status: st, text: async () => JSON.stringify(b) });
 async function fakeFetch(url, opt = {}) {
   const u = new URL(url), p = u.pathname + u.search, m = (opt.method || 'GET').toUpperCase();
@@ -46,7 +46,23 @@ async function fakeFetch(url, opt = {}) {
   if (slowRpcMs && p.includes('/rpc/admin_save_question')) await sleep(slowRpcMs);
   if (failNext && m !== 'GET' && !p.includes('/rpc/')) { const f = failNext; failNext = null; return json({ message: f }, 400); }
   if (p.includes('/rpc/admin_whoami')) return json({ ok: true, role: 'admin' });
-  if (p.includes('/rpc/admin_exam_list')) return json({ server_now: new Date().toISOString(), exams: EXAMS, courses: COURSES });
+  if (p.includes('/rpc/admin_exam_list')) return json({
+    ep_v2: mockEpV2,
+    portal: { name: 'Shafik Math Care', notice: 'পরীক্ষা চলছে', tab_limit: 3, instant_result: false, require_roll: false },
+    server_now: new Date().toISOString(), exams: EXAMS, courses: COURSES
+  });
+  if (p.includes('/rpc/admin_duplicate_exam')) return json({ ok: true, id: 'x_dup', copied_questions: 2 });
+  if (p.includes('/rpc/admin_bulk_copy_questions')) return json({ ok: true, copied: (body && body.p_ids || []).length });
+  if (p.includes('/rpc/admin_bulk_delete_questions')) return json({ ok: true, deleted: (body && body.p_ids || []).length });
+  if (p.includes('/rpc/admin_save_mcq_portal')) return json({ ok: true, portal: body && body.p_portal });
+  if (p.includes('/rpc/admin_preview_exam')) return json({
+    ok: true,
+    exam: EXAMS[0],
+    questions: [
+      { id: 'pq1', pos: 1, qtype: 'poly', stmts: ['x > 0', 'x² > 0', 'x < 0'], q: 'নিচের কোনটি?', options: ['i ও ii', 'i ও iii', 'ii ও iii', 'i, ii ও iii'], correct: 0, marks: 2, neg_mark: 0.5, explanation: 'x ধনাত্মক হলে i ও ii সঠিক' },
+      { id: 'pq2', pos: 2, qtype: 'stem', stem: 'উদ্দীপক: p = 3, q = 2।', q: 'p² - q² কত?', options: ['৪', '৫', '৬', '৯'], correct: 1, marks: 1, neg_mark: null, explanation: '9 - 4 = 5' }
+    ]
+  });
   if (p.includes('/rpc/admin_list_students')) return json({ ok: true, students: [] });
   if (p.includes('/rpc/admin_exam_results')) {
     if (failResNext) { failResNext = false; return json({ message: 'network_error_test' }, 500); }
@@ -300,6 +316,54 @@ click(byAct('r_rg')); await sleep(20);
 ok(calls.filter(c => c.p.includes('/rpc/admin_regrade_exam')).length === rgBefore && !!byAct('r_rg_ok'), 'regrade asks confirmation before recalculating');
 click(byAct('r_rg_ok')); await sleep(60);
 ok(calls.filter(c => c.p.includes('/rpc/admin_regrade_exam')).length === rgBefore + 1, 'confirmed regrade calls admin_regrade_exam');
+
+// 7) ExamPulse v2 features (poly/stem question patterns, duplicate, preview simulator, bulk ops, portal settings)
+mockEpV2 = true;
+click(d.querySelector('#nav [data-t="exm"]')); await sleep(20);
+click(byAct('pub', 'x2')); await sleep(60); // triggers loadAll() -> admin_exam_list() returns ep_v2: true
+mockQuestions = [
+  { id: 'qp1', exam_id: 'x3', pos: 1, qtype: 'poly', stmts: ['বিবৃতি ১', 'বিবৃতি ২', 'বিবৃতি ৩'], marks: 2, neg_mark: 0.5, q: 'বহুপদী প্রশ্ন?', options: ['i ও ii', 'i ও iii', 'ii ও iii', 'i, ii ও iii'], mcq_answer_keys: [{ correct: 0 }] },
+  { id: 'qs1', exam_id: 'x3', pos: 2, qtype: 'stem', stem: 'উদ্দীপক তথ্য', marks: 1.5, neg_mark: null, q: 'উদ্দীপক প্রশ্ন?', options: ['১০', '২০', '৩০', '৪০'], mcq_answer_keys: [{ correct: 1 }] }
+];
+click(byAct('dup_ex', 'x3')); await sleep(60);
+ok(calls.some(c => c.p.includes('/rpc/admin_duplicate_exam') && c.body.p_exam === 'x3'), 'duplicate exam button invokes admin_duplicate_exam RPC');
+
+// Interactive student simulator modal
+click(byAct('pv_ex', 'x3')); await sleep(60);
+ok(calls.some(c => c.p.includes('/rpc/admin_preview_exam') && c.body.p_exam === 'x3') && /i\./.test(text()) && !!d.querySelector('#pv_tm'), 'simulator modal loads preview questions, displays poly statements and countdown timer');
+click(d.querySelector('[data-pv="0"]')); // select right option (+2)
+click($('pvn'));
+click(d.querySelector('[data-pv="0"]')); // select wrong option (-0.25 exam neg)
+click($('pvsub')); await sleep(20);
+ok(/সিমুলেশন ফলাফল/.test(text()) && /নেগেটিভ কাটা/.test(text()), 'simulator calculates weighted score and negative mark deductions');
+click(byAct('cm')); await sleep(20);
+
+// Question Bank: poly & stem display, poly creation with auto-options & bulk ops
+click(d.querySelector('#nav [data-t="qs"]')); await sleep(60);
+setv('sel_ex', 'x3'); await sleep(60);
+ok(!!d.querySelector('#ql .q-stmts') && !!d.querySelector('#ql .q-stem'), 'QBank displays Bangladesh pattern poly statements (.q-stmts) and stem (.q-stem)');
+click(byAct('nq')); await sleep(20);
+setv('f_qtype', 'poly'); await sleep(20);
+ok($('f_o0').value === 'i ও ii' && $('f_st0') && /নিচের কোনটি সঠিক/.test($('f_q').value), 'switching question pattern to poly auto-fills i/ii/iii statements & BD combination options');
+setv('f_st0', 'প্রথম শর্ত'); setv('f_st1', 'দ্বিতীয় শর্ত'); setv('f_mk', '2'); setv('f_neg', '0.5');
+click($('sv_q')); await sleep(60);
+const svPolyCall = calls.filter(c => c.p.includes('/rpc/admin_save_question')).pop();
+ok(svPolyCall && svPolyCall.body.p_qtype === 'poly' && svPolyCall.body.p_marks === 2 && svPolyCall.body.p_neg_mark === 0.5 && svPolyCall.body.p_stmts.length === 2, 'ep_v2 admin_save_question sends qtype, stmts, per-question marks & neg_mark');
+
+const chkBoxes = [...d.querySelectorAll('.qchk')];
+chkBoxes[0].checked = true; chkBoxes[0].dispatchEvent(new w.Event('change', { bubbles: true }));
+chkBoxes[1].checked = true; chkBoxes[1].dispatchEvent(new w.Event('change', { bubbles: true }));
+ok(!!d.querySelector('.bulk') && $('bulk_ex'), 'selecting questions opens ExamPulse bulk action bar');
+setv('bulk_ex', 'x5');
+click(byAct('bulk_add')); await sleep(60);
+ok(calls.some(c => c.p.includes('/rpc/admin_bulk_copy_questions') && c.body.p_ids.length === 2 && c.body.p_target_exam === 'x5'), 'bulk add invokes admin_bulk_copy_questions with selected IDs and target exam');
+
+// Portal Settings view
+click(byAct('go_set')); await sleep(30);
+ok($('st_name') && $('st_tab') && byAct('exp_json'), 'Portal Settings view renders portal form and JSON backup');
+setv('st_tab', '5');
+click(byAct('save_portal')); await sleep(60);
+ok(calls.some(c => c.p.includes('/rpc/admin_save_mcq_portal') && c.body.p_portal.tab_limit === 5), 'save_portal invokes admin_save_mcq_portal with tab_limit');
 
 console.log(`\nadmin exams page: ${pass} passed, ${fail} failed`);
 w.close(); process.exit(fail ? 1 : 0);

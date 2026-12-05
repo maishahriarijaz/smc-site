@@ -25,6 +25,7 @@ const sqlFiles = [
   'step52_order_abuse_guards.sql',
   'step53_audit_and_integrity_fixes.sql',
   'step54_advisor_security_and_perf.sql',
+  'step56_exampulse_upgrade.sql',
 ];
 const funcsOf = s => [...s.matchAll(/create\s+or\s+replace\s+function\s+public\.(\w+)\s*\(/gi)].map(m => m[1]);
 
@@ -85,6 +86,16 @@ ok((s54.match(/create index if not exists \w+_idx on public\./g) || []).length =
   'step54 creates all 14 covering foreign-key indexes');
 ok(/\(select auth\.uid\(\)\)/.test(s54) && !/[^(\s]auth\.uid\(\)/.test(s54.replace(/--[^\n]*/g, '')),
   'step54 wraps auth.uid() as (select auth.uid()) for RLS initPlan performance');
+
+const s56 = rd('sql', 'step56_exampulse_upgrade.sql');
+ok(/revoke all on function public\.mcq_portal_tab_limit\(\),\s*public\.mcq_grade_full\(public\.mcq_exams,\s*jsonb\),\s*public\.mcq_finalize_stale\(uuid\) from public, anon, authenticated;/i.test(s56),
+  'step56 revokes internal grading & limit helpers from public/anon/authenticated');
+for (const fnName of ['get_mcq_catalog', 'start_exam', 'submit_exam', 'log_exam_warning', 'exam_review']) {
+  const idx = s56.indexOf(`function public.${fnName}(`);
+  const end = s56.indexOf('revoke all on function public.' + fnName, idx);
+  const body = idx >= 0 && end > idx ? s56.slice(idx, end) : '';
+  ok(/is_student_blocked\(\)/.test(body) && /is_onboarded\(\)/.test(body), `step56 ${fnName}() enforces onboarding & student_flags.blocked`);
+}
 
 // 
 // 2. Headers, Admin Assets, and Version Parity

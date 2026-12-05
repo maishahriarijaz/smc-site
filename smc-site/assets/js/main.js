@@ -4,7 +4,7 @@ import './features/batches.js?v=40';
 import './features/storefront.js?v=44';
 import './features/cloud.js?v=44';
 import './features/dashboard.js?v=44';
-import { initExamsFeature } from './features/exams.js?v=40';
+import { initExamsFeature } from './features/exams.js?v=45';
 import './features/checkout.js?v=44';
 import './features/gateway.js?v=40';
 

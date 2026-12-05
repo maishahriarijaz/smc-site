@@ -1069,6 +1069,9 @@ a:not([class]),[role=tab],.bk-chips button,.co-fl button{transition:color .18s e
 .mx-q{border:1px solid var(--ln);background:var(--s1);border-radius:1.25rem;padding:.875rem;margin-top:.75rem}
 .mx-q.mx-ok{border-color:rgba(53,224,122,.5)}
 .mx-q.mx-bad{border-color:rgba(223,34,50,.45)}
+.mx-stem{margin:.5rem 0;padding:.625rem .75rem;border-left:3px solid #df2232;background:rgba(24,18,20,.04);border-radius:0 .625rem .625rem 0;font-size:.9375rem;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.mx-stmts{margin:.5rem 0 .25rem;padding:.5rem .75rem;background:rgba(24,18,20,.04);border-radius:.625rem;font-size:.9375rem;display:flex;flex-direction:column;gap:.25rem}
+.mx-rm{font-weight:700;min-width:1.4rem;display:inline-block}
 .mx-qt{margin:.5rem 0;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
 .mx-o{display:flex;align-items:flex-start;gap:.625rem;padding:.625rem .75rem;margin-top:.375rem;border-radius:.875rem;border:1px solid var(--ln);line-height:1.55}
 .mx-o i{font-style:normal;font-weight:700;flex:none;min-width:1.25rem}

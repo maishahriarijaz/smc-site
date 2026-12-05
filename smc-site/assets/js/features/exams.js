@@ -77,7 +77,8 @@ export function initExamsFeature() {
   }
   function mxAud(x) { return x.audience === "course" ? (S(x.course_title) || "কোর্স এক্সাম") : "ফ্রি পাবলিক"; }
   function mxScore(l) {
-    return "<div class='mx-sc'><span class='mx-sn'>স্কোর <b>" + num(l.score) + "</b></span><span>সঠিক " + bn(l.correct || 0) + "</span><span>ভুল " + bn(l.wrong || 0) +
+    let den = +l.max_score || +l.total || 0;
+    return "<div class='mx-sc'><span class='mx-sn'>স্কোর <b>" + num(l.score) + (l.max_score != null && +l.max_score !== +l.total ? "/" + num(l.max_score) : "") + "</b></span><span>সঠিক " + bn(l.correct || 0) + "</span><span>ভুল " + bn(l.wrong || 0) +
       "</span><span>বাদ " + bn(l.skipped || 0) + "</span><span>মোট " + bn(l.total || 0) + "টি</span></div>";
   }
   function mxCard(x, o) {
@@ -141,9 +142,22 @@ export function initExamsFeature() {
     }
     return h;
   }
+  const MX_RM = ["i.", "ii.", "iii."];
+  function mxQExtraHtml(q) {
+    let h = "";
+    if (q.qtype === "stem" && q.stem) h += "<div class='mx-stem'>" + esc(q.stem) + "</div>";
+    if (q.qtype === "poly" && Array.isArray(q.stmts) && q.stmts.length) {
+      h += "<div class='mx-stmts'>" + q.stmts.map(function(st, k) {
+        return "<div><span class='mx-rm'>" + (MX_RM[k] || bn(k + 1) + ".") + "</span> <span>" + esc(st) + "</span></div>";
+      }).join("") + "</div>";
+    }
+    return h;
+  }
   window.pgEx = function(D) {
     mxNeed(); mxStart();
-    let L = MX.list, h = "<h2 class='ds-h'>Exams</h2><p class='ds-sub'>নির্ধারিত সময়ের MCQ পরীক্ষা এখানেই দিন — শুরুর আগে কাউন্টডাউন দেখা যাবে।</p>";
+    let L = MX.list, portalNotice = S(L && L[0] && L[0].portal_notice) || S(window.SMC_SITE && window.SMC_SITE.settings && window.SMC_SITE.settings.mcq_portal && window.SMC_SITE.settings.mcq_portal.notice);
+    let h = "<h2 class='ds-h'>Exams</h2><p class='ds-sub'>নির্ধারিত সময়ের MCQ পরীক্ষা এখানেই দিন — শুরুর আগে কাউন্টডাউন দেখা যাবে।</p>" +
+      (L && portalNotice ? "<p class='ex-nt' style='margin:0 0 0.875rem'>" + esc(portalNotice) + "</p>" : "");
     if (L == null) {
       return h + (MX.err ? "<div class='pf-c'><div class='pf-em'><b>পরীক্ষার তালিকা লোড করা যায়নি</b>" + esc(MX.err) + "<br><button class='mx-b' type='button' data-xa='reload'>আবার চেষ্টা করুন</button></div></div>"
         : "<div class='pf-c mx-ld'>পরীক্ষার তালিকা লোড হচ্ছে…</div>");
@@ -316,7 +330,8 @@ export function initExamsFeature() {
   }
   function mxReviewItem(it, i) {
     let g = it.given, c = it.correct, st = g == null ? "mx-skip" : g === c ? "mx-ok" : "mx-bad";
-    return "<div class='mx-q " + st + "'><div class='mx-top'><b>প্রশ্ন " + bn(i + 1) + "</b><span class='mx-st " + (st === "mx-ok" ? "op" : st === "mx-bad" ? "bd" : "fn") + "'>" + (st === "mx-ok" ? "সঠিক" : st === "mx-bad" ? "ভুল" : "উত্তর দেননি") + "</span></div>" +
+    return "<div class='mx-q " + st + "'><div class='mx-top'><b>প্রশ্ন " + bn(i + 1) + (it.marks != null && +it.marks !== 1 ? " · +" + num(it.marks) : "") + "</b><span class='mx-st " + (st === "mx-ok" ? "op" : st === "mx-bad" ? "bd" : "fn") + "'>" + (st === "mx-ok" ? "সঠিক" : st === "mx-bad" ? "ভুল" : "উত্তর দেননি") + "</span></div>" +
+      mxQExtraHtml(it) +
       "<p class='mx-qt'>" + esc(it.q) + "</p>" + (Array.isArray(it.options) ? it.options : []).map(function(t, j) {
         return "<div class='mx-o" + (j === c ? " mx-ok" : j === g ? " mx-bad" : "") + "'><i>" + (MX_LT[j] || bn(j + 1)) + "</i><span>" + esc(S(t)) + "</span>" + (j === c ? "<b>✓ সঠিক</b>" : j === g ? "<b>✕ আপনার উত্তর</b>" : "") + "</div>";
       }).join("") + (it.explanation ? "<p class='mx-ex'><b>ব্যাখ্যা:</b> " + esc(it.explanation) + "</p>" : "") + "</div>";
@@ -388,7 +403,13 @@ export function initExamsFeature() {
       let op = (Array.isArray(q.options) ? q.options : []).map(function(t, i) { return { o: i, t: S(t) }; });
       if (shuf) op = exOrder(op.length, exHash(r.attempt + ":" + q.id)).map(function(i) { return op[i]; });
       let g = d[q.id]; if (g != null && /^\d{1,2}$/.test(String(g)) && +g < op.length) R.ans[q.id] = +g;
-      return { id: q.id, q: S(q.q), opts: op };
+      return {
+        id: q.id, q: S(q.q), opts: op,
+        qtype: q.qtype || "simple", stem: S(q.stem),
+        stmts: Array.isArray(q.stmts) ? q.stmts : [],
+        marks: q.marks != null ? +q.marks : 1,
+        neg_mark: q.neg_mark !== undefined && q.neg_mark !== null ? +q.neg_mark : null
+      };
     });
     let n = R.qs.length, notes = "<p class='ex-nt'>অপশনে একবার ট্যাপ করলেই উত্তর লক হয়ে যাবে — পরে বদলানো যাবে না।" + (R.neg ? " ভুল উত্তরে −" + num(R.neg) + " নম্বর কাটা যাবে।" : "") + "</p>";
     if (r.late_join) notes += "<p class='ex-nt'>আপনি দেরিতে শুরু করেছেন, তাই পরীক্ষা " + esc(fdt(r.deadline)) + " এর মধ্যেই শেষ হবে।</p>";
@@ -396,7 +417,8 @@ export function initExamsFeature() {
     mxOv().innerHTML = "<div class='ex-bar'><div class='ex-row'><b class='ex-tm' id='ex-tm'>" + exFmt(exLeft(R)) + "</b><span class='ex-ct' id='ex-ct'></span><button class='mx-b ex-sb' type='button' data-xa='ex-submit'>জমা দিন</button></div>" +
       "<div class='ex-pg'><i id='ex-pg'></i></div><small class='ex-sv' id='ex-sv' aria-live='polite'></small></div>" +
       "<div class='mx-ovb'><h2 class='mx-t'>" + esc(R.title) + "</h2>" + notes + R.qs.map(function(q, i) {
-        return "<div class='ex-q' id='exq" + i + "'><div class='ex-qh'><span>প্রশ্ন " + bn(i + 1) + " / " + bn(n) + "</span><span class='ex-lk' hidden>✓ লক</span></div><p class='mx-qt'>" + esc(q.q) + "</p>" +
+        let qMeta = (q.marks && q.marks !== 1 ? " · +" + num(q.marks) + " নম্বর" : "") + (q.neg_mark !== null ? " · ভুল −" + num(q.neg_mark) : "");
+        return "<div class='ex-q' id='exq" + i + "'><div class='ex-qh'><span>প্রশ্ন " + bn(i + 1) + " / " + bn(n) + qMeta + "</span><span class='ex-lk' hidden>✓ লক</span></div>" + mxQExtraHtml(q) + "<p class='mx-qt'>" + esc(q.q) + "</p>" +
           q.opts.map(function(p, j) { return "<button type='button' class='ex-op' data-xa='ex-ans' data-q='" + i + "' data-o='" + j + "'><i>" + (MX_LT[j] || bn(j + 1)) + "</i><span>" + esc(p.t) + "</span></button>"; }).join("") + "</div>";
       }).join("") + "<button class='mx-b' type='button' data-xa='ex-submit'>জমা দিন</button></div><div id='ex-md'></div>";
     R.qs.forEach(function(q, i) { if (R.ans[q.id] !== undefined) exMark(R, i); });
@@ -497,7 +519,7 @@ export function initExamsFeature() {
   }
   function exResult(r, quiet) {
     let R = MX.run; if (!R) return;
-    let title = R.title, at = R.attempt, auto = R.auto && !quiet, total = +r.total || 0, p = total ? Math.round(Math.max(0, +r.score || 0) / total * 100) : 0;
+    let title = R.title, at = R.attempt, auto = R.auto && !quiet, total = +r.max_score || +r.total || 0, p = total ? Math.round(Math.max(0, +r.score || 0) / total * 100) : 0;
     exStop(); mxLoad(true);
     let tier = p >= 80 ? ["#10b981", "অসাধারণ!", "চমৎকার ফলাফল, এভাবেই চালিয়ে যান।"] : p >= 50 ? ["#f59e0b", "ভালো হয়েছে", "আরেকটু অনুশীলনে আরও ভালো করবেন।"] : ["#f43f5e", "আরও চেষ্টা করুন", "উত্তরগুলো দেখে নিন, পরেরবার ভালো হবে।"];
     let o = mxOv(); o.classList.remove("ex-live");

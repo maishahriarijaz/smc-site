@@ -144,5 +144,17 @@ ok(await rejects(mqReadXlsx(ab('notzip.xlsx')), /xlsx/i), 'non-zip file gives a 
 const big = Buffer.alloc(1024 * 1024, 65); const def = zlib.deflateRawSync(big);
 ok(await rejects(mqInflateRaw(new Uint8Array(def), 64 * 1024), /২০ MB/), 'mqInflateRaw stops at the byte limit it is given');
 
+const epRows = [
+  ['Type', 'StemOrStatements', 'Question', 'ক', 'খ', 'গ', 'ঘ', 'Answer', 'Marks', 'NegMark', 'Explanation', 'Topic'],
+  ['simple', '', 'মূল প্রশ্ন?', '১০', '২০', '৩০', '৪০', 'খ', '২', '০.৫', 'ব্যাখ্যা', 'বীজগণিত'],
+  ['poly', 'বিবৃতি ১ | বিবৃতি ২ | বিবৃতি ৩', 'কোনটি সঠিক?', 'i ও ii', 'i ও iii', 'ii ও iii', 'i, ii ও iii', '১', '1', '', '', 'ত্রিকোণমিতি'],
+  ['stem', 'উদ্দীপক অনুচ্ছেদ।', 'উদ্দীপক প্রশ্ন?', 'a', 'b', 'c', 'd', 'C', '1.5', '0', 'সমাধান', 'জ্যামিতি']
+];
+const epParsed = mqRowsToQuestions(epRows);
+ok(epParsed.good.length === 3 && epParsed.bad.length === 0, 'ExamPulse 3-pattern CSV rows parse cleanly (simple + poly + stem)');
+ok(epParsed.good[0].correct === 1 && epParsed.good[0].marks === 2 && epParsed.good[0].neg_mark === 0.5, 'Bangla digits & ক-ঘ answer letter খ -> index 1 with marks=2, neg_mark=0.5');
+ok(epParsed.good[1].qtype === 'poly' && epParsed.good[1].stmts.length === 3 && epParsed.good[1].correct === 0, 'poly pattern splits | statements into 3 items and parses Bangla numeric answer ১ -> index 0');
+ok(epParsed.good[2].qtype === 'stem' && epParsed.good[2].stem === 'উদ্দীপক অনুচ্ছেদ।' && epParsed.good[2].marks === 1.5, 'stem pattern captures উদ্দীপক text and fractional marks');
+
 fs.rmSync(fx, { recursive: true, force: true });
 console.log(`\nadmin xlsx: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

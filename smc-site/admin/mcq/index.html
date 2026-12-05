@@ -6,37 +6,39 @@
   <meta name="robots" content="noindex,nofollow">
   <meta name="smc-build" content="sites_v38-ui-ux-polished">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; style-src-elem 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
-  <title>MCQ অ্যাডমিন — পরীক্ষা ব্যবস্থাপনা</title>
-  <link rel="icon" type="image/png" href="../assets/favicon.png?v=41">
+  <title>ExamPulse — MCQ অ্যাডমিন ও পরীক্ষা ব্যবস্থাপনা</title>
+  <link rel="icon" type="image/png" href="../assets/favicon.png?v=42">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script src="assets/js/config.js?v=40"></script>
-  <link rel="stylesheet" href="assets/css/mcq-admin.css?v=40">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="assets/js/config.js?v=42"></script>
+  <link rel="stylesheet" href="assets/css/mcq-admin.css?v=42">
 </head>
 <body>
   <a class="skip-link" href="#main">মূল কনটেন্টে যান</a>
-  <div id="app" hidden>
-    <aside aria-label="MCQ অ্যাডমিন মেনু">
-      <div class="lg">
-        <span class="mk" aria-hidden="true">M</span>
-        <div><b>MCQ অ্যাডমিন</b><small>পরীক্ষা ব্যবস্থাপনা</small></div>
+  <div class="shell" id="app" hidden>
+    <div class="sb-backdrop" id="sb_bg"></div>
+    <aside class="sidebar" id="sidebar" aria-label="MCQ অ্যাডমিন নেভিগেশন">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">EP</div>
+        <div><b>ExamPulse</b><small>Shafik Math Care · MCQ</small></div>
       </div>
-      <nav id="nav" aria-label="MCQ বিভাগ"></nav>
-      <div class="sf">
-        <button type="button" data-a="x_th" data-tip="থিম বদলান" aria-label="থিম বদলান"><span class="thmi"></span></button>
-        <a href="../" id="ex" aria-label="অ্যাডমিন প্যানেলে ফিরুন" data-tip="অ্যাডমিন প্যানেলে ফিরুন" title="মূল অ্যাডমিন প্যানেলে ফিরে যান"></a>
-        <button type="button" id="out" data-tip="লগ আউট" title="লগ আউট" aria-label="লগ আউট"></button>
+      <nav class="nav-list" id="nav" aria-label="MCQ বিভাগ"></nav>
+      <div class="sb-foot">
+        <button type="button" class="nav-btn" id="nav_set" data-a="go_set"></button>
+        <button type="button" class="nav-btn" data-a="x_th" aria-label="থিম বদলান"><span class="thmi"></span><span>থিম বদলান</span></button>
+        <a class="nav-btn" href="../" id="ex" aria-label="অ্যাডমিন প্যানেলে ফিরুন" title="মূল অ্যাডমিন প্যানেলে ফিরে যান"></a>
+        <button type="button" class="nav-btn" id="out" title="লগ আউট" aria-label="লগ আউট"></button>
       </div>
     </aside>
-    <main>
-      <div class="tp" id="top"></div>
-      <div id="main" aria-live="polite"></div>
-    </main>
+    <div class="workspace">
+      <header class="topbar" id="top"></header>
+      <main class="content" id="main" aria-live="polite"></main>
+    </div>
   </div>
   <div class="ov" id="ov"></div>
   <div id="ts" role="status" aria-live="polite" aria-atomic="true"></div>
   <script src="xlsx.full.min.js"></script>
-  <script type="module" src="assets/js/main.js?v=40"></script>
+  <script type="module" src="assets/js/main.js?v=42"></script>
 </body>
 </html>
