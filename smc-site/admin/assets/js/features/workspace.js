@@ -2048,7 +2048,6 @@ export function initWorkspaceModule() {
           + '      <label class="fld"><span>WhatsApp নম্বর <small>(দেশের কোডসহ, যেমন 8801XXXXXXXXX — ফাঁকা রাখলে সাইটে WhatsApp বাটন দেখাবে না)</small></span><input name="whatsapp" inputmode="numeric" value="' + esc(s.whatsapp) + '"></label>'
           + '      <label class="fld"><span>ঠিকানা</span><input name="address" value="' + esc(s.address) + '"></label>'
           + '      <label class="fld"><span>ফুটারের পরিচিতি লেখা</span><textarea name="footerText" rows="2">' + esc(s.footerText) + '</textarea></label>'
-          + '      <label class="fld"><span>ফুটারের কপিরাইট লাইন</span><input name="copyright" value="' + esc(s.copyright) + '"></label>'
           + '      <div class="f-grid two">'
           + '        <label class="fld"><span>বই ডেলিভারি (ঢাকার ভেতরে ৳)</span><input name="shipInside" type="number" min="0" value="' + Number(s.shipInside) + '"></label>'
           + '        <label class="fld"><span>বই ডেলিভারি (ঢাকার বাইরে ৳)</span><input name="shipOutside" type="number" min="0" value="' + Number(s.shipOutside) + '"></label>'
@@ -2961,7 +2960,6 @@ export function initWorkspaceModule() {
           s.email = em;
           s.address = f.address.value.trim();
           s.footerText = f.footerText.value.trim();
-          s.copyright = f.copyright.value.trim();
           let si = Number(f.shipInside.value), so = Number(f.shipOutside.value);
  /* PF-A1: ৳0 (free delivery) is a valid value - only fall back to 60/120 when the field is not a number */
           s.shipInside = isFinite(si) && si >= 0 ? Math.round(si) : 60;
@@ -2994,7 +2992,7 @@ export function initWorkspaceModule() {
             phone: s.phone, whatsapp: s.whatsapp, email: s.email, address: s.address, facebook: s.fb, youtube: s.yt,
             instagram: s.ig, tiktok: s.tt, appStore: s.appStore, playStore: s.playStore, telegram: s.telegram,
             shipInside: s.shipInside, shipOutside: s.shipOutside,
-            footerText: s.footerText, copyright: s.copyright
+            footerText: s.footerText
           });
           if (btn) btn.disabled = true;
  /* payment gateway numbers (gw_settings; the site's #pay page reads them via gw_public_config) */

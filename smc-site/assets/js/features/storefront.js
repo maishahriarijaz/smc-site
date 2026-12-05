@@ -2259,7 +2259,7 @@ bkRoute();
     link(document.getElementById("ft-ph"), ph ? "tel:" + tel : "", ph + " (Call)");
     link(document.getElementById("ft-ml"), em ? "mailto:" + em : "", em);
     put(document.getElementById("ft-about"), S(C.footerText).trim());
-    put(document.getElementById("ft-cr"), S(C.copyright).trim());
+    // Footer copyright line (#ft-cr) is intentionally hardcoded in index.html
  /* About page */
     row(document.getElementById("ab-addr"), "", ad);
     row(document.getElementById("ab-ph"), hr ? "ফোন (" + hr + ")" : "ফোন", ph);

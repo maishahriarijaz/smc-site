@@ -149,7 +149,7 @@ export function initContentOrdersModule() {
             }
             else { empty.site_settings = true; S.statRating = ''; S.statEnrolled = ''; S.statDuration = ''; }
             if (C) {
-              S.phone = str(C.phone); S.whatsapp = str(C.whatsapp); S.email = str(C.email); S.address = str(C.address); S.fb = str(C.facebook); S.yt = str(C.youtube); S.ig = str(C.instagram); S.tt = str(C.tiktok); S.appStore = str(C.appStore); S.playStore = str(C.playStore); S.telegram = str(C.telegram); S.footerText = str(C.footerText); S.copyright = str(C.copyright);
+              S.phone = str(C.phone); S.whatsapp = str(C.whatsapp); S.email = str(C.email); S.address = str(C.address); S.fb = str(C.facebook); S.yt = str(C.youtube); S.ig = str(C.instagram); S.tt = str(C.tiktok); S.appStore = str(C.appStore); S.playStore = str(C.playStore); S.telegram = str(C.telegram); S.footerText = str(C.footerText);
               S.shipInside = Number(C.shipInside) || 60; S.shipOutside = Number(C.shipOutside) || 120;
             } /* PF-A1: delivery charges now live on the server too */
             else { S.phone = ''; S.whatsapp = ''; } /* nothing saved on the server yet: show nothing */
