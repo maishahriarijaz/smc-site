@@ -63,18 +63,16 @@ select jsonb_build_object(
                           order by sort, name) from public.testimonials where active), '[]'::jsonb),
   'mcq_exams', coalesce((select jsonb_agg(jsonb_build_object(
                           'id', e.id, 'title', e.title, 'class_name', e.class_name,
-                          'audience', e.audience, 'subject', e.subject, 'topic', e.topic,
-                          'duration_min', e.duration_min, 'neg_mark', e.neg_mark,
-                          'pre_minutes', e.pre_minutes,
-                          'starts_at', e.starts_at, 'ends_at', e.ends_at,
-                          'questions', (select count(*) from public.mcq_questions q where q.exam_id = e.id),
-                          'state', case when now() < e.starts_at then 'upcoming'
-                                        when now() <= public.mcq_deadline(e.starts_at, e.ends_at, e.duration_min) then 'open'
-                                        else 'finished' end
-                        ) order by e.starts_at)
+                          'subject', e.subject, 'topic', e.topic, 'exam_type', 'scheduled', 'audience', e.audience,
+                          'duration_min', e.duration_min, 'max_attempts', e.max_attempts, 'neg_mark', e.neg_mark,
+                          'starts_at', e.starts_at, 'ends_at', e.ends_at, 'pre_minutes', e.pre_minutes,
+                          'live_state', 'idle', 'server_now', now(),
+                          'questions', (select count(*) from public.mcq_questions q where q.exam_id = e.id))
+                        order by e.starts_at nulls last, e.title)
                         from public.mcq_exams e
                         where e.published and e.audience = 'public'
-                          and now() <= public.mcq_deadline(e.starts_at, e.ends_at, e.duration_min)), '[]'::jsonb)
+                          and e.starts_at is not null and e.ends_at is not null
+                          and e.ends_at >= now()), '[]'::jsonb)
 );
 $$;
 
