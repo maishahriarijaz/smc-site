@@ -1,5 +1,5 @@
 -- ============================================================
--- Step 56: ExamPulse MCQ Upgrade (Bangladesh Board 3-Pattern Engine,
+-- Step 56: IjazMCQ MCQ Upgrade (Bangladesh Board 3-Pattern Engine,
 --   Per-Question Marks/Negative Override, Admin Simulator Preview,
 --   Exam Duplication, Bulk Question Actions, Weighted Grading & Portal Settings)
 -- Idempotent / safe to re-run AFTER step55.
@@ -36,7 +36,7 @@ insert into public.site_settings (key, value)
 values (
   'pub.mcq_portal',
   jsonb_build_object(
-    'name', 'Shafik Math Care — ExamPulse',
+    'name', 'IjazMCQ — Shafik Math Care',
     'notice', 'সব বোর্ড ও ভর্তি পরীক্ষার বহুনির্বাচনি (ক, খ, গ, ঘ) প্রশ্নের সমাধান পরীক্ষা শেষে দেখা যাবে।',
     'tab_limit', 3,
     'instant_result', false,
@@ -723,7 +723,7 @@ begin
   perform public.mcq_require_admin();
   if jsonb_typeof(p_portal) <> 'object' then raise exception 'invalid portal config'; end if;
   v_clean := jsonb_build_object(
-    'name', left(coalesce(nullif(btrim(p_portal ->> 'name'), ''), 'Shafik Math Care — ExamPulse'), 120),
+    'name', left(coalesce(nullif(btrim(p_portal ->> 'name'), ''), 'IjazMCQ — Shafik Math Care'), 120),
     'notice', left(coalesce(btrim(p_portal ->> 'notice'), ''), 1000),
     'tab_limit', least(10, greatest(1, coalesce(nullif(p_portal ->> 'tab_limit', '')::int, 3))),
     'instant_result', coalesce((p_portal ->> 'instant_result')::boolean, false),

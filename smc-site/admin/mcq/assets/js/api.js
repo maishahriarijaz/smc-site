@@ -96,7 +96,7 @@ let STATE = {
   err: "",
   admin: null,
   portal: {
-    name: "Shafik Math Care — ExamPulse",
+    name: "IjazMCQ — Shafik Math Care",
     notice: "সব বোর্ড ও ভর্তি পরীক্ষার বহুনির্বাচনি (ক, খ, গ, ঘ) প্রশ্নের সমাধান পরীক্ষা শেষে দেখা যাবে।",
     tab_limit: 3,
     instant_result: false,

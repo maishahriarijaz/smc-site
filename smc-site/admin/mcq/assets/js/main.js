@@ -1,4 +1,4 @@
-// ExamPulse x Shafik Math Care — MCQ Admin Application (ES Module, Real Supabase Backend)
+// IjazMCQ x Shafik Math Care — MCQ Admin Application (ES Module, Real Supabase Backend)
 import {
   $, LET, ROM, POLY_DEF_OPTS, QTYPE_LBL, QTYPE_SHORT, bn, esc, setSafeHtml, ic,
   paintThemeIco, toggleTheme, toast, setOnModalClose, modal, modalErr, clearModalErr,
@@ -321,7 +321,7 @@ function resListInner(curExam) {
     return !qf || ((r.name || "") + " " + (r.roll || "") + " " + (r.email || "") + " " + (r.class_name || "")).toLowerCase().indexOf(qf) >= 0;
   });
 
-  // Grade distribution chart (ExamPulse signature)
+  // Grade distribution chart (IjazMCQ signature)
   const buckets = [0, 0, 0, 0];
   R.forEach(function(r) {
     const den = +r.max_score || +r.total || 1;
@@ -1553,7 +1553,7 @@ document.addEventListener("click", function(e) {
   // Portal Settings & Backup
   if (a === "save_portal") {
     const nextPortal = {
-      name: ($("st_name") && $("st_name").value || "").trim() || "Shafik Math Care — ExamPulse",
+      name: ($("st_name") && $("st_name").value || "").trim() || "IjazMCQ — Shafik Math Care",
       notice: ($("st_notice") && $("st_notice").value || "").trim(),
       tab_limit: Math.max(1, Math.min(10, parseInt($("st_tab") && $("st_tab").value, 10) || 3)),
       instant_result: !!($("st_inst") && $("st_inst").checked),
@@ -1579,7 +1579,7 @@ document.addEventListener("click", function(e) {
       exams: STATE.exams,
       questionsByExam: STATE.questionsByExam
     };
-    dlSave("exampulse-backup-" + new Date().toISOString().slice(0, 10) + ".json", JSON.stringify(dump, null, 2), "application/json");
+    dlSave("ijazmcq-backup-" + new Date().toISOString().slice(0, 10) + ".json", JSON.stringify(dump, null, 2), "application/json");
     toast("পূর্ণাঙ্গ ব্যাকআপ ডাউনলোড হয়েছে ✓", "ok");
     return;
   }

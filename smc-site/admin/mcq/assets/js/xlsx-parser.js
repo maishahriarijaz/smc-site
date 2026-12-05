@@ -1,5 +1,5 @@
 // Zero-dependency XLSX / CSV parser & exporter for MCQ Admin (ES Module)
-// Supports both Standard (Question, A-F, Answer, Explanation, Topic) AND Bangladesh 3-Pattern ExamPulse CSV/Excel
+// Supports both Standard (Question, A-F, Answer, Explanation, Topic) AND Bangladesh 3-Pattern IjazMCQ CSV/Excel
 export function toEnNum(v) {
   return String(v || "").replace(/[০-৯]/g, (d) => "০১২৩৪৫৬৭৮৯".indexOf(d));
 }
