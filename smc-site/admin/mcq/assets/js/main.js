@@ -93,6 +93,55 @@ function qTypeSummary(e) {
 function examOptLabel(e) {
   return e.title + " — " + audLabel(e) + (e.subject ? " · " + e.subject : "") + " (" + bn(qCountOf(e)) + "টি প্রশ্ন)";
 }
+function examGroupMeta(e) {
+  if (e && e.audience === "course") {
+    return {
+      key: "course:" + (e.course_id || "__other__"),
+      label: "কোর্স: " + (e.course_title || "কোর্সভিত্তিক"),
+      short: e.course_title || "কোর্স",
+      order: 2
+    };
+  }
+  if (e && e.class_name && String(e.class_name).trim()) {
+    const cn = String(e.class_name).trim();
+    return { key: "cls:" + cn, label: cn, short: cn, order: 1 };
+  }
+  return { key: "cls:__none__", label: "সাধারণ (সব ক্লাস)", short: "সাধারণ", order: 3 };
+}
+function collectExamGroups(list) {
+  const map = {};
+  (list || []).forEach(function(e) {
+    const m = examGroupMeta(e);
+    if (!map[m.key]) map[m.key] = { key: m.key, label: m.label, short: m.short, order: m.order, exams: [], subs: 0 };
+    map[m.key].exams.push(e);
+    map[m.key].subs += (+e.submitted_count || 0);
+  });
+  return Object.keys(map).map(function(k) { return map[k]; }).sort(function(a, b) {
+    if (a.order !== b.order) return a.order - b.order;
+    return a.label.localeCompare(b.label, "bn");
+  });
+}
+function groupedExamOptionsHtml(exams, selectedId, mode) {
+  return collectExamGroups(exams).map(function(g) {
+    return '<optgroup label="' + esc(g.label) + '">' + g.exams.map(function(e) {
+      const sub = +e.submitted_count || 0;
+      const lbl = mode === "res"
+        ? (e.title + " — " + (sub ? bn(sub) + " জন জমা" : "০ জমা") + (e.subject ? " · " + e.subject : ""))
+        : examOptLabel(e);
+      return '<option value="' + esc(e.id) + '"' + (e.id === selectedId ? " selected" : "") + ">" + esc(lbl) + "</option>";
+    }).join("") + "</optgroup>";
+  }).join("");
+}
+function fmtDur(sec) {
+  const s = Math.max(0, Math.round(+sec || 0));
+  if (!s) return "";
+  const m = Math.floor(s / 60), rem = s % 60;
+  if (m >= 60) {
+    const h = Math.floor(m / 60), rm = m % 60;
+    return bn(h) + " ঘ." + (rm ? " " + bn(rm) + " মি." : "");
+  }
+  return (m ? bn(m) + " মি." : "") + (rem ? (m ? " " : "") + bn(rem) + " সে." : "");
+}
 function qNegOf(q, ex) {
   if (q && q.neg_mark !== null && q.neg_mark !== undefined && q.neg_mark !== "") return Number(q.neg_mark) || 0;
   return ex && ex.neg_mark != null ? Number(ex.neg_mark) || 0 : 0;
@@ -124,8 +173,9 @@ function applyExamListPayload(xl) {
   if (STATE.activeExamId && STATE.activeExamId !== "__all__" && !getExam(STATE.activeExamId)) {
     STATE.activeExamId = STATE.exams[0] ? STATE.exams[0].id : "";
   }
-  if (!STATE.resExamId && STATE.exams.length) STATE.resExamId = STATE.exams[0].id;
-  if (STATE.resExamId && !getExam(STATE.resExamId)) STATE.resExamId = STATE.exams[0] ? STATE.exams[0].id : "";
+  const firstWithRes = STATE.exams.find(function(e) { return +e.submitted_count > 0; });
+  if (!STATE.resExamId && STATE.exams.length) STATE.resExamId = (firstWithRes || STATE.exams[0]).id;
+  if (STATE.resExamId && !getExam(STATE.resExamId)) STATE.resExamId = (firstWithRes || STATE.exams[0] || {}).id || "";
 }
 
 function mapQuestionRow(r) {
@@ -300,7 +350,108 @@ function qListInner() {
     }).join("") : '<div class="em"><p class="mu">কোনো প্রশ্ন মেলেনি।</p></div>') + "</div>";
 }
 
+function resOverviewHtml() {
+  const groups = collectExamGroups(STATE.exams);
+  const totalSubs = STATE.exams.reduce(function(a, e) { return a + (+e.submitted_count || 0); }, 0);
+  const withSubs = STATE.exams.filter(function(e) { return +e.submitted_count > 0; });
+  const topEx = withSubs.slice().sort(function(a, b) { return (+b.submitted_count || 0) - (+a.submitted_count || 0); })[0];
+  const kpis = '<div class="kpi-grid">' +
+    '<div class="kpi"><div class="kpi-top"><span>মোট শ্রেণি / গ্রুপ</span>' + ic("bank") + '</div><div class="kpi-val">' + bn(groups.length) + '</div><div class="kpi-sub">মোট ' + bn(STATE.exams.length) + 'টি পরীক্ষা</div></div>' +
+    '<div class="kpi em"><div class="kpi-top"><span>মোট উত্তরপত্র</span>' + ic("users") + '</div><div class="kpi-val">' + bn(totalSubs) + '</div><div class="kpi-sub">' + bn(withSubs.length) + 'টি পরীক্ষায় অংশগ্রহণ</div></div>' +
+    '<div class="kpi am"><div class="kpi-top"><span>সর্বোচ্চ অংশগ্রহণ</span>' + ic("star") + '</div><div class="kpi-val">' + (topEx ? bn(+topEx.submitted_count || 0) : "০") + '</div><div class="kpi-sub">' + esc(topEx ? topEx.title : "এখনো জমা নেই") + '</div></div>' +
+    '<div class="kpi rs"><div class="kpi-top"><span>অপেক্ষমাণ / খালি</span>' + ic("clock") + '</div><div class="kpi-val">' + bn(STATE.exams.length - withSubs.length) + '</div><div class="kpi-sub">এখনো কেউ জমা দেয়নি</div></div>' +
+    "</div>";
+
+  const secs = groups.map(function(g) {
+    const rows = g.exams.map(function(e) {
+      const st = examStatus(e), sub = +e.submitted_count || 0, qc = qCountOf(e), maxM = examMaxMarks(e);
+      return '<tr><td><b>' + esc(e.title) + '</b><div class="hint" style="margin:2px 0 0">' + esc(audLabel(e)) + (e.subject ? " · " + esc(e.subject) : "") + (e.topic ? " · " + esc(e.topic) : "") + "</div></td>" +
+        '<td>' + chip(st) + "</td>" +
+        '<td style="font-variant-numeric:tabular-nums">' + bn(qc) + "টি (" + numFmt(maxM) + ")</td>" +
+        '<td style="font-variant-numeric:tabular-nums"><span class="badge ' + (sub ? "live" : "draft") + '">' + bn(sub) + " জন</span></td>" +
+        '<td><button type="button" class="btn sm ' + (sub ? "" : "sec") + '" data-a="gores" data-id="' + esc(e.id) + '">' + ic("analytics") + "ফলাফল দেখুন</button></td></tr>";
+    }).join("");
+    return '<section class="cls-group"><div class="cls-group-hd"><div class="cls-group-ttl"><b>' + esc(g.label) + '</b><span class="badge soon">' + bn(g.exams.length) + 'টি পরীক্ষা</span></div><small class="mu">মোট জমা: ' + bn(g.subs) + ' জন</small></div>' +
+      '<div class="card" style="margin-bottom:0"><div class="tbl-wrap"><table><thead><tr><th>পরীক্ষা ও বিষয়</th><th>অবস্থা</th><th>প্রশ্ন / নম্বর</th><th>অংশগ্রহণ</th><th>অ্যাকশন</th></tr></thead><tbody>' + rows + "</tbody></table></div></div></section>";
+  }).join("");
+
+  return kpis + secs;
+}
+
+function collectStuClasses(R) {
+  const map = {};
+  (R || []).forEach(function(r) {
+    const k = r.class_name && String(r.class_name).trim() ? String(r.class_name).trim() : "__none__";
+    if (!map[k]) map[k] = { key: k, label: k === "__none__" ? "ক্লাস উল্লেখ নেই" : k, count: 0 };
+    map[k].count++;
+  });
+  return Object.keys(map).map(function(k) { return map[k]; }).sort(function(a, b) {
+    if (a.key === "__none__") return 1;
+    if (b.key === "__none__") return -1;
+    return a.label.localeCompare(b.label, "bn");
+  });
+}
+
+function renderResultRowHtml(r, rank, curExam) {
+  const den = +r.max_score || +r.total || 1;
+  const p = Math.round(Math.max(0, +r.score || 0) / den * 100);
+  const rankCls = rank === 1 ? " gold" : rank === 2 ? " silver" : rank === 3 ? " bronze" : "";
+  const dur = fmtDur(r.seconds);
+  const stuCls = r.class_name && String(r.class_name).trim();
+  const isFlagged = (+r.warns || 0) > 0 || r.flagged;
+  return '<div class="rr">' +
+    '<span class="bb' + rankCls + '">' + bn(rank) + "</span>" +
+    '<div class="rm wrap">' +
+    '<div class="rr-head"><b>' + esc(r.name || "শিক্ষার্থী") + "</b>" +
+    (r.roll ? '<span class="badge draft">রোল ' + esc(r.roll) + "</span>" : "") +
+    (stuCls ? '<span class="badge soon">' + esc(stuCls) + "</span>" : "") +
+    (r.warns > 0 ? '<span class="badge warn">সতর্কতা ' + bn(r.warns) + "বার</span>" : "") +
+    (r.auto_closed ? '<span class="badge hard">অটো-ক্লোজ</span>' : "") +
+    "</div>" +
+    (r.email ? '<div class="rr-email">' + esc(r.email) + "</div>" : "") +
+    '<div class="rr-stats">' +
+    '<span class="rchip ok">✓ সঠিক ' + bn(r.correct) + "</span>" +
+    '<span class="rchip bad">✕ ভুল ' + bn(r.wrong) + "</span>" +
+    '<span class="rchip">○ বাকি ' + bn(r.skipped) + "</span>" +
+    (dur ? '<span class="rchip tm">⏱ ' + dur + "</span>" : "") +
+    '<button type="button" class="btn sec sm" style="min-height:24px;padding:2px 9px;font-size:0.74rem" data-a="r_stu" data-aid="' + esc(r.attempt_id || r.user_id || "") + '">বিস্তারিত</button>' +
+    "</div><small hidden>" + (stuCls ? esc(stuCls) + " · " : "") + "সঠিক " + bn(r.correct) + ", ভুল " + bn(r.wrong) + (isFlagged ? " · ফ্ল্যাগড" : "") + "</small></div>" +
+    '<div class="rs ' + (p < 40 ? "lo" : p < 70 ? "md" : "") + '"><b>' + numFmt(r.score) + "/" + numFmt(r.max_score || r.total) + " (" + bn(p) + '%)</b><div class="pb"><i style="width:' + p + '%"></i></div></div></div>';
+}
+
+function getFilteredSortedResults(curExam) {
+  const R = STATE.resultsByExam[curExam.id] || [];
+  const rankMap = {};
+  R.slice().sort(function(a, b) {
+    const ds = (+b.score || 0) - (+a.score || 0);
+    return ds !== 0 ? ds : ((+a.seconds || 9e9) - (+b.seconds || 9e9));
+  }).forEach(function(r, i) { rankMap[r.attempt_id || r.user_id || ("idx_" + i)] = i + 1; });
+
+  const qf = STATE.qSearch.toLowerCase();
+  const sc = STATE.resStuClass || "*";
+  const fl = STATE.resStuFlag || "all";
+  const list = R.filter(function(r) {
+    if (qf && ((r.name || "") + " " + (r.roll || "") + " " + (r.email || "") + " " + (r.class_name || "")).toLowerCase().indexOf(qf) < 0) return false;
+    if (sc !== "*") {
+      const k = r.class_name && String(r.class_name).trim() ? String(r.class_name).trim() : "__none__";
+      if (k !== sc) return false;
+    }
+    if (fl === "warn" && !((+r.warns || 0) > 0 || r.flagged || r.auto_closed)) return false;
+    return true;
+  });
+
+  const srt = STATE.resSort || "score_desc";
+  list.sort(function(a, b) {
+    if (srt === "time_asc") return ((+a.seconds || 9e9) - (+b.seconds || 9e9)) || ((+b.score || 0) - (+a.score || 0));
+    if (srt === "score_asc") return ((+a.score || 0) - (+b.score || 0));
+    const d = (+b.score || 0) - (+a.score || 0);
+    return d !== 0 ? d : ((+a.seconds || 9e9) - (+b.seconds || 9e9));
+  });
+  return { R: R, list: list, rankMap: rankMap };
+}
+
 function resListInner(curExam) {
+  if (STATE.resOverview) return resOverviewHtml();
   const R = STATE.resultsByExam[curExam.id];
   const QST = STATE.statsByExam[curExam.id] || [];
   const loading = !!STATE.resLoading[curExam.id];
@@ -310,20 +461,27 @@ function resListInner(curExam) {
     return empty("clock", loading ? "ফলাফল লোড হচ্ছে..." : "ফলাফল আনা হচ্ছে...", "অনুগ্রহ করে একটু অপেক্ষা করুন।", "");
   }
   if (STATE.resTab === "q") {
-    return QST.length ? '<div class="card">' + QST.map(function(s) {
+    if (!QST.length) return empty("chart", "কোনো পরিসংখ্যান নেই", "শিক্ষার্থীরা পরীক্ষা জমা দিলে প্রতিটি প্রশ্নের সঠিকের হার দেখা যাবে।", "");
+    const easy = QST.filter(function(s) { return (+s.pct_right || 0) >= 70; }).length;
+    const mid = QST.filter(function(s) { const p = +s.pct_right || 0; return p >= 40 && p < 70; }).length;
+    const hard = QST.filter(function(s) { return (+s.pct_right || 0) < 40; }).length;
+    const qSum = '<div class="qstat-sum">' +
+      '<span class="badge live">সহজ (≥৭০%): ' + bn(easy) + 'টি</span>' +
+      '<span class="badge warn">মাঝারি (৪০–৬৯%): ' + bn(mid) + 'টি</span>' +
+      '<span class="badge hard">কঠিন (<৪০%): ' + bn(hard) + 'টি</span></div>';
+    return '<div class="card">' + qSum + QST.map(function(s) {
       const p = Math.round(+s.pct_right || 0);
       return '<div class="qstat-row"><div class="rm wrap"><b>প্রশ্ন ' + bn(s.pos) + ": " + esc(s.q) + "</b><small>সঠিক: " + bn(s.right_n) + " · ভুল: " + bn(s.wrong_n) + " · বাদ: " + bn(s.skipped_n) + "</small></div>" +
         '<div class="rs ' + (p < 40 ? "lo" : p < 70 ? "md" : "") + '"><b>' + bn(s.pct_right) + '% সঠিক</b><div class="pb"><i style="width:' + p + '%"></i></div></div></div>';
-    }).join("") + "</div>" : empty("chart", "কোনো পরিসংখ্যান নেই", "শিক্ষার্থীরা পরীক্ষা জমা দিলে প্রতিটি প্রশ্নের সঠিকের হার দেখা যাবে।", "");
+    }).join("") + "</div>";
   }
-  const qf = STATE.qSearch.toLowerCase();
-  const filtered = R.filter(function(r) {
-    return !qf || ((r.name || "") + " " + (r.roll || "") + " " + (r.email || "") + " " + (r.class_name || "")).toLowerCase().indexOf(qf) >= 0;
-  });
 
-  // Grade distribution chart (IjazMCQ signature)
+  const rsData = getFilteredSortedResults(curExam);
+  const filtered = rsData.list, rankMap = rsData.rankMap;
+
+  // Grade distribution chart (IjazMCQ signature aligned with Shafik Math Care theme)
   const buckets = [0, 0, 0, 0];
-  R.forEach(function(r) {
+  filtered.forEach(function(r) {
     const den = +r.max_score || +r.total || 1;
     const p = Math.max(0, (+r.score || 0) / den) * 100;
     if (p >= 80) buckets[0]++;
@@ -332,35 +490,78 @@ function resListInner(curExam) {
     else buckets[3]++;
   });
   const maxB = Math.max(1, ...buckets);
-  const chartCard = '<div class="card"><div class="card-hd"><div><h2>নম্বরের বণ্টন চার্ট</h2><small>মোট ' + bn(R.length) + ' জন পরীক্ষার্থী · নেগেটিভ −' + numFmt(curExam.neg_mark) + '</small></div></div><div class="card-bd"><div class="vchart">' +
-    [["৮০–১০০%", buckets[0], "var(--emerald)"], ["৬০–৭৯%", buckets[1], "var(--primary)"], ["৪০–৫৯%", buckets[2], "var(--amber)"], ["<৪০%", buckets[3], "var(--rose)"]].map(function(b) {
+  const chartCard = '<div class="card"><div class="card-hd"><div><h2>নম্বরের বণ্টন চার্ট</h2><small>' + (filtered.length !== R.length ? "ফিল্টারকৃত " + bn(filtered.length) + "/" + bn(R.length) : "মোট " + bn(R.length)) + ' জন পরীক্ষার্থী · নেগেটিভ −' + numFmt(curExam.neg_mark) + '</small></div></div><div class="card-bd"><div class="vchart">' +
+    [["৮০–১০০%", buckets[0], "var(--emerald)"], ["৬০–৭৯%", buckets[1], "var(--info)"], ["৪০–৫৯%", buckets[2], "var(--amber)"], ["<৪০%", buckets[3], "var(--rose)"]].map(function(b) {
       const h = Math.round((b[1] / maxB) * 100);
       return '<div class="vbar-col"><span class="vbar-val">' + bn(b[1]) + '</span><div class="vbar" style="height:' + Math.max(6, h) + "%;background:" + b[2] + '"></div><span class="vbar-lbl">' + b[0] + "</span></div>";
     }).join("") + "</div></div></div>";
 
-  const listCard = filtered.length ? '<div class="card">' + filtered.map(function(r, idx) {
-    const den = +r.max_score || +r.total || 1;
-    const p = Math.round(Math.max(0, +r.score || 0) / den * 100);
-    const metaParts = [];
-    if (r.class_name) metaParts.push(esc(r.class_name));
-    if (r.email) metaParts.push(esc(r.email));
-    metaParts.push("সঠিক " + bn(r.correct) + ", ভুল " + bn(r.wrong) + ", বাকি " + bn(r.skipped));
-    if (r.warns > 0) metaParts.push("সতর্কতা " + bn(r.warns) + "বার");
-    if (r.auto_closed) metaParts.push("অটো-ক্লোজ");
-    return '<div class="rr"><span class="bb">' + bn(idx + 1) + '</span><div class="rm wrap"><b>' + esc(r.name || "শিক্ষার্থী") + (r.roll ? " (রোল " + esc(r.roll) + ")" : "") + "</b><small>" +
-      metaParts.join(" · ") +
-      '</small></div><div class="rs ' + (p < 40 ? "lo" : p < 70 ? "md" : "") + '"><b>' + numFmt(r.score) + "/" + numFmt(r.max_score || r.total) + ' (' + bn(p) + '%)</b><div class="pb"><i style="width:' + p + '%"></i></div></div></div>';
-  }).join("") + "</div>" : empty("chart", R.length ? "কোনো শিক্ষার্থী মেলেনি" : "এখনো কোনো ফলাফল নেই", R.length ? "অন্য নাম, রোল বা ইমেইল দিয়ে খুঁজুন।" : "শিক্ষার্থীরা পরীক্ষা জমা দিলে এখানে মেধাতালিকা দেখা যাবে।", "");
+  let listCard = "";
+  if (!filtered.length) {
+    listCard = empty("chart", R.length ? "কোনো শিক্ষার্থী মেলেনি" : "এখনো কোনো ফলাফল নেই", R.length ? "অন্য ক্লাস ফিল্টার, নাম, রোল বা ইমেইল দিয়ে খুঁজুন।" : "শিক্ষার্থীরা পরীক্ষা জমা দিলে এখানে মেধাতালিকা দেখা যাবে।", "");
+  } else if (STATE.resGroupStu && STATE.resStuClass === "*") {
+    const stuGrps = {};
+    filtered.forEach(function(r) {
+      const k = r.class_name && String(r.class_name).trim() ? String(r.class_name).trim() : "__none__";
+      if (!stuGrps[k]) stuGrps[k] = { key: k, label: k === "__none__" ? "ক্লাস উল্লেখ নেই" : k, rows: [] };
+      stuGrps[k].rows.push(r);
+    });
+    listCard = Object.keys(stuGrps).sort(function(a, b) {
+      if (a === "__none__") return 1;
+      if (b === "__none__") return -1;
+      return stuGrps[a].label.localeCompare(stuGrps[b].label, "bn");
+    }).map(function(k) {
+      const g = stuGrps[k];
+      const gAvg = Math.round(g.rows.reduce(function(acc, r) {
+        const den = +r.max_score || +r.total || 1;
+        return acc + Math.max(0, +r.score || 0) / den * 100;
+      }, 0) / g.rows.length);
+      return '<section class="cls-group"><div class="cls-group-hd"><div class="cls-group-ttl"><b>' + esc(g.label) + '</b><span class="badge soon">' + bn(g.rows.length) + ' জন</span></div><small class="mu">ক্লাস গড়: ' + bn(gAvg) + '%</small></div>' +
+        '<div class="card" style="margin-bottom:0">' + g.rows.map(function(r, idx) {
+          return renderResultRowHtml(r, idx + 1, curExam);
+        }).join("") + "</div></section>";
+    }).join("");
+  } else {
+    listCard = '<div class="card">' + filtered.map(function(r, idx) {
+      const rk = rankMap[r.attempt_id || r.user_id || ("idx_" + idx)] || (idx + 1);
+      return renderResultRowHtml(r, rk, curExam);
+    }).join("") + "</div>";
+  }
 
   return R.length ? '<div class="split"><div>' + listCard + "</div><div>" + chartCard + "</div></div>" : listCard;
 }
 
+function renderExamCardHtml(e) {
+  const st = examStatus(e), qc = qCountOf(e), sub = +e.submitted_count || 0, maxM = examMaxMarks(e);
+  const sched = e.starts_at && e.ends_at ? fmtDate(e.starts_at) + " → " + fmtDate(e.ends_at) : "• শুরু ও শেষের সময় এখনো ঠিক করা হয়নি";
+  const readyTxt = !qc ? "কমপক্ষে ১টি প্রশ্ন যোগ করুন" : e.published ? "শিক্ষার্থীদের জন্য উন্মুক্ত ✓" : "পাবলিশের জন্য প্রস্তুত";
+  return '<div class="ex-card rr">' +
+    '<div class="row" style="justify-content:space-between">' + chip(st) + '<div class="row" style="gap:4px">' + (e.audience !== "course" && e.class_name ? '<span class="badge soon">' + esc(e.class_name) + "</span>" : "") + audTag(e) + "</div></div>" +
+    '<div class="rm wrap"><b style="font-size:1.03rem;margin-bottom:4px">' + esc(e.title) + "</b>" +
+    "<small>" + esc(audLabel(e)) + (e.audience !== "course" && e.class_name ? " · " + esc(e.class_name) : "") +
+    (e.subject ? " · " + esc(e.subject) : "") + (e.topic ? " · " + esc(e.topic) : "") + "</small>" +
+    "<small>" + sched + (sub ? " · " + bn(sub) + " জন জমা দিয়েছে" : "") + "</small></div>" +
+    '<div class="ex-meta"><div><span>প্রশ্ন / নম্বর</span><b>' + bn(qc) + "টি (" + numFmt(maxM) + ')</b></div><div><span>সময়কাল</span><b>' + bn(e.duration_min) + ' মি.</b></div><div><span>নেগেটিভ মার্ক</span><b>' + (e.neg_mark > 0 ? "−" + numFmt(e.neg_mark) : "নেই") + "</b></div></div>" +
+    '<div class="ex-ready"><span>' + readyTxt + '</span><span class="badge soon">' + esc(qTypeSummary(e)) + "</span></div>" +
+    '<div class="ex-card-ft"><div class="row" style="gap:6px">' +
+    '<button type="button" class="btn sec sm" data-a="qbank" data-id="' + esc(e.id) + '">' + ic("list") + "প্রশ্ন (" + bn(qc) + ")</button>" +
+    '<button type="button" class="btn sec sm" data-a="pv_ex" data-id="' + esc(e.id) + '">টেস্ট</button>' +
+    (sub || st === "running" || st === "finished" ? '<button type="button" class="btn sec sm" data-a="gores" data-id="' + esc(e.id) + '">' + ic("chart") + "ফলাফল</button>" : "") +
+    '<button type="button" class="btn sm ' + (e.published ? "sec" : "ok") + '" data-a="pub" data-id="' + esc(e.id) + '">' + (e.published ? "আনপাবলিশ" : "পাবলিশ করুন") + "</button>" +
+    '</div><div class="row" style="gap:4px">' +
+    '<button type="button" class="ibtn" data-a="dup_ex" data-id="' + esc(e.id) + '" title="পরীক্ষা কপি করুন" aria-label="পরীক্ষা কপি করুন">' + ic("copy") + "</button>" +
+    '<button type="button" class="ibtn" data-a="ee" data-id="' + esc(e.id) + '" title="সম্পাদনা" aria-label="সম্পাদনা">' + ic("edit") + "</button>" +
+    '<button type="button" class="ibtn d" data-a="de" data-id="' + esc(e.id) + '" title="মুছুন" aria-label="মুছুন">' + ic("tr") + "</button>" +
+    "</div></div></div>";
+}
+
 function exListInner() {
-  const f = STATE.audFilter, stf = STATE.statusFilter || "all", sq = (STATE.examSearch || "").toLowerCase();
+  const f = STATE.audFilter, cf = STATE.exClassFilter || "*", stf = STATE.statusFilter || "all", sq = (STATE.examSearch || "").toLowerCase();
   const list = STATE.exams.filter(function(e) {
     if (f === "public" && e.audience === "course") return false;
     if (f === "course" && e.audience !== "course") return false;
     if (f.indexOf("c:") === 0 && f !== "c:" + e.course_id) return false;
+    if (cf !== "*" && examGroupMeta(e).key !== cf) return false;
     if (stf !== "all" && examStatus(e) !== stf) return false;
     if (sq && ((e.title || "") + " " + (e.subject || "") + " " + (e.class_name || "") + " " + (e.course_title || "")).toLowerCase().indexOf(sq) < 0) return false;
     return true;
@@ -368,29 +569,16 @@ function exListInner() {
   const cnt = function(k) { return list.filter(function(e) { return examStatus(e) === k; }).length; };
   const summary = '<p class="sm2">মোট ' + bn(list.length) + " · চলছে " + bn(cnt("running")) + " · আসন্ন " + bn(cnt("scheduled")) + " · ড্রাফট " + bn(cnt("draft")) + " · শেষ " + bn(cnt("finished")) + "</p>";
   if (!list.length) return summary + empty("clock", "এই ফিল্টারে কোনো পরীক্ষা নেই", "অন্য ফিল্টার বেছে নিন বা নতুন পরীক্ষা তৈরি করুন।", "");
-  return summary + '<div class="exam-cards">' + list.map(function(e) {
-    const st = examStatus(e), qc = qCountOf(e), sub = +e.submitted_count || 0, maxM = examMaxMarks(e);
-    const sched = e.starts_at && e.ends_at ? fmtDate(e.starts_at) + " → " + fmtDate(e.ends_at) : "• শুরু ও শেষের সময় এখনো ঠিক করা হয়নি";
-    const readyTxt = !qc ? "কমপক্ষে ১টি প্রশ্ন যোগ করুন" : e.published ? "শিক্ষার্থীদের জন্য উন্মুক্ত ✓" : "পাবলিশের জন্য প্রস্তুত";
-    return '<div class="ex-card rr">' +
-      '<div class="row" style="justify-content:space-between">' + chip(st) + audTag(e) + "</div>" +
-      '<div class="rm wrap"><b style="font-size:1.03rem;margin-bottom:4px">' + esc(e.title) + "</b>" +
-      "<small>" + esc(audLabel(e)) + (e.audience !== "course" && e.class_name ? " · " + esc(e.class_name) : "") +
-      (e.subject ? " · " + esc(e.subject) : "") + (e.topic ? " · " + esc(e.topic) : "") + "</small>" +
-      "<small>" + sched + (sub ? " · " + bn(sub) + " জন জমা দিয়েছে" : "") + "</small></div>" +
-      '<div class="ex-meta"><div><span>প্রশ্ন / নম্বর</span><b>' + bn(qc) + "টি (" + numFmt(maxM) + ')</b></div><div><span>সময়কাল</span><b>' + bn(e.duration_min) + ' মি.</b></div><div><span>নেগেটিভ মার্ক</span><b>' + (e.neg_mark > 0 ? "−" + numFmt(e.neg_mark) : "নেই") + "</b></div></div>" +
-      '<div class="ex-ready"><span>' + readyTxt + '</span><span class="badge soon">' + esc(qTypeSummary(e)) + "</span></div>" +
-      '<div class="ex-card-ft"><div class="row" style="gap:6px">' +
-      '<button type="button" class="btn sec sm" data-a="qbank" data-id="' + esc(e.id) + '">' + ic("list") + "প্রশ্ন (" + bn(qc) + ")</button>" +
-      '<button type="button" class="btn sec sm" data-a="pv_ex" data-id="' + esc(e.id) + '">টেস্ট</button>' +
-      (sub || st === "running" || st === "finished" ? '<button type="button" class="btn sec sm" data-a="gores" data-id="' + esc(e.id) + '">' + ic("chart") + "ফলাফল</button>" : "") +
-      '<button type="button" class="btn sm ' + (e.published ? "sec" : "ok") + '" data-a="pub" data-id="' + esc(e.id) + '">' + (e.published ? "আনপাবলিশ" : "পাবলিশ করুন") + "</button>" +
-      '</div><div class="row" style="gap:4px">' +
-      '<button type="button" class="ibtn" data-a="dup_ex" data-id="' + esc(e.id) + '" title="পরীক্ষা কপি করুন" aria-label="পরীক্ষা কপি করুন">' + ic("copy") + "</button>" +
-      '<button type="button" class="ibtn" data-a="ee" data-id="' + esc(e.id) + '" title="সম্পাদনা" aria-label="সম্পাদনা">' + ic("edit") + "</button>" +
-      '<button type="button" class="ibtn d" data-a="de" data-id="' + esc(e.id) + '" title="মুছুন" aria-label="মুছুন">' + ic("tr") + "</button>" +
-      "</div></div></div>";
-  }).join("") + "</div>";
+
+  const groups = collectExamGroups(list);
+  if (cf === "*" && groups.length > 1) {
+    return summary + groups.map(function(g) {
+      return '<section class="cls-group"><div class="cls-group-hd"><div class="cls-group-ttl"><b>' + esc(g.label) + '</b><span class="badge soon">' + bn(g.exams.length) + 'টি পরীক্ষা</span></div>' +
+        '<small class="mu">' + (g.subs ? bn(g.subs) + " জন জমা দিয়েছে" : "এখনো জমা হয়নি") + '</small></div>' +
+        '<div class="exam-cards">' + g.exams.map(renderExamCardHtml).join("") + "</div></section>";
+    }).join("");
+  }
+  return summary + '<div class="exam-cards">' + list.map(renderExamCardHtml).join("") + "</div>";
 }
 
 function updateSearchList() {
@@ -493,13 +681,22 @@ const VIEWS = {
       if (e.audience === "course" && e.course_id && !seen[e.course_id]) { seen[e.course_id] = 1; courseChips.push({ id: e.course_id, title: e.course_title || e.course_id }); }
     });
     const nPub = STATE.exams.filter(function(e) { return e.audience !== "course"; }).length;
-    const f = STATE.audFilter;
+    const f = STATE.audFilter, cf = STATE.exClassFilter || "*";
     function chipBtn(v, label, n) {
       return '<button type="button" data-a="ef" data-c="' + esc(v) + '"' + (f === v ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">" + esc(label) + " (" + bn(n) + ")</button>";
     }
-    const audBar = '<div class="sg" style="margin-bottom:10px">' + chipBtn("*", "সব", STATE.exams.length) + chipBtn("public", "ফ্রি পাবলিক", nPub) +
+    const audBar = '<div class="row" style="gap:10px;margin-bottom:10px"><div class="sg">' + chipBtn("*", "সব", STATE.exams.length) + chipBtn("public", "ফ্রি পাবলিক", nPub) +
       chipBtn("course", "কোর্সভিত্তিক", STATE.exams.length - nPub) +
-      courseChips.map(function(c) { return chipBtn("c:" + c.id, c.title, STATE.exams.filter(function(e) { return e.course_id === c.id; }).length); }).join("") + "</div>";
+      courseChips.map(function(c) { return chipBtn("c:" + c.id, c.title, STATE.exams.filter(function(e) { return e.course_id === c.id; }).length); }).join("") + "</div></div>";
+
+    const groups = collectExamGroups(STATE.exams);
+    const clsBar = groups.length > 1
+      ? '<div class="segs" style="margin-bottom:10px">' +
+        '<button type="button" data-a="clsf" data-v="*"' + (cf === "*" ? ' class="on"' : "") + ">সব ক্লাস (" + bn(STATE.exams.length) + ")</button>" +
+        groups.map(function(g) {
+          return '<button type="button" data-a="clsf" data-v="' + esc(g.key) + '"' + (cf === g.key ? ' class="on"' : "") + ">" + esc(g.short) + " (" + bn(g.exams.length) + ")</button>";
+        }).join("") + "</div>"
+      : "";
 
     const stf = STATE.statusFilter || "all";
     const statusBar = '<div class="row" style="justify-content:space-between;margin-bottom:14px">' +
@@ -507,7 +704,7 @@ const VIEWS = {
         return '<button type="button" data-a="esf" data-v="' + x[0] + '"' + (stf === x[0] ? ' class="on"' : "") + ">" + x[1] + "</button>";
       }).join("") + '</div><div style="width:260px;max-width:100%"><input id="ex_srch" type="text" placeholder="পরীক্ষা, বিষয় বা ব্যাচ খুঁজুন..." value="' + esc(STATE.examSearch) + '"></div></div>';
 
-    return audBar + statusBar + '<div id="ex_list_wrap">' + exListInner() + "</div>";
+    return audBar + clsBar + statusBar + '<div id="ex_list_wrap">' + exListInner() + "</div>";
   },
 
   qs: function() {
@@ -521,10 +718,8 @@ const VIEWS = {
     const totalLoaded = isAll ? (STATE.allQuestions || []).length : (curExam ? (STATE.questionsByExam[curExam.id] || []).length : 0);
 
     const examSel = '<div class="card"><div class="card-bd"><div class="fx">' +
-      '<div style="grid-column:span 2"><label class="lbl" for="sel_ex" style="margin-top:0">কোন পরীক্ষার প্রশ্ন দেখছেন?</label><select id="sel_ex">' +
-      STATE.exams.map(function(e) {
-        return '<option value="' + esc(e.id) + '"' + (e.id === STATE.activeExamId ? " selected" : "") + ">" + esc(examOptLabel(e)) + "</option>";
-      }).join("") +
+      '<div style="grid-column:span 2"><label class="lbl" for="sel_ex" style="margin-top:0">ক্লাস ও পরীক্ষা বেছে নিন</label><select id="sel_ex">' +
+      groupedExamOptionsHtml(STATE.exams, STATE.activeExamId, "qb") +
       '<option value="__all__"' + (isAll ? " selected" : "") + ">সব পরীক্ষার প্রশ্ন (সমন্বিত ব্যাংক)</option></select></div>" +
       '<div><label class="lbl" for="qb_type" style="margin-top:0">বোর্ড প্যাটার্ন ফিল্টার</label><select id="qb_type">' +
       '<option value="all"' + (STATE.qbType === "all" ? " selected" : "") + ">সব ধরন</option>" +
@@ -556,14 +751,60 @@ const VIEWS = {
     if (!STATE.exams.length) {
       return empty("chart", "এখনো কোনো পরীক্ষা নেই", "পরীক্ষা তৈরি ও নেওয়ার পর এখানে ফলাফল দেখা যাবে।", "");
     }
-    const curExam = getExam(STATE.resExamId) || STATE.exams[0];
+    const groups = collectExamGroups(STATE.exams);
+    const rcf = STATE.resClassFilter || "*";
+    const classExams = rcf === "*" ? STATE.exams : STATE.exams.filter(function(e) { return examGroupMeta(e).key === rcf; });
+    const firstClassRes = classExams.find(function(e) { return +e.submitted_count > 0; }) || classExams[0] || STATE.exams[0];
+    const curExam = getExam(STATE.resExamId) || firstClassRes;
     STATE.resExamId = curExam.id;
+
     const R = STATE.resultsByExam[curExam.id];
     const QST = STATE.statsByExam[curExam.id] || [];
-    if (R === undefined && !STATE.resLoading[curExam.id] && !STATE.resErr[curExam.id]) {
+    if (!STATE.resOverview && R === undefined && !STATE.resLoading[curExam.id] && !STATE.resErr[curExam.id]) {
       loadResults(curExam.id, true);
     }
+
+    const totalSubsAll = STATE.exams.reduce(function(a, e) { return a + (+e.submitted_count || 0); }, 0);
+    const clsTabs = '<div class="row" style="justify-content:space-between;gap:10px;margin-bottom:12px">' +
+      '<div><div class="res-sec-lbl">ধাপ ১ · ক্লাস বা গ্রুপ অনুযায়ী বাছাই</div><div class="segs">' +
+      '<button type="button" data-a="r_clsf" data-v="*"' + (!STATE.resOverview && rcf === "*" ? ' class="on"' : "") + ">সব ক্লাস (" + bn(STATE.exams.length) + " · " + bn(totalSubsAll) + " জমা)</button>" +
+      groups.map(function(g) {
+        return '<button type="button" data-a="r_clsf" data-v="' + esc(g.key) + '"' + (!STATE.resOverview && rcf === g.key ? ' class="on"' : "") + ">" + esc(g.short) + " (" + bn(g.exams.length) + " · " + bn(g.subs) + " জমা)</button>";
+      }).join("") + "</div></div>" +
+      '<button type="button" class="btn sm ' + (STATE.resOverview ? "" : "sec") + '" data-a="r_ov">' + ic("analytics") + (STATE.resOverview ? "একক পরীক্ষার ফলাফল" : "সব পরীক্ষার তুলনা") + "</button></div>";
+
+    const exPills = !STATE.resOverview
+      ? '<div style="margin-bottom:14px"><div class="res-sec-lbl">ধাপ ২ · পরীক্ষা বেছে নিন (' + esc(rcf === "*" ? "সব ক্লাস" : ((groups.find(function(g) { return g.key === rcf; }) || {}).short || "")) + ')</div><div class="ex-pills">' +
+        classExams.map(function(e) {
+          const sub = +e.submitted_count || 0, active = e.id === curExam.id;
+          return '<button type="button" class="ex-pill' + (active ? " on" : "") + (sub ? " has" : "") + '" data-a="r_pick" data-id="' + esc(e.id) + '">' +
+            '<span>' + esc(e.title) + '</span>' +
+            (rcf === "*" && e.class_name && e.audience !== "course" ? '<span class="mu" style="font-size:0.75rem">(' + esc(e.class_name) + ")</span>" : "") +
+            '<span class="ep-n">' + bn(sub) + " জন</span></button>";
+        }).join("") + "</div></div>"
+      : "";
+
+    const topSel = '<div class="card"><div class="res-nav">' + clsTabs + exPills +
+      '<div class="row" style="justify-content:space-between;align-items:flex-end;gap:10px;padding-top:10px;border-top:1px solid var(--border)">' +
+      '<div style="flex:1;min-width:220px"><label class="lbl" for="sel_rex" style="margin-top:0">পরীক্ষা তালিকা (ক্লাস অনুযায়ী সাজানো)</label><select id="sel_rex">' +
+      groupedExamOptionsHtml(STATE.exams, curExam.id, "res") +
+      '</select></div><div class="row" style="gap:8px">' +
+      '<button type="button" class="btn sec sm" data-a="r_ref">' + ic("reset") + "রিফ্রেশ</button>" +
+      '<button type="button" class="btn sec sm" data-a="r_rg">' + ic("set") + "পুনর্মূল্যায়ন (Regrade)</button>" +
+      '<button type="button" class="btn sec sm" data-a="r_csv">' + ic("dl") + "CSV</button>" +
+      '<button type="button" class="btn sm" data-a="r_xlsx">' + ic("dl") + "Excel ডাউনলোড</button></div></div></div></div>";
+
+    if (STATE.resOverview) {
+      return topSel + '<div id="res_list_wrap">' + resListInner(curExam) + "</div>";
+    }
+
     const rArr = Array.isArray(R) ? R : [];
+    const curGrp = examGroupMeta(curExam);
+    const metaStrip = '<div class="ex-meta-bar">' +
+      '<div class="row" style="gap:8px"><b>' + esc(curExam.title) + "</b>" + chip(examStatus(curExam)) + '<span class="badge soon">' + esc(curGrp.label) + "</span>" +
+      (curExam.subject ? '<span class="badge draft">' + esc(curExam.subject) + "</span>" : "") + "</div>" +
+      '<div class="mu">' + bn(qCountOf(curExam)) + "টি প্রশ্ন (" + numFmt(examMaxMarks(curExam)) + " নম্বর) · " + bn(curExam.duration_min) + " মি. · নেগেটিভ " + (curExam.neg_mark > 0 ? "−" + numFmt(curExam.neg_mark) : "নেই") + "</div></div>";
+
     const avg = rArr.length ? Math.round(rArr.reduce(function(a, r) {
       const den = +r.max_score || +r.total || 0;
       return a + (den ? Math.max(0, +r.score) / den * 100 : 0);
@@ -574,17 +815,6 @@ const VIEWS = {
     }))) : 0;
     const warnCnt = rArr.filter(function(r) { return (+r.warns || 0) > 0 || r.flagged; }).length;
 
-    const topSel = '<div class="card"><div class="card-bd"><div class="row" style="justify-content:space-between;align-items:flex-end">' +
-      '<div style="flex:1;min-width:220px"><label class="lbl" for="sel_rex" style="margin-top:0">পরীক্ষা বেছে নিন</label><select id="sel_rex">' +
-      STATE.exams.map(function(e) {
-        return '<option value="' + esc(e.id) + '"' + (e.id === curExam.id ? " selected" : "") + ">" + esc(e.title) + " — " + esc(audLabel(e)) + "</option>";
-      }).join("") +
-      '</select></div><div class="row" style="gap:8px">' +
-      '<button type="button" class="btn sec sm" data-a="r_ref">' + ic("reset") + "রিফ্রেশ</button>" +
-      '<button type="button" class="btn sec sm" data-a="r_rg">' + ic("set") + "পুনর্মূল্যায়ন (Regrade)</button>" +
-      '<button type="button" class="btn sec sm" data-a="r_csv">' + ic("dl") + "CSV</button>" +
-      '<button type="button" class="btn sm" data-a="r_xlsx">' + ic("dl") + "Excel ডাউনলোড</button></div></div></div></div>";
-
     const kpis = '<div class="kpi-grid">' +
       '<div class="kpi"><div class="kpi-top"><span>জমা দিয়েছে</span>' + ic("users") + '</div><div class="kpi-val">' + (R === undefined ? "…" : bn(rArr.length)) + '</div><div class="kpi-sub">চূড়ান্ত উত্তরপত্র</div></div>' +
       '<div class="kpi em"><div class="kpi-top"><span>গড় স্কোর</span>' + ic("analytics") + '</div><div class="kpi-val">' + (R === undefined ? "…" : bn(avg) + "%") + '</div><div class="kpi-sub">নেগেটিভ মার্কসহ গড়</div></div>' +
@@ -592,11 +822,30 @@ const VIEWS = {
       '<div class="kpi rs"><div class="kpi-top"><span>ট্যাব-সুইচ সতর্কতা</span>' + ic("live") + '</div><div class="kpi-val">' + (R === undefined ? "…" : bn(warnCnt)) + '</div><div class="kpi-sub">ফ্ল্যাগড শিক্ষার্থী</div></div>' +
       "</div>";
 
+    const stuClasses = collectStuClasses(rArr);
+    const hasStuClsFilter = rArr.length > 0 && (stuClasses.length > 1 || (stuClasses.length === 1 && stuClasses[0].key !== "__none__"));
+    const stuTools = (rArr.length && STATE.resTab === "res")
+      ? '<div class="row" style="justify-content:space-between;gap:10px;margin-bottom:14px">' +
+        '<div class="segs">' +
+        '<button type="button" data-a="rsc" data-v="*"' + ((STATE.resStuClass || "*") === "*" && STATE.resStuFlag !== "warn" ? ' class="on"' : "") + ">সব শিক্ষার্থী (" + bn(rArr.length) + ")</button>" +
+        (hasStuClsFilter ? stuClasses.map(function(c) {
+          return '<button type="button" data-a="rsc" data-v="' + esc(c.key) + '"' + (STATE.resStuClass === c.key ? ' class="on"' : "") + ">" + esc(c.label) + " (" + bn(c.count) + ")</button>";
+        }).join("") : "") +
+        (warnCnt ? '<button type="button" data-a="rsf"' + (STATE.resStuFlag === "warn" ? ' class="on"' : "") + ">⚠ ফ্ল্যাগড (" + bn(warnCnt) + ")</button>" : "") +
+        '</div><div class="row" style="gap:8px">' +
+        (hasStuClsFilter ? '<button type="button" class="btn sm ' + (STATE.resGroupStu ? "" : "sec") + '" data-a="rsg">' + ic("list") + (STATE.resGroupStu ? "ক্লাস অনুযায়ী সাজানো ✓" : "ক্লাস অনুযায়ী সাজান") + "</button>" : "") +
+        '<select id="res_sort" style="width:auto;min-height:36px;padding:6px 10px;font-size:0.82rem">' +
+        '<option value="score_desc"' + ((STATE.resSort || "score_desc") === "score_desc" ? " selected" : "") + ">মেধাক্রম (সেরা স্কোর)</option>" +
+        '<option value="time_asc"' + (STATE.resSort === "time_asc" ? " selected" : "") + ">কম সময়ে সেরা</option>" +
+        '<option value="score_asc"' + (STATE.resSort === "score_asc" ? " selected" : "") + ">নম্বর কম থেকে বেশি</option>" +
+        "</select></div></div>"
+      : "";
+
     const modeTabs = '<div class="tools"><div class="sr">' + ic("sr") + '<input id="srch" type="text" placeholder="শিক্ষার্থী খুঁজুন (নাম, রোল, ইমেইল)" value="' + esc(STATE.qSearch) + '"></div>' +
       '<div class="segs"><button type="button" data-a="rtab" data-v="res"' + (STATE.resTab === "res" ? ' class="on"' : "") + ">মেধাতালিকা (" + bn(rArr.length) + ')</button>' +
       '<button type="button" data-a="rtab" data-v="q"' + (STATE.resTab === "q" ? ' class="on"' : "") + ">প্রশ্ন বিশ্লেষণ (" + bn(QST.length) + ")</button></div></div>";
 
-    return topSel + kpis + modeTabs + '<div id="res_list_wrap">' + resListInner(curExam) + "</div>";
+    return topSel + metaStrip + kpis + modeTabs + stuTools + '<div id="res_list_wrap">' + resListInner(curExam) + "</div>";
   },
 
   set: function() {
@@ -1270,7 +1519,10 @@ document.addEventListener("click", function(e) {
 
   if (a === "gores") {
     STATE.resExamId = b.dataset.id;
+    STATE.resOverview = false;
     STATE.resTab = "res";
+    STATE.resStuClass = "*";
+    STATE.resStuFlag = "all";
     STATE.qSearch = "";
     V = "res";
     render();
@@ -1279,6 +1531,7 @@ document.addEventListener("click", function(e) {
     return;
   }
   if (a === "ef") { STATE.audFilter = b.dataset.c; render(); return; }
+  if (a === "clsf") { STATE.exClassFilter = b.dataset.v; render(); return; }
   if (a === "esf") { STATE.statusFilter = b.dataset.v; render(); return; }
   if (a === "qbank") {
     STATE.activeExamId = b.dataset.id;
@@ -1502,6 +1755,58 @@ document.addEventListener("click", function(e) {
   }
 
   // Results & Analytics
+  if (a === "r_clsf") {
+    STATE.resClassFilter = b.dataset.v;
+    STATE.resOverview = false;
+    STATE.resStuClass = "*";
+    STATE.resStuFlag = "all";
+    STATE.qSearch = "";
+    const filteredEx = STATE.resClassFilter === "*"
+      ? STATE.exams
+      : STATE.exams.filter(function(ex) { return examGroupMeta(ex).key === STATE.resClassFilter; });
+    const pick = filteredEx.find(function(ex) { return +ex.submitted_count > 0; }) || filteredEx[0];
+    if (pick) STATE.resExamId = pick.id;
+    render();
+    if (STATE.resExamId && !STATE.resLoading[STATE.resExamId]) loadResults(STATE.resExamId, true);
+    return;
+  }
+  if (a === "r_pick") {
+    STATE.resExamId = b.dataset.id;
+    STATE.resOverview = false;
+    STATE.resStuClass = "*";
+    STATE.resStuFlag = "all";
+    STATE.qSearch = "";
+    render();
+    loadResults(STATE.resExamId, true);
+    return;
+  }
+  if (a === "r_ov") { STATE.resOverview = !STATE.resOverview; render(); return; }
+  if (a === "rsc") { STATE.resStuClass = b.dataset.v; STATE.resStuFlag = "all"; render(); return; }
+  if (a === "rsf") { STATE.resStuFlag = STATE.resStuFlag === "warn" ? "all" : "warn"; render(); return; }
+  if (a === "rsg") { STATE.resGroupStu = !STATE.resGroupStu; render(); return; }
+  if (a === "r_stu") {
+    const curExam = getExam(STATE.resExamId);
+    const rsData = curExam ? getFilteredSortedResults(curExam) : { R: [], rankMap: {} };
+    const aid = b.dataset.aid;
+    const stu = rsData.R.find(function(x) { return (x.attempt_id || x.user_id || "") === aid; });
+    if (!stu || !curExam) return;
+    const den = +stu.max_score || +stu.total || 1;
+    const pct = Math.round(Math.max(0, +stu.score || 0) / den * 100);
+    const rk = rsData.rankMap[aid] || "—";
+    const dur = fmtDur(stu.seconds) || "—";
+    modal(head("শিক্ষার্থীর ফলাফল বিবরণ") +
+      '<div class="pub-box"><h3>' + esc(stu.name || "শিক্ষার্থী") + '</h3><small class="mu">' + [stu.class_name, stu.roll ? "রোল " + stu.roll : "", stu.email].filter(Boolean).map(esc).join(" · ") + "</small></div>" +
+      '<dl class="cf">' +
+      "<dt>পরীক্ষা</dt><dd>" + esc(curExam.title) + "</dd>" +
+      "<dt>মেধাক্রম</dt><dd>#" + bn(rk) + " (মোট " + bn(rsData.R.length) + " জনের মধ্যে)</dd>" +
+      "<dt>চূড়ান্ত স্কোর</dt><dd>" + numFmt(stu.score) + " / " + numFmt(stu.max_score || stu.total) + " (" + bn(pct) + "%)</dd>" +
+      "<dt>সঠিক / ভুল / বাকি</dt><dd>সঠিক " + bn(stu.correct) + " · ভুল " + bn(stu.wrong) + " · বাকি " + bn(stu.skipped) + "</dd>" +
+      "<dt>ব্যয়িত সময়</dt><dd>" + dur + " (বরাদ্দ " + bn(curExam.duration_min) + " মি.)</dd>" +
+      "<dt>ট্যাব-সুইচ সতর্কতা</dt><dd>" + (stu.warns > 0 ? bn(stu.warns) + " বার" : "কোনো সতর্কতা নেই") + (stu.auto_closed ? " (সিস্টেম অটো-জমা)" : "") + "</dd>" +
+      "<dt>জমা দেওয়ার সময়</dt><dd>" + fmtDate(stu.submitted_at) + "</dd></dl>" +
+      '<div class="mf"><button type="button" class="btn" data-a="cm">বন্ধ করুন</button></div>');
+    return;
+  }
   if (a === "rtab") { STATE.resTab = b.dataset.v; render(); return; }
   if (a === "r_ref") { loadResults(STATE.resExamId); return; }
   if (a === "r_rg") {
@@ -1520,10 +1825,11 @@ document.addEventListener("click", function(e) {
     return;
   }
   if (a === "r_csv" || a === "r_xlsx") {
-    const R = STATE.resultsByExam[STATE.resExamId] || [];
-    if (!R.length) return toast("ডাউনলোড করার মতো ফলাফল নেই", "warn");
     const rex = getExam(STATE.resExamId);
-    const base = mqSafeName((rex ? rex.title : "exam") + "-results");
+    const R = rex ? getFilteredSortedResults(rex).list : (STATE.resultsByExam[STATE.resExamId] || []);
+    if (!R.length) return toast("ডাউনলোড করার মতো ফলাফল নেই", "warn");
+    const clsTag = STATE.resStuClass && STATE.resStuClass !== "*" ? "-" + (STATE.resStuClass === "__none__" ? "other" : STATE.resStuClass) : "";
+    const base = mqSafeName((rex ? rex.title : "exam") + clsTag + "-results");
     if (a === "r_xlsx") {
       if (typeof XLSX === "undefined") { toast("Excel লাইব্রেরি লোড হয়নি — CSV ডাউনলোড করুন", "warn"); return; }
       try {
@@ -1597,8 +1903,14 @@ document.addEventListener("change", function(e) {
     updateSearchList();
   } else if (t.id === "sel_rex") {
     STATE.resExamId = t.value;
+    STATE.resOverview = false;
+    STATE.resStuClass = "*";
+    STATE.resStuFlag = "all";
     STATE.qSearch = "";
     loadResults(STATE.resExamId);
+  } else if (t.id === "res_sort") {
+    STATE.resSort = t.value;
+    updateSearchList();
   } else if (t.id === "f_qtype") {
     syncQModalFields();
     Q_EDIT.qtype = t.value;

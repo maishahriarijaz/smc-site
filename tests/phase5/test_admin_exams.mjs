@@ -365,5 +365,24 @@ setv('st_tab', '5');
 click(byAct('save_portal')); await sleep(60);
 ok(calls.some(c => c.p.includes('/rpc/admin_save_mcq_portal') && c.body.p_portal.tab_limit === 5), 'save_portal invokes admin_save_mcq_portal with tab_limit');
 
+// 8) Shafik Math Care theme alignment & Class-wise / Exam-wise organization + Results UX
+ok(/--primary:\s*#df2232/i.test(html) && /Outfit/.test(html), 'IjazMCQ stylesheet matches Shafik Math Care crimson red (#df2232) and Outfit typography');
+click(d.querySelector('#nav [data-t="exm"]')); await sleep(30);
+ok(d.querySelectorAll('#ex_list_wrap .cls-group').length >= 2 && !!d.querySelector('[data-a="clsf"]'), 'Exams view groups cards by Class / Course and exposes Class filter tabs');
+click(d.querySelector('#nav [data-t="res"]')); await sleep(60);
+ok(!!d.querySelector('#sel_rex optgroup') && !!d.querySelector('[data-a="r_clsf"]') && !!d.querySelector('.ex-pill[data-a="r_pick"]'), 'Results view organizes selector with <optgroup>, Class filter strip, and clickable Exam pills');
+click(byAct('r_pick', 'x3')); await sleep(60);
+ok(!!d.querySelector('[data-a="rsf"]') && !!$('res_sort'), 'Results view provides flagged-student filter and result sorting controls');
+click(byAct('rsf')); await sleep(20);
+ok(d.querySelectorAll('#res_list_wrap .rr').length === 2 && d.querySelector('[data-a="rsf"]').classList.contains('on'), 'Flagged filter activates and retains warning/flagged submissions');
+click(byAct('rsf')); await sleep(20);
+setv('res_sort', 'time_asc'); await sleep(20);
+ok(/সঠিক ৫/.test(d.querySelector('#res_list_wrap .rr').textContent), 'Sorting by fastest time puts lowest-seconds submission first');
+click(d.querySelector('[data-a="r_stu"]')); await sleep(20);
+ok(/শিক্ষার্থীর ফলাফল বিবরণ/.test(text()), 'Clicking student details opens full submission scorecard modal');
+click(byAct('cm')); await sleep(20);
+click(byAct('r_ov')); await sleep(20);
+ok(d.querySelectorAll('#res_list_wrap .cls-group table').length >= 2, 'All-Exams Comparison mode renders Class-wise -> Exam-wise summary tables');
+
 console.log(`\nadmin exams page: ${pass} passed, ${fail} failed`);
 w.close(); process.exit(fail ? 1 : 0);
