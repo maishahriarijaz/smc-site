@@ -1471,8 +1471,18 @@ export function initWorkspaceModule() {
 
       function renderPayments() {
         let P = ctx.SMCGP;
-        let hd = '<div class="pg-hd"><div><h2>পেমেন্ট যাচাই</h2><p>শিক্ষার্থীর পাঠানো Transaction ID মোবাইল ব্যাংকিং মেসেজের সাথে মিলিয়ে যাচাই করুন। অর্ডার কনফার্ম আলাদাভাবে “কোর্স অর্ডার” পেজ থেকে হবে।</p></div>'
-          + '<div class="pg-hd-act"><button type="button" class="abtn" data-gwreload="1"><svg><use href="#i-dl"/></svg><span>রিফ্রেশ</span></button></div></div>';
+        let hd = '<div class="pg-hd py-hd">'
+          + '  <div class="py-hd-l">'
+          + '    <div class="py-title-row">'
+          + '      <h2>পেমেন্ট যাচাই</h2>'
+          + '      <label class="srch-in py-srch"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="p-srch" type="search" aria-label="পেমেন্ট খুঁজুন" value="' + esc(P.q || '') + '" placeholder="খুঁজুন"></label>'
+          + '    </div>'
+          + '    <p class="py-sub">শিক্ষার্থীর পাঠানো Transaction ID মোবাইল ব্যাংকিং মেসেজের সাথে মিলিয়ে যাচাই করুন।</p>'
+          + '  </div>'
+          + '  <div class="pg-hd-act py-hd-r">'
+          + '    <button type="button" class="abtn sm py-reload" data-gwreload="1" aria-label="রিফ্রেশ"><svg aria-hidden="true"><use href="#i-refresh"/></svg><span>রিফ্রেশ</span></button>'
+          + '  </div>'
+          + '</div>';
         if (!ctx.SMCL.on) return hd + '<section class="g-card"><p>সার্ভারের সাথে সংযোগ নেই।</p></section>';
         if (!P.ready) return hd + renderAdminSkeleton(4);
         if (P.err && !P.list.length) return hd + '<section class="g-card"><p>' + esc(P.err) + '</p><button type="button" class="abtn sm" data-gwreload="1">আবার চেষ্টা করুন</button></section>';
@@ -1487,15 +1497,22 @@ export function initWorkspaceModule() {
         let waiting = list.filter(function (p) { return p.status === 'pending'; }).length;
 
         let chips = [['', 'সব'], ['pending', 'যাচাই বাকি'], ['verified', 'যাচাই হয়েছে'], ['rejected', 'বাতিল']]
-          .map(function (c) { return '<button type="button" class="tab-b ' + ((P.st || '') === c[0] ? 'on' : '') + '" data-gwst="' + c[0] + '">' + c[1] + '</button>'; }).join('');
+          .map(function (c) {
+            return '<button type="button" class="tab-b ' + ((P.st || '') === c[0] ? 'on' : '') + '" data-gwst="' + c[0] + '">' + c[1] + '</button>';
+          }).join('');
 
-        let cards = list.length ? '<div class="pc-grid">' + list.map(function (p) { return payCardHtml(p, nos[p.id]); }).join('') + '</div>'
-          : '<section class="g-card"><p style="color:var(--mu);margin:0">এই ফিল্টারে কোনো পেমেন্ট পাওয়া যায়নি।</p></section>';
+        let sumTxt = bn(list.length) + 'টি পেমেন্ট' + (waiting ? ' <span class="py-wait">· ' + bn(waiting) + 'টি বাকি</span>' : '');
+        let cards = list.length ? '<div class="pc-grid py-list">' + list.map(function (p) { return payCardHtml(p, nos[p.id]); }).join('') + '</div>'
+          : '<section class="g-card py-empty"><p>এই ফিল্টারে কোনো পেমেন্ট পাওয়া যায়নি।</p></section>';
 
         return hd
-          + '<div class="tbar"><div class="tabs-p">' + chips + '</div>'
-          + '<label class="srch-in"><svg><use href="#i-search"/></svg><input id="p-srch" type="search" value="' + esc(P.q || '') + '" placeholder="খুঁজুন"></label></div>'
-          + '<div class="pc-sum">' + bn(list.length) + 'টি পেমেন্ট' + (waiting ? ' · <b style="color:#b45309">' + bn(waiting) + 'টি যাচাই বাকি</b>' : '') + '</div>'
+          + '<div class="tbar py-bar">'
+          + '  <label class="srch-in py-srch-mb"><svg aria-hidden="true"><use href="#i-search"/></svg><input type="search" aria-label="পেমেন্ট খুঁজুন" data-py-srch-proxy="1" value="' + esc(P.q || '') + '" placeholder="খুঁজুন"></label>'
+          + '  <div class="py-tabs-row">'
+          + '    <div class="tabs-p py-tabs">' + chips + '</div>'
+          + '    <div class="pc-sum">' + sumTxt + '</div>'
+          + '  </div>'
+          + '</div>'
           + cards;
       }
 
@@ -2864,7 +2881,11 @@ export function initWorkspaceModule() {
           modFilter.bookQ = t.value;
           searchGo('b', '#b-srch', renderMain);
         }
-        else if (t.id === 'p-srch') { ctx.SMCGP.q = t.value; searchGo('p', '#p-srch', renderMain); }
+        else if (t.id === 'p-srch' || t.getAttribute('data-py-srch-proxy')) {
+          ctx.SMCGP.q = t.value;
+          if (t.id !== 'p-srch' && $('#p-srch')) $('#p-srch').value = t.value;
+          searchGo('p', t.id === 'p-srch' ? '#p-srch' : '[data-py-srch-proxy]', renderMain);
+        }
         else if (t.id === 'o-srch') {
           modFilter.orderQ = t.value;
           let q3 = t.value;
@@ -3387,24 +3408,59 @@ export function initWorkspaceModule() {
         return '<span class="st-bd ' + cls + '">অর্ডার: ' + esc(ctx.ST_LBL[st] || st) + '</span>';
       }
       function whyChip(kind) { return '<span class="pc-k ' + (kind === 'book' ? 'bk' : 'cr') + '">' + (kind === 'book' ? 'বই' : 'কোর্স') + '</span>'; }
+      function payMethodClass(m) {
+        let s = String(m || '').toLowerCase();
+        if (s.indexOf('bkash') > -1) return 'm-bk';
+        if (s.indexOf('nagad') > -1) return 'm-ng';
+        if (s.indexOf('rocket') > -1) return 'm-rk';
+        return '';
+      }
       function payCardHtml(p, no) {
         let P = ctx.SMCGP, it = p.gw_intents || {}, kind = p.kind || it.kind || 'course', oid = p.order_id || it.order_id || '', od = P.order(p) || {};
-        let stBadge = p.status === 'verified' ? '<span class="st-bd">✓ যাচাই হয়েছে</span>' : p.status === 'rejected' ? '<span class="st-bd fail">বাতিল</span>' : '<span class="st-bd pend">যাচাই বাকি</span>';
+        let isPend = p.status === 'pending', isVer = p.status === 'verified', isRej = p.status === 'rejected';
+        let studentName = od.student || 'নাম পাওয়া যায়নি';
+        let stIcon = isVer ? 'i-check' : (isRej ? 'i-x' : 'i-alert');
+        let stLabel = isVer ? 'যাচাই হয়েছে' : (isRej ? 'বাতিল' : 'যাচাই বাকি');
+        let stCls = isVer ? 'ok' : (isRej ? 'fail' : 'pend');
+        let stBadge = '<span class="pc-st ' + stCls + '"><svg aria-hidden="true"><use href="#' + stIcon + '"/></svg><span>' + stLabel + '</span></span>';
+
+        let copyTel = od.phone
+          ? '<a class="pc-tel" href="tel:' + esc(telDigits(od.phone)) + '"><span class="pc-paren">(</span>' + esc(od.phone) + '<span class="pc-paren">)</span></a>'
+            + '<button type="button" class="cp-b" data-copy="' + esc(od.phone) + '" aria-label="মোবাইল নম্বর কপি করুন"><svg aria-hidden="true"><use href="#i-copy"/></svg><span>কপি</span></button>'
+          : '<span class="pc-empty">—</span>';
+
+        let copyTrx = p.trx
+          ? '<code class="pc-code">' + esc(p.trx) + '</code>'
+            + '<button type="button" class="cp-b" data-copy="' + esc(p.trx) + '" aria-label="Transaction ID কপি করুন"><svg aria-hidden="true"><use href="#i-copy"/></svg><span>কপি</span></button>'
+          : '<span class="pc-empty">—</span>';
+
+        let stDetailTxt = isPend
+          ? 'যাচাই বাকি' + (od.label ? ' (' + od.label + ')' : '')
+          : (isVer ? 'যাচাই সম্পন্ন' : 'বাতিল') + (p.verified_at ? ' (' + whenTxt(p.verified_at) + ')' : '');
+        let kindLabel = kind === 'book' ? 'বই' : 'কোর্স';
+
         return '<article class="pc pc-' + esc(p.status) + '">'
-          + '<div class="pc-top"><span class="pc-no">#' + pn2(no) + '</span>' + stBadge
-          + '<span class="pc-when">' + esc(whenTxt(p.created_at)) + (p.status === 'pending' && p.created_at ? '<br>' + esc(agoTxt(p.created_at)) : '') + '</span></div>'
-          + '<div class="pc-who"><b>' + esc(od.student || 'নাম পাওয়া যায়নি') + '</b>' + telLink(od.phone) + '</div>'
-          + '<div class="pc-trx"><small>Transaction ID</small>'
-          + '<div class="row"><code>' + esc(p.trx) + '</code>' + copyBtn(p.trx) + '</div>'
-          + '<div class="meta">' + esc(p.method || '—') + ' · <b>৳' + bn(p.amount) + '</b></div></div>'
-          + '<div class="pc-why">' + whyChip(kind) + '<b>' + esc(od.item || '—') + '</b></div>'
-          + '<div class="pc-ord">অর্ডার ' + esc(oid || '—') + (od.label ? ' · ' + esc(od.label) : '') + (od.place ? ' · ' + esc(od.place) : '') + '</div>'
-          + (p.verified_at ? '<div class="pc-ord">যাচাই: ' + esc(p.verifier || 'অ্যাডমিন') + ' · ' + esc(whenTxt(p.verified_at)) + '</div>' : '')
+          + '<div class="pc-top">'
+          + '  <span class="pc-no"><svg class="pc-no-ic" aria-hidden="true"><use href="#' + (kind === 'book' ? 'i-book' : 'i-cap') + '"/></svg><span>#' + pn2(no) + '</span><span class="pc-no-nm">' + esc(studentName) + '</span></span>'
+          + stBadge
+          + '  <span class="pc-when">' + esc(whenTxt(p.created_at)) + (isPend && p.created_at ? '<small class="pc-ago"> · ' + esc(agoTxt(p.created_at)) + '</small>' : '') + '</span>'
+          + '</div>'
+          + '<div class="pc-rows">'
+          + '  <div class="pc-kv pc-stu-m"><span class="pc-lbl">শিক্ষার্থী</span><div class="pc-val"><b>' + esc(studentName) + '</b></div></div>'
+          + '  <div class="pc-kv pc-who"><span class="pc-lbl">মোবাইল নাম্বার</span><div class="pc-val"><b class="pc-who-nm">' + esc(studentName) + '</b><div class="pc-tel-grp">' + copyTel + '</div></div></div>'
+          + '  <div class="pc-kv pc-trx"><span class="pc-lbl"><span class="pc-lbl-dt">Transaction ID</span><span class="pc-lbl-mb">ট্রানজেকশন আইডি</span></span><div class="pc-val"><div class="pc-trx-grp">' + copyTrx + '</div></div></div>'
+          + '  <div class="pc-kv pc-amt"><span class="pc-lbl">টাকার পরিমাণ</span><div class="pc-val"><span class="pc-m ' + payMethodClass(p.method) + '">' + esc(p.method || '—') + '</span><b class="pc-taka">৳' + bn(p.amount) + '</b></div></div>'
+          + '  <div class="pc-kv pc-why"><span class="pc-lbl">' + kindLabel + '</span><div class="pc-val"><span class="pc-k ' + (kind === 'book' ? 'bk' : 'cr') + '">' + kindLabel + '</span><b class="pc-item-t">' + esc(od.item || '—') + '</b>' + (oid ? '<button type="button" class="pc-oid-link" data-act="goto-order" data-id="' + esc(oid) + '">#' + esc(oid) + (od.label ? ' · ' + esc(od.label) : '') + '</button>' : '') + '</div></div>'
+          + (oid ? '  <div class="pc-kv pc-oid"><span class="pc-lbl">অর্ডার আইডি</span><div class="pc-val"><button type="button" class="pc-oid-btn" data-act="goto-order" data-id="' + esc(oid) + '">' + esc(oid) + '</button></div></div>' : '')
+          + '  <div class="pc-kv pc-dt-m"><span class="pc-lbl">তারিখ</span><div class="pc-val">' + esc(whenTxt(p.created_at)) + '</div></div>'
+          + '  <div class="pc-kv pc-st-m"><span class="pc-lbl">অবস্থা</span><div class="pc-val"><span class="pc-st-inline ' + stCls + '"><svg aria-hidden="true"><use href="#' + stIcon + '"/></svg><span>' + esc(stDetailTxt) + '</span></span></div></div>'
+          + '</div>'
           + '<div class="pc-act">'
-          + (p.status !== 'verified' ? '<button type="button" class="rb" data-gwact="verify" data-gwid="' + esc(p.id) + '" data-gwkind="' + esc(kind) + '"><svg><use href="#i-check"/></svg><span>যাচাই করুন</span></button>' : '')
-          + (p.status !== 'rejected' ? '<button type="button" class="abtn del" data-gwact="reject" data-gwid="' + esc(p.id) + '">বাতিল</button>' : '')
-          + (oid ? '<button type="button" class="abtn" data-act="goto-order" data-id="' + esc(oid) + '">অর্ডার দেখুন →</button>' : '')
-          + '</div></article>';
+          + (p.status !== 'rejected' ? '<button type="button" class="pc-btn pc-btn-rej" data-gwact="reject" data-gwid="' + esc(p.id) + '">বাতিল</button>' : '')
+          + (p.status !== 'verified' ? '<button type="button" class="pc-btn pc-btn-verify" data-gwact="verify" data-gwid="' + esc(p.id) + '" data-gwkind="' + esc(kind) + '"><svg aria-hidden="true"><use href="#i-check"/></svg><span>নিশ্চিত করুন</span></button>' : '')
+          + (p.status !== 'pending' && oid ? '<button type="button" class="pc-btn pc-btn-ord" data-act="goto-order" data-id="' + esc(oid) + '"><span>অর্ডার দেখুন</span><span class="pc-arr" aria-hidden="true"> →</span></button>' : '')
+          + '</div>'
+          + '</article>';
       }
       document.addEventListener('click', function (e) {
         let c = e.target.closest('[data-copy]');

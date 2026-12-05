@@ -4,4 +4,4 @@ User-agent: *
 Allow: /
 Disallow: /mcq/
 
-Sitemap: https://shafikmathcare.com/sitemap.xml
+Sitemap: https://smc-site-cgr.pages.dev/sitemap.xml

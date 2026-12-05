@@ -3,7 +3,7 @@ import { installRippleEffect, ctx } from './core/helpers.js?v=40';
 import { initSupabaseModule } from './core/supabase.js?v=40';
 import { initContentOrdersModule } from './features/content-orders.js?v=40';
 import { initCurriculumModule } from './features/curriculum.js?v=40';
-import { initWorkspaceModule } from './features/workspace.js?v=40';
+import { initWorkspaceModule } from './features/workspace.js?v=41';
 import { installAdminChrome } from './ui/chrome.js?v=40';
 import './ui/pickers.js?v=40';
 
