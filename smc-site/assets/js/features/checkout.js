@@ -77,7 +77,8 @@ function fromSite(D, ids) {
   let out = [];
   (D.books || []).forEach(function (b) {
     if (b.status !== "pub" || !ids[b.id]) return;
-    out.push(clean({ id: b.id, t: b.title, s: b.subtitle, p: b.price, o: b.old_price, cv: b.cover, a: b.color_a, b: b.color_b, sym: b.symbol, qty: ids[b.id] }));
+    if (b.stock != null && Number(b.stock) <= 0) return;
+    out.push(clean({ id: b.id, t: b.title, s: b.subtitle, p: b.price, o: b.old_price, cv: b.cover, a: b.color_a, b: b.color_b, sym: b.symbol, qty: b.stock != null ? Math.min(ids[b.id], Math.max(1, Number(b.stock))) : ids[b.id] }));
   });
   return out;
 }
@@ -425,9 +426,14 @@ function applyFresh(D, cb) {
     if (S.items.length) {
       let by = {}; (D.books || []).forEach(function (b) { by[b.id] = b; });
       let before = S.items.length, changed = false;
-      S.items = S.items.filter(function (x) { return by[x.id] && by[x.id].status === "pub"; }).map(function (x) {
+      S.items = S.items.filter(function (x) {
+        let b = by[x.id];
+        return b && b.status === "pub" && (b.stock == null || Number(b.stock) > 0);
+      }).map(function (x) {
         let b = by[x.id], p = Number(b.price) || 0; if (p !== x.p) changed = true;
-        x.p = p; x.o = Number(b.old_price) || p; x.t = b.title || x.t; x.s = b.subtitle || x.s; return x;
+        x.p = p; x.o = Number(b.old_price) || p; x.t = b.title || x.t; x.s = b.subtitle || x.s;
+        if (b.stock != null) { let cap = Math.max(1, Number(b.stock) || 1); if (x.qty > cap) x.qty = cap; }
+        return x;
       });
       if (S.items.length < before) toast("কিছু বই আর পাওয়া যাচ্ছে না, কার্ট হালনাগাদ হয়েছে");
       else if (changed) toast("দাম হালনাগাদ হয়েছে");

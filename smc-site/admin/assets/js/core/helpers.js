@@ -125,7 +125,7 @@ export const ctx = {
   COURSES: [],
   curMod: 'overview',
   ST_LBL: { pending: 'অপেক্ষমাণ', success: 'কনফার্মড', shipped: 'পাঠানো হয়েছে', failed: 'বাতিল/ব্যর্থ' },
-  SRV_KEYS: ['books', 'teachers', 'marathons', 'routine', 'content', 'chatQA', 'batches', 'site'],
+  SRV_KEYS: ['books', 'teachers', 'marathons', 'routine', 'content', 'batches', 'site'],
   safeUrl,
   openPrintableInvoice
 };

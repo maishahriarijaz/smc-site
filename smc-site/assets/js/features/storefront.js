@@ -60,11 +60,7 @@ function toast(m) {
     e.classList.remove("o");
   }, 2400);
 }
-let shE = $("#sh"), so = $("#so"), shb = $("#shb"), sht = $("#sht"), srE = $("#sr"), si = $("#si"), rs = $("#rs"), chE = $("#ch"), ms = $("#ms2"), user = null, pend = null; /* pend is now { f, at } - a stale continuation older than 60 s is dropped */
-function closeChat() {
-  chE.classList.remove("o");
-  document.body.classList.remove("chat-open");
-}
+let shE = $("#sh"), so = $("#so"), shb = $("#shb"), sht = $("#sht"), srE = $("#sr"), si = $("#si"), rs = $("#rs"), user = null, pend = null; /* pend is now { f, at } - a stale continuation older than 60 s is dropped */
 function closeAll() {
   shE.classList.remove("o");
   srE.classList.remove("o");
@@ -341,6 +337,7 @@ rs.onclick = function(e) {
   let i = items[a.dataset.n];
   closeAll();
   if (i[3] === "b" || i[3] === "c") goC();
+  else if (String(i[3]).indexOf("cr:") === 0) goCourse(i[3].slice(3));
   else if (i[3] === "books") bkGo("#books");
   else if (String(i[3]).indexOf("bk:") === 0) {
     bkGo("#books");
@@ -348,78 +345,6 @@ rs.onclick = function(e) {
       bkDetail(i[3].slice(3));
     }, 60);
   } else showInfo(i[3]);
-};
-let qa = {}; /* quick-reply questions and answers come ONLY from the server (settings.chat_qa); none built in */
-function say(t2, c) {
-  let d = document.createElement("div");
-  d.className = "m " + c;
-  d.textContent = t2;
-  ms.appendChild(d);
-  ms.scrollTop = 1e5;
-}
-function bot(t2) {
-  let d = document.createElement("div");
-  d.className = "m b dots";
-  d.innerHTML = "<i></i><i></i><i></i>";
-  ms.appendChild(d);
-  ms.scrollTop = 1e5;
-  setTimeout(function() {
-    d.className = "m b";
-    d.textContent = t2;
-    ms.scrollTop = 1e5;
-  }, 900);
-}
-/* quick-reply buttons: one per question the server sent (qa). No questions -> no buttons. Rebuilt whenever qa changes. */
-function qrBuild() {
-  let box = $("#qr");
-  if (!box) return;
-  box.innerHTML = "";
-  Object.keys(qa).forEach(function(k) {
-    let b = document.createElement("button");
-    b.textContent = k;
-    b.onclick = function() {
-      say(k, "u");
-      bot(fillPh(qa[k]));
-    };
-    box.appendChild(b);
-  });
-  box.style.display = Object.keys(qa).length ? "" : "none";
-}
-qrBuild();
-function sendC() {
-  let v = $("#ci").value.trim();
-  if (!v) return;
-  say(v, "u");
-  $("#ci").value = "";
-  bot(chatAns(v) || ((window.SMC_CHAT && SMC_CHAT.fallback) || "ধন্যবাদ! আমাদের প্রতিনিধি শীঘ্রই উত্তর দেবেন।") + (SMC_PH.phone ? " জরুরি হলে " + SMC_PH.phone + " নম্বরে কল করুন।" : ""));
-}
-/* chat answers may carry the tokens {phone} / {hours}: filled from settings.contact (server); never a made-up number */
-function fillPh(a) {
-  a = String(a == null ? "" : a);
-  let p = SMC_PH.phone || "", h = SMC_PH.hours || "";
-  if (!/\{phone\}/.test(a)) return a.split("{hours}").join(h);
-  if (!p) return "কল সাপোর্ট শীঘ্রই চালু হবে।";
-  return a.split("{phone}").join(p).split("{hours}").join(h);
-}
-function chatAns(v) {
-  let s = auEn(v).toLowerCase(), ks = Object.keys(qa), i;
- /* the typed text matches one of the server's questions (either contains the other) -> that answer */
-  for (i = 0; i < ks.length; i++) { let kk = ks[i].toLowerCase(); if (s === kk || (s.length > 3 && kk.indexOf(s) > -1) || (kk.length > 3 && s.indexOf(kk) > -1)) return fillPh(qa[ks[i]]); }
-  return null;
-}
-$("#cs").onclick = sendC;
-$("#ci").onkeydown = function(e) {
-  if (e.key === "Enter") sendC();
-};
-$("#cc").onclick = closeChat;
-$(".fab").onclick = function() {
-  if (chE.classList.contains("o")) {
-    closeChat();
-    return;
-  }
-  chE.classList.add("o");
-  document.body.classList.add("chat-open");
-  if (!ms.children.length) bot((window.SMC_CHAT && SMC_CHAT.welcome) || "আসসালামু আলাইকুম! কীভাবে সাহায্য করতে পারি?");
 };
 document.addEventListener("click", function(e) {
   let a = e.target.closest("a");
@@ -452,10 +377,7 @@ document.addEventListener("click", function(e) {
   }
 });
 document.addEventListener("keydown", function(e) {
-  if (e.key === "Escape") {
-    closeAll();
-    closeChat();
-  }
+  if (e.key === "Escape") closeAll();
 });
 let RV = ".main h2,.in,.rt,.txt,.bh,.cc,.bi,.sk,.ck li,#home .h-h,#home .h-cat a,#home .h-why div,#home .h-st li,#home .h-tc div,#hq details,.h-today,.bk-c,.co-cd,.cx-cd,.ds-card,.pf-c,.rt-wk>*,.ab-mv>*";
 let rmQ = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -1460,12 +1382,12 @@ function pgCr0(D) {
   }).join("") + `</div>` : `<div class='pf-c'>${pfEmpty("আপনার কোনো কোর্স নেই", "সব কোর্স দেখুন এবং আজই ভর্তি হোন।", "কোর্স দেখুন", "browse")}</div>`);
 }
 let pgOd = function pgOd(D) {
-  return `<div class='od-c'><h2 class='od-h'>Order History</h2>${D.pays.length ? `<div class='od-w'><table class='od-t'><thead><tr><th>Order ID</th><th>Course</th><th>Time</th><th>Payment Methods</th><th>Amount</th><th>Status</th><th>Invoice</th></tr></thead><tbody>` + D.pays.map(function(x) {
+  return `<div class='od-c'><h2 class='od-h'>অর্ডার হিস্ট্রি</h2>${D.pays.length ? `<div class='od-w'><table class='od-t'><thead><tr><th>অর্ডার আইডি</th><th>কোর্স</th><th>সময়</th><th>পেমেন্ট</th><th>পরিমাণ</th><th>অবস্থা</th><th>রসিদ</th></tr></thead><tbody>` + D.pays.map(function(x) {
     const f = x[5] === "failed", pd = x[5] === "pending", ps = x[6] || (pd ? "unpaid" : "paid");
-    const s1 = "✓ অর্ডার", s2 = ps === "paid" ? "✓ পেমেন্ট যাচাই" : ps === "submitted" ? "◌ পেমেন্ট যাচাই" : "○ পেমেন্ট যাচাই", s3 = (!f && !pd) ? "✓ কনফার্মড" : "○ কনফার্মড";
+    const s1 = "✓ অর্ডার", s2 = ps === "paid" ? "✓ পেমেন্ট যাচাই" : ps === "submitted" ? "◌ পেমেন্ট যাচাই" : ps === "refunded" ? "↺ রিফান্ডেড" : "○ পেমেন্ট যাচাই", s3 = (!f && !pd) ? "✓ কনফার্মড" : f ? "✕ বাতিল" : "○ কনফার্মড";
     const steps = `<div style='font-size:12px;margin-top:4px;color:#52525b'>${s1} → ${s2} → ${s3}</div>`;
-    return `<tr><td data-l='Order ID'><b>${esc(x[3])}</b></td><td class='c' data-l='Course'>${esc(x[0])}</td><td data-l='Time'>${esc(x[4])}</td><td data-l='Payment'>${esc(x[2])}</td><td data-l='Amount'>৳${bn(x[1])}</td><td data-l='Status'><span class='od-s ${f ? "f" : ""}'>${f ? "Failed" : pd ? (ps === "paid" ? "পেমেন্ট সম্পন্ন" : ps === "submitted" ? "যাচাই চলছে" : "অপেক্ষমাণ") : "কনফার্মড"}</span>${steps}</td><td data-l='Invoice'><button class='od-d' data-a='inv' data-i='${esc(x[3])}' type='button'>Download ⤓</button></td></tr>`;
-  }).join("") + `</tbody></table></div>` : `<div style='padding:1.125rem'>${pfEmpty("কোনো অর্ডার নেই", "কোর্স কিনলে আপনার পেমেন্ট ও ইনভয়েস এখানে থাকবে।", "কোর্স দেখুন", "browse")}</div>`}</div>${pfSup(true).phone ? `<div class='pf-c'><h3>পেমেন্ট সহায়তা</h3><p class='tx2' style='margin:0 0 0.75rem'>টাকা কেটে গেলে ট্রানজেকশন আইডিসহ আমাদের জানান।</p><button class='pf-b p' data-a='call' type='button' style='width:100%'>${esc(pfSup(true).phone)} নম্বরে কল করুন</button></div>` : ""}`;
+    return `<tr><td data-l='অর্ডার আইডি'><b>${esc(x[3])}</b></td><td class='c' data-l='কোর্স'>${esc(x[0])}</td><td data-l='সময়'>${esc(x[4])}</td><td data-l='পেমেন্ট'>${esc(x[2] || "—")}</td><td data-l='পরিমাণ'>৳${bn(x[1])}</td><td data-l='অবস্থা'><span class='od-s ${f ? "f" : ""}'>${f ? "বাতিল" : pd ? (ps === "paid" ? "পেমেন্ট সম্পন্ন" : ps === "submitted" ? "যাচাই চলছে" : "অপেক্ষমাণ") : "কনফার্মড"}</span>${steps}</td><td data-l='রসিদ'><button class='od-d' data-a='inv' data-i='${esc(x[3])}' type='button'>ডাউনলোড ⤓</button></td></tr>`;
+  }).join("") + `</tbody></table></div>` : `<div style='padding:1.125rem'>${pfEmpty("কোনো অর্ডার নেই", "কোর্স কিনলে আপনার পেমেন্ট ও রসিদ এখানে থাকবে।", "কোর্স দেখুন", "browse")}</div>`}</div>${pfSup(true).phone ? `<div class='pf-c'><h3>পেমেন্ট সহায়তা</h3><p class='tx2' style='margin:0 0 0.75rem'>টাকা কেটে গেলে ট্রানজেকশন আইডিসহ আমাদের জানান।</p><button class='pf-b p' data-a='call' type='button' style='width:100%'>${esc(pfSup(true).phone)} নম্বরে কল করুন</button></div>` : ""}`;
 }
 let pgPr = function pgPr(D, P) {
   let f = function(id, l, v, t2, ph, er, ls, ro) {
@@ -1483,7 +1405,7 @@ ${pfMiss().replace(/<button.*?<\/button>/, "")}<div class='pf-grid two'><div><di
 <div><div class='pf-c'><h3>নোটিফিকেশন</h3>${nt.map(function(n) {
     return `<div class='pf-row'><span>${n[1]}<small>${n[2]}</small></span><label class='pf-sw'><input type='checkbox' data-n='${n[0]}' ${pfN[n[0]] ? "checked" : ""} aria-label='${n[1]}'><i></i></label></div>`;
   }).join("")}</div>
-<div class='pf-c'><h3>সাপোর্ট</h3>${pfSup().phone ? `<div class='pf-row'><span>কল করুন${pfSup().hours ? `<small>${esc(pfSup().hours)}</small>` : ""}</span><b>${esc(pfSup().phone)}</b></div>` : ""}${pfSup().email ? `<div class='pf-row'><span>ইমেইল</span><b style='white-space:normal;font-size:0.875rem'>${esc(pfSup().email)}</b></div>` : ""}<div class='pf-act' style='margin-top:0.75rem'>${pfSup().phone ? `<button class='pf-b p' data-a='call' type='button'>কল করুন</button>` : ""}<button class='pf-b' data-a='chat' type='button'>চ্যাট করুন</button></div></div>
+${(pfSup().phone || pfSup().email) ? `<div class='pf-c'><h3>সাপোর্ট</h3>${pfSup().phone ? `<div class='pf-row'><span>কল করুন${pfSup().hours ? `<small>${esc(pfSup().hours)}</small>` : ""}</span><b>${esc(pfSup().phone)}</b></div>` : ""}${pfSup().email ? `<div class='pf-row'><span>ইমেইল</span><b style='white-space:normal;font-size:0.875rem'>${esc(pfSup().email)}</b></div>` : ""}<div class='pf-act' style='margin-top:0.75rem'>${pfSup().phone ? `<button class='pf-b p' data-a='call' type='button'>কল করুন</button>` : ""}${pfSup().email ? `<a class='pf-b' href='mailto:${esc(pfSup().email)}'>ইমেইল করুন</a>` : ""}</div></div>` : ""}
 <div class='pf-c' style='border-color:rgba(223,34,50,.4)'><h3>অ্যাকাউন্ট</h3><button class='pf-b' data-a='out' type='button' style='width:100%'>লগআউট করুন</button></div></div></div>`;
 }
 /* dashboard: Courses (buy) page + sidebar */
@@ -1607,7 +1529,6 @@ let pfOpen = function pfOpen(pg) {
     } catch (x) {
     }
     closeAll();
-    closeChat();
     b.classList.add("pf");
     $("#pf").hidden = false;
   }
@@ -1667,14 +1588,6 @@ function pfOut() {
   setLb("লগইন");
   pfClose();
   toast("লগআউট হয়েছে");
-}
-function pfChat() {
-  pfClose();
-  setTimeout(function() {
-    chE.classList.add("o");
-    document.body.classList.add("chat-open");
-    if (!ms.children.length) bot((window.SMC_CHAT && SMC_CHAT.welcome) || "আসসালামু আলাইকুম! কীভাবে সাহায্য করতে পারি?");
-  }, 120);
 }
 $("#pf").addEventListener("input", function(e) {
   let x = e.target.closest(".au-f");
@@ -1745,7 +1658,7 @@ $("#pf").addEventListener("click", function(e) {
         ["সময়", ord[4]],
         ["মাধ্যম", ord[2] || "—"],
         ["পরিমাণ", "৳" + bn(ord[1])],
-        ["পেমেন্ট স্ট্যাটাস", ord[6] === "paid" ? "পেমেন্ট সম্পন্ন" : ord[6] === "submitted" ? "যাচাই চলছে" : "অপরিশোধিত"],
+        ["পেমেন্ট স্ট্যাটাস", ord[6] === "paid" ? "পেমেন্ট সম্পন্ন" : ord[6] === "submitted" ? "যাচাই চলছে" : ord[6] === "refunded" ? "রিফান্ডেড" : "অপরিশোধিত"],
         ["অর্ডার স্ট্যাটাস", ord[5] === "failed" ? "বাতিল" : ord[5] === "pending" ? "অপেক্ষমাণ" : "কনফার্মড"]
       ]
     });
@@ -1753,8 +1666,6 @@ $("#pf").addEventListener("click", function(e) {
   } else if (a === "call") {
     if (SMC_PH.phone) location.href = "tel:" + SMC_PH.phone.replace(/[\s()-]/g, "");
     else toast("সাপোর্ট নম্বর এখনো যুক্ত হয়নি");
-  } else if (a === "chat") {
-    pfChat();
   } else if (a === "edit") {
     let ed = $("#pf-ed");
     ed.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1983,8 +1894,8 @@ function bkCover(b) {
   return '<div class="bk-cv' + (b.cv ? " has-img" : "") + '" style="--a:' + safeCssColor(b.a) + ";--b:" + safeCssColor(b.b) + '">' + img + '<small>SHAFIK<br>MATH CARE</small><h3>' + esc(b.t) + "<b>" + esc(b.s) + "</b></h3><em>" + b.sym + "</em></div>";
 }
 function bkCard(b) {
-  let soon = b.st === "soon";
-  return '<article class="bk-c"><div class="bk-cw" data-open="' + b.id + '" tabindex="0" role="button" aria-label="' + esc(b.t) + ' — বিস্তারিত">' + bkCover(b) + (soon ? '<span class="bk-bd soon">আসন্ন</span>' : b.tag ? '<span class="bk-bd">' + b.tag + "</span>" : "") + '</div><div class="bk-i"><h3 class="bk-t" data-open="' + b.id + '">' + esc(b.t) + '<small class="bk-sub">' + esc(b.s) + '</small></h3><p class="bk-a">' + esc(b.au) + " · " + esc(b.cat) + "</p>" + (soon ? '<p class="bk-pr"><span class="bk-ss">শীঘ্রই আসছে</span></p>' : (b.rt > 0 ? '<div class="bk-rt">★ ' + bn(b.rt) + " <span>(" + bn(b.rv) + ')</span></div>' : "") + '<p class="bk-pr"><b>৳' + bn(b.p) + "</b><s>৳" + bn(b.o) + "</s></p>") + '</div><button type="button" class="bk-b' + (soon ? " o" : "") + '" data-act="' + (soon ? "notify" : "buy") + '" data-id="' + b.id + '">' + (soon ? "প্রকাশ হলে জানাও" : "অর্ডার করুন") + "</button></article>";
+  let soon = b.st === "soon", oos = !soon && b.stk === 0;
+  return '<article class="bk-c"><div class="bk-cw" data-open="' + b.id + '" tabindex="0" role="button" aria-label="' + esc(b.t) + ' — বিস্তারিত">' + bkCover(b) + (soon ? '<span class="bk-bd soon">আসন্ন</span>' : oos ? '<span class="bk-bd soon">স্টক শেষ</span>' : b.tag ? '<span class="bk-bd">' + b.tag + "</span>" : "") + '</div><div class="bk-i"><h3 class="bk-t" data-open="' + b.id + '">' + esc(b.t) + '<small class="bk-sub">' + esc(b.s) + '</small></h3><p class="bk-a">' + esc(b.au) + (b.cat ? " · " + esc(b.cat) : "") + "</p>" + (soon ? '<p class="bk-pr"><span class="bk-ss">শীঘ্রই আসছে</span></p>' : (b.rt > 0 ? '<div class="bk-rt">★ ' + bn(b.rt) + " <span>(" + bn(b.rv) + ')</span></div>' : "") + '<p class="bk-pr"><b>৳' + bn(b.p) + "</b>" + (b.o > b.p ? "<s>৳" + bn(b.o) + "</s>" : "") + "</p>") + '</div><button type="button" class="bk-b' + ((soon || oos) ? " o" : "") + '" data-act="' + (soon ? "notify" : oos ? "oos" : "buy") + '" data-id="' + b.id + '"' + (oos ? " disabled" : "") + '>' + (soon ? "প্রকাশ হলে জানাও" : oos ? "স্টক শেষ" : "অর্ডার করুন") + "</button></article>";
 }
 function bkList() {
   let q = bkQ.trim().toLowerCase();
@@ -2212,10 +2123,6 @@ function abRoute() {
   }
   navOn();
 }
-$("#ab-chat").onclick = function() {
-  let f = $(".fab");
-  if (f) f.click();
-};
 addEventListener("hashchange", abRoute);
 abRoute();
 addEventListener("hashchange", bkRoute);
@@ -2344,16 +2251,17 @@ bkRoute();
     let price = Number(c.price) || 0, old = Number(c.old_price) || 0, outline = A(c.outline), chCount = 0;
     let md = outline.map(function(s) {
       let ch = A(s.chapters); chCount += ch.length;
-      let sub = S(s.subtitle) || "{n}টি চ্যাপ্টার";
-      return [E(s.title), E(sub.replace("{n}", bn(ch.length))), ch.map(E)];
+      let sub = ch.length ? (S(s.subtitle) || "{n}টি চ্যাপ্টার").replace("{n}", bn(ch.length)) : "শীঘ্রই অধ্যায় যুক্ত হবে";
+      return [E(s.title), E(sub), ch.map(E)];
     });
     let bund = A(c.bundles).map(function(b) { return [E(b.code), E(b.name), css(b.grad) || G]; });
     let th = A(c.teachers)[0];
     let rating = c.rating == null ? null : Number(c.rating), rc = Number(c.review_count) || 0, en = Number(c.enrolled) || 0;
     let st = [];
     if (c.duration) st.push([E(c.duration), "কোর্স সময়কাল"]);
-    st.push(bund.length ? [bn(bund.length) + "টি", "কোর্স বান্ডেল"] : [bn(chCount) + "টি", "চ্যাপ্টার"]);
-    st.push([bn(en), "শিক্ষার্থী"]);
+    if (bund.length) st.push([bn(bund.length) + "টি", "কোর্স বান্ডেল"]);
+    else if (chCount > 0) st.push([bn(chCount) + "টি", "চ্যাপ্টার"]);
+    if (en > 0) st.push([bn(en), "শিক্ষার্থী"]);
     if (rating) st.push([dec1(rating), "রেটিং (" + bn(rc) + ")"]);
     let o = {
       cat: E(c.cat), sh: E(c.short_title || c.title), title: E(c.title),
@@ -2371,15 +2279,16 @@ bkRoute();
   function emptyMsg() {
     return STATE === "loading" ? "কোর্স লোড হচ্ছে…" : STATE === "error" ? "কোর্স লোড করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করো।" : "এখন কোনো কোর্স নেই।";
   }
+  function isOwned(id) { return !!(window.pfOwned && window.pfOwned(id)); }
   function rebuildSearch() {
     if (!window.items) return;
     let it = [];
     OR.forEach(function(id) {
       let c = CD[id];
-      it.push([c.title, P(c.price), /^HSC/.test(c.chips[0] || "") ? "mi-cap" : "mi-sigma", "c"]);
-      (c.bn || []).forEach(function(b) { it.push([b[1], "Bundle", "mi-calc", "b"]); });
+      it.push([c.title, P(c.price), /^HSC/.test(c.chips[0] || "") ? "mi-cap" : "mi-sigma", "cr:" + id]);
+      (c.bn || []).forEach(function(b) { it.push([b[1], "Bundle", "mi-calc", "cr:" + id]); });
     });
-    items.splice.apply(items, [0, items.length].concat(it, items.filter(function(i) { return i[3] !== "c" && i[3] !== "b"; })));
+    items.splice.apply(items, [0, items.length].concat(it, items.filter(function(i) { return i[3] !== "c" && i[3] !== "b" && String(i[3]).indexOf("cr:") !== 0; })));
   }
   function setCourses(list, gen) {
     let g = A(gen).map(function(q) { return [E(q[0]), E(q[1])]; }), ids = [], cd = {}, buy = {}, raw = {};
@@ -2446,43 +2355,43 @@ bkRoute();
   function ban(c, f) {
  /* v20: the banner image the admin uploaded (courses.thumbnail) is the card/detail background; theme gradient is only the fallback */
     let st = c.img ? ' style="background:url(\'' + c.img + '\') center/cover no-repeat"' : "";
-    return '<div class="ban' + (c.img ? ' has-img' : "") + '"' + st + '>' + (c.off ? '<span class="off">' + bn(c.off) + '% OFF</span>' : "") + '<span class="tl">SHAFIK MATH CARE</span><h3>' + c.h[0] + "<b>" + c.h[1] + '</b></h3><div class="chips">' + M(c.chips, function(x) {
+    return '<div class="ban' + (c.img ? ' has-img' : "") + '"' + st + '>' + (c.off ? '<span class="off">' + bn(c.off) + '% OFF</span>' : "") + '<span class="tl">SHAFIK MATH CARE</span><h3>' + c.h[0] + "<b>" + c.h[1] + '</b></h3>' + (c.chips.length ? '<div class="chips">' + M(c.chips, function(x) {
       return "<span>" + x + "</span>";
-    }) + "</div>" + (f ? '<div class="faces">' + M(["#7a2a3a", "#2a4a7a", "#4a2a7a", "#2a7a5a", "#7a5a2a"], function(x) {
+    }) + "</div>" : "") + (f ? '<div class="faces">' + M(["#7a2a3a", "#2a4a7a", "#4a2a7a", "#2a7a5a", "#7a5a2a"], function(x) {
       return '<u style="background:' + x + '">' + I("i-user") + "</u>";
     }) + "</div>" : "") + "</div>";
   }
   function pr(c) {
-    return '<div class="pr"><div>' + (c.old > c.price ? "<s>" + P(c.old) + "</s>" : "") + "<b>" + P(c.price) + '</b></div><div class="en">' + I("us") + bn(c.en) + "</div></div>";
+    return '<div class="pr"><div>' + (c.old > c.price ? "<s>" + P(c.old) + "</s>" : "") + "<b>" + P(c.price) + '</b></div>' + (c.en > 0 ? '<div class="en">' + I("us") + bn(c.en) + "</div>" : "") + "</div>";
   }
   function card(id) {
-    let c = CD[id];
-    return '<article class="cc" data-cid="' + id + '">' + ban(c) + pr(c) + '<div class="cat">' + c.cat + '</div><div class="ttl">' + c.title + '</div><div class="star"><b style="margin:0">' + (c.rate ? (c.rtxt || "৪.৯ (১২০)") : "নতুন কোর্স") + '</b></div><button type="button" class="rb f" data-buy="' + id + '"' + "><i>" + I("rt") + '</i>কোর্সটি কিনুন</button><a class="gb" href="#course-' + id + '">বিস্তারিত দেখুন</a></article>';
+    let c = CD[id], owned = isOwned(id);
+    return '<article class="cc" data-cid="' + id + '">' + ban(c) + pr(c) + '<div class="cat">' + c.cat + '</div><div class="ttl">' + c.title + '</div><div class="star"><b style="margin:0">' + (c.rate ? (c.rtxt || "৪.৯ (১২০)") : "নতুন কোর্স") + '</b></div><button type="button" class="rb f" data-buy="' + id + '"' + "><i>" + I(owned ? "ck" : "rt") + '</i>' + (owned ? 'ক্লাস শুরু করুন' : 'কোর্সটি কিনুন') + '</button><a class="gb" href="#course-' + id + '">বিস্তারিত দেখুন</a></article>';
   }
   function acc(a, o) {
     return '<div class="cda">' + M(a, function(x, i) {
-      return "<details" + (o && i === 0 ? " open" : "") + "><summary>" + (x[2] ? "<em>" + bn(i + 1) + "</em>" : "") + "<span>" + x[0] + (x[1] ? "<small>" + x[1] + "</small>" : "") + "</span></summary>" + (x[2] ? "<ul>" + M(x[2], function(y) {
+      return "<details" + (o && i === 0 ? " open" : "") + "><summary>" + (x[2] ? "<em>" + bn(i + 1) + "</em>" : "") + "<span>" + x[0] + (x[1] ? "<small>" + x[1] + "</small>" : "") + "</span></summary>" + (x[2] ? (x[2].length ? "<ul>" + M(x[2], function(y) {
         return "<li>" + I("ck") + y + "</li>";
-      }) + "</ul>" : "<p>" + x[3] + "</p>") + "</details>";
+      }) + "</ul>" : "<p class='tx2'>অধ্যায় শীঘ্রই যুক্ত হবে।</p>") : "<p>" + x[3] + "</p>") + "</details>";
     }) + "</div>";
   }
   function detail(id) {
-    let c = CD[id], st = c.rate ? '<em class="stars" aria-label="5 star rating">' + I("st").repeat(5).replace(/<svg>/g, '<svg class="fi">') + "</em><b>" + (c.rtxt || "৪.৯ (১২০)") + "</b>" : '<b style="margin:0">নতুন কোর্স</b>';
-    return '<nav class="h-bc" aria-label="Breadcrumb"><a href="#home">হোম</a><span>/</span><a href="#courses">কোর্সসমূহ</a><span>/</span><a href="#course-' + id + '" aria-current="page">' + c.sh + '</a></nav><div class="lay"><aside class="side"><div class="card">' + ban(c, 1) + pr(c) + '<div class="cat">' + c.cat + '</div><h1 class="ttl">' + c.title + '</h1><div class="star">' + st + '</div><button id="buy" type="button" class="rb f" data-buy="' + id + '"' + "><i>" + I("rt") + '</i>কোর্সটি কিনুন</button></div></aside><div class="main"><section><div class="in"><h4>কোর্সে যা যা থাকছে</h4><ul class="ck">' + M(c.inc, function(x) {
-      return "<li><i>" + I("ck") + "</i>" + x + "</li>";
-    }) + "</ul></div></section><section><h2>কোর্স সম্পর্কে</h2>" + (c.rate ? '<div class="rt"><a href="#routine">ক্লাস রুটিন</a></div>' : "") + '<div class="txt" id="tx">' + M(c.ab, function(x) {
-      return "<p>" + x + "</p>";
-    }) + '</div><button class="sm" id="sm">আরও দেখুন</button>' + (c.bn ? '<div id="bundle"><div class="bh">এই বান্ডেলে যেসব কোর্স রয়েছে</div><p class="bs">নিচের সব কোর্স এই বান্ডেল কেনার সাথে পাবেন</p><div class="cnt">' + I("ly") + bn(c.bn.length) + "টি কোর্স</div>" + M(c.bn, function(b, i) {
-      return '<div class="bi"><div class="th" style="background:' + b[2] + '"><em>' + bn(i + 1) + "</em>" + b[0] + '</div><div><span class="bt">' + I("ck") + "অন্তর্ভুক্ত</span><h5>" + b[1] + '</h5><div class="bp">বান্ডেল কেনার সাথে অন্তর্ভুক্ত</div></div></div>';
-    }) + "</div>" : "") + '</section><section><h2>এক নজরে</h2><div class="cds">' + M(c.st, function(x) {
-      return "<div><b>" + x[0] + "</b><span>" + x[1] + "</span></div>";
-    }) + "</div></section><section><h2>কারিকুলাম</h2>" + acc(c.md, 1) + '</section><section><h2>কারা এই কোর্সটি করবে?</h2><div class="in"><ul class="ck">' + M(c.who, function(x) {
-      return "<li><i>" + I("ck") + "</i>" + x + "</li>";
-    }) + '</ul></div></section>' + (c.tc ? '<section><h2>আমাদের শিক্ষক</h2><div class="cdt"><i>' + (c.tav ? '<img src="' + c.tav + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : c.tc[0]) + "</i><div><b>" + c.tc[1] + "</b><span>" + c.tc[2] + '</span></div><a href="#teachers">সবাইকে দেখুন</a></div></section>' : "") + '<section><h2>সাধারণ প্রশ্ন</h2>' + acc(c.faq.map(function(q) {
-      return [q[0], "", 0, q[1]];
-    })) + '</section><section><h2>আরও কোর্স</h2><div class="cg">' + M(OR.filter(function(k) {
-      return k !== id;
-    }), card) + '</div></section><section class="h-end"><div><h2>' + P(c.price) + '</h2></div><button id="buy2" type="button" class="hb p" data-buy="' + id + '"' + ">কোর্সটি কিনুন</button></section></div></div>";
+    let c = CD[id], owned = isOwned(id), btnLabel = owned ? "ক্লাস শুরু করুন" : "কোর্সটি কিনুন", btnIc = owned ? "ck" : "rt";
+    let st = c.rate ? '<em class="stars" aria-label="5 star rating">' + I("st").repeat(5).replace(/<svg>/g, '<svg class="fi">') + "</em><b>" + (c.rtxt || "৪.৯ (১২০)") + "</b>" : '<b style="margin:0">নতুন কোর্স</b>';
+    let hasAb = c.ab.length > 0, abLong = c.ab.join(" ").length > 260, hasAboutSec = hasAb || c.rate || c.bn;
+    let others = OR.filter(function(k) { return k !== id; });
+    return '<nav class="h-bc" aria-label="Breadcrumb"><a href="#home">হোম</a><span>/</span><a href="#courses">কোর্সসমূহ</a><span>/</span><a href="#course-' + id + '" aria-current="page">' + c.sh + '</a></nav><div class="lay"><aside class="side"><div class="card">' + ban(c, 1) + pr(c) + '<div class="cat">' + c.cat + '</div><h1 class="ttl">' + c.title + '</h1><div class="star">' + st + '</div><button id="buy" type="button" class="rb f" data-buy="' + id + '"' + "><i>" + I(btnIc) + '</i>' + btnLabel + '</button></div></aside><div class="main">'
+      + (c.inc.length ? '<section><div class="in"><h4>কোর্সে যা যা থাকছে</h4><ul class="ck">' + M(c.inc, function(x) { return "<li><i>" + I("ck") + "</i>" + x + "</li>"; }) + "</ul></div></section>" : "")
+      + (hasAboutSec ? '<section><h2>কোর্স সম্পর্কে</h2>' + (c.rate ? '<div class="rt"><a href="#routine">ক্লাস রুটিন</a></div>' : "") + (hasAb ? '<div class="txt' + (abLong ? '' : ' o') + '" id="tx">' + M(c.ab, function(x) { return "<p>" + x + "</p>"; }) + '</div>' + (abLong ? '<button class="sm" id="sm">আরও দেখুন</button>' : '') : "") + (c.bn ? '<div id="bundle"><div class="bh">এই বান্ডেলে যেসব কোর্স রয়েছে</div><p class="bs">নিচের সব কোর্স এই বান্ডেল কেনার সাথে পাবেন</p><div class="cnt">' + I("ly") + bn(c.bn.length) + "টি কোর্স</div>" + M(c.bn, function(b, i) {
+        return '<div class="bi"><div class="th" style="background:' + b[2] + '"><em>' + bn(i + 1) + "</em>" + b[0] + '</div><div><span class="bt">' + I("ck") + "অন্তর্ভুক্ত</span><h5>" + b[1] + '</h5><div class="bp">বান্ডেল কেনার সাথে অন্তর্ভুক্ত</div></div></div>';
+      }) + "</div>" : "") + '</section>' : "")
+      + (c.st.length ? '<section><h2>এক নজরে</h2><div class="cds">' + M(c.st, function(x) { return "<div><b>" + x[0] + "</b><span>" + x[1] + "</span></div>"; }) + "</div></section>" : "")
+      + (c.md.length ? '<section><h2>কারিকুলাম</h2>' + acc(c.md, 1) + '</section>' : "")
+      + (c.who.length ? '<section><h2>কারা এই কোর্সটি করবে?</h2><div class="in"><ul class="ck">' + M(c.who, function(x) { return "<li><i>" + I("ck") + "</i>" + x + "</li>"; }) + '</ul></div></section>' : "")
+      + (c.tc ? '<section><h2>আমাদের শিক্ষক</h2><div class="cdt"><i>' + (c.tav ? '<img src="' + c.tav + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : c.tc[0]) + "</i><div><b>" + c.tc[1] + "</b><span>" + c.tc[2] + '</span></div><a href="#teachers">সবাইকে দেখুন</a></div></section>' : "")
+      + (c.faq.length ? '<section><h2>সাধারণ প্রশ্ন</h2>' + acc(c.faq.map(function(q) { return [q[0], "", 0, q[1]]; })) + '</section>' : "")
+      + (others.length ? '<section><h2>আরও কোর্স</h2><div class="cg">' + M(others, card) + '</div></section>' : "")
+      + '<section class="h-end"><div><h2>' + P(c.price) + '</h2></div><button id="buy2" type="button" class="hb p" data-buy="' + id + '"' + ">" + btnLabel + '</button></section></div></div>';
   }
   function listBody() {
     let s = window.SMC_BT || "", arr = OR.filter(function(id) {
@@ -2512,9 +2421,10 @@ bkRoute();
     if (id) {
       let c = CD[id];
       document.title = c.title + " – Shafik Math Care";
-      document.getElementById("cdo").textContent = P(c.old);
+      document.getElementById("cdo").textContent = c.old > c.price ? P(c.old) : "";
       document.getElementById("cdp").textContent = P(c.price);
-      document.getElementById("cdbb").dataset.buy = id;
+      let cdbb = document.getElementById("cdbb");
+      if (cdbb) { cdbb.dataset.buy = id; cdbb.textContent = isOwned(id) ? "ক্লাস শুরু করুন" : "কোর্সটি কিনুন"; }
       bar.hidden = false;
     } else {
       document.title = T0;
@@ -2532,6 +2442,10 @@ bkRoute();
     e.preventDefault();
     e.stopImmediatePropagation(); /* a buy click must not also open the course detail */
     let id = b.getAttribute("data-buy"), c = CD[id];
+    if (isOwned(id) && typeof pfOpen === "function") {
+      pfOpen("cr");
+      return;
+    }
     if (window.SMC_BUY_COURSE && c) {
       window.SMC_BUY_COURSE({ id: id, title: c.title, price: c.price, old_price: c.old });
       return;
@@ -2576,6 +2490,8 @@ bkRoute();
   });
   window.renderHome = renderHome;
   window.SMC_COURSES = { CD: CD, OR: OR, BUY: BUY, card: card, setCourses: setCourses, raw: function(id) { return RAW[id]; }, fail: loadFailed, refresh: function() {
+    let hc = $("#hc");
+    if (hc && OR.length) hc.innerHTML = OR.slice(0, 4).map(card).join("");
     last = null;
     render();
   } };
@@ -2599,7 +2515,7 @@ bkRoute();
   }, P = function(n) {
     return "৳" + bn(n);
   }, off = function(b) {
-    return Math.round((b.o - b.p) / b.o * 100);
+    return (b.o > b.p && b.p > 0) ? Math.round((b.o - b.p) / b.o * 100) : 0;
   };
   function goBook(id) {
     let h = "#book-" + id;
@@ -2635,7 +2551,7 @@ bkRoute();
     return n;
   }
   function front(b) {
-    return bkCover(b) + (b.st === "soon" ? '<span class="bk-bd soon">আসন্ন</span>' : b.tag ? '<span class="bk-bd">' + b.tag + "</span>" : "");
+    return bkCover(b) + (b.st === "soon" ? '<span class="bk-bd soon">আসন্ন</span>' : b.stk === 0 ? '<span class="bk-bd soon">স্টক শেষ</span>' : b.tag ? '<span class="bk-bd">' + b.tag + "</span>" : "");
   }
  /* step43: pictures of a book = front cover + the extra ones the admin uploaded (nothing generated) */
   function bkPics(b) {
@@ -2662,12 +2578,28 @@ bkRoute();
     return '<div class="bk-mini' + (c ? " " + c : "") + '" style="--a:' + b.a + ";--b:" + b.b + '">' + (b.cv ? '<img src="' + esc(b.cv) + '" alt="" loading="lazy">' : "<em>" + b.sym + "</em>") + "</div>";
   }
   function pdp(b) {
-    let soon = b.st === "soon", rel = BOOKS.filter(function(x) {
+    let soon = b.st === "soon", oos = !soon && b.stk === 0, rel = BOOKS.filter(function(x) {
       return x.id !== b.id && x.st === "pub";
     }).slice(0, 4);
-    return '<nav class="h-bc" aria-label="Breadcrumb"><a href="#home">হোম</a><span>/</span><a href="#books">বইসমূহ</a><span>/</span><a href="#book-' + b.id + '" aria-current="page">' + esc(b.t) + '</a></nav><div class="pd"><div class="pg"><div class="pg-m" id="pg-m">' + front(b) + '</div><div class="pg-t">' + bkThumbs(b) + '</div></div><div class="pi"><div class="pc">' + esc(b.cat) + " · " + esc(b.au) + '</div><h1 class="pt">' + esc(b.t) + '<small class="bk-sub">' + esc(b.s) + "</small></h1>" + (soon ? '<p class="bk-pr"><span class="bk-ss">শীঘ্রই আসছে</span></p>' : (b.rt > 0 ? '<div class="bk-rt" style="font-size:0.9375rem">★ ' + bn(b.rt) + " <span>(" + bn(b.rv) + ' রিভিউ)</span></div>' : "") + '<div class="pp"><b>' + P(b.p) + "</b><s>" + P(b.o) + "</s><em>" + bn(off(b)) + '% ছাড়</em></div><div style="color:#0e8a43;font-size:0.875rem">আপনি সাশ্রয় করছেন ' + P(b.o - b.p) + "</div>") + "<p>" + esc(b.d) + "</p>" + (soon ? '<div class="pbt"><button type="button" class="rb f" data-pa="notify"><i>' + I("ar") + "</i><span>প্রকাশ হলে জানাও</span></button></div>" : '<div class="pr2"><span class="bk-lbl" style="margin:0">কয়টি কপি?</span><div class="bk-q"><button type="button" data-q="-" aria-label="কমাও">−</button><b id="pq">১</b><button type="button" data-q="+" aria-label="বাড়াও">+</button></div></div><div class="pbt"><button type="button" class="rb f o" data-pa="cart"><i>' + I("cart-i") + '</i><span>কার্টে যোগ করুন</span></button><button type="button" class="rb f" data-pa="buy"><i>' + I("rt") + "</i><span>এখনই কিনুন</span></button></div>") + '<div class="ptr"><div>' + I("pin") + "সারা দেশে হোম ডেলিভারি</div><div>" + I("ck2") + "ক্যাশ অন ডেলিভারি</div><div>" + I("ph") + 'bKash / Nagad / Rocket পেমেন্ট</div></div><div class="cda"><details open><summary><span>বইয়ের বিশেষত্ব</span></summary><ul>' + b.f.map(function(x) {
+    let pct = off(b);
+    let priceHtml = soon
+      ? '<p class="bk-pr"><span class="bk-ss">শীঘ্রই আসছে</span></p>'
+      : (b.rt > 0 ? '<div class="bk-rt" style="font-size:0.9375rem">★ ' + bn(b.rt) + " <span>(" + bn(b.rv) + ' রিভিউ)</span></div>' : "")
+        + '<div class="pp"><b>' + P(b.p) + "</b>" + (pct > 0 ? "<s>" + P(b.o) + "</s><em>" + bn(pct) + "% ছাড়</em>" : "") + "</div>"
+        + (pct > 0 ? '<div style="color:#0e8a43;font-size:0.875rem">আপনি সাশ্রয় করছেন ' + P(b.o - b.p) + "</div>" : "");
+    let actionHtml = soon
+      ? '<div class="pbt"><button type="button" class="rb f" data-pa="notify"><i>' + I("ar") + "</i><span>প্রকাশ হলে জানাও</span></button></div>"
+      : oos
+        ? '<div class="pbt"><button type="button" class="rb f o" disabled><span>স্টক শেষ — আপাতত পাওয়া যাচ্ছে না</span></button></div>'
+        : '<div class="pr2"><span class="bk-lbl" style="margin:0">কয়টি কপি?</span><div class="bk-q"><button type="button" data-q="-" aria-label="কমাও">−</button><b id="pq">১</b><button type="button" data-q="+" aria-label="বাড়াও">+</button></div></div><div class="pbt"><button type="button" class="rb f o" data-pa="cart"><i>' + I("cart-i") + '</i><span>কার্টে যোগ করুন</span></button><button type="button" class="rb f" data-pa="buy"><i>' + I("rt") + "</i><span>এখনই কিনুন</span></button></div>";
+    let specs = [];
+    if (b.au) specs.push(["লেখক", esc(b.au)]);
+    if (b.cat) specs.push(["শ্রেণি / লেভেল", esc(b.cat)]);
+    if (b.pg > 0) specs.push(["পৃষ্ঠা", "প্রায় " + bn(b.pg)]);
+    specs.push(["ভাষা", "বাংলা"], ["প্রকাশনী", "Shafik Math Care"]);
+    return '<nav class="h-bc" aria-label="Breadcrumb"><a href="#home">হোম</a><span>/</span><a href="#books">বইসমূহ</a><span>/</span><a href="#book-' + b.id + '" aria-current="page">' + esc(b.t) + '</a></nav><div class="pd"><div class="pg"><div class="pg-m" id="pg-m">' + front(b) + '</div><div class="pg-t">' + bkThumbs(b) + '</div></div><div class="pi"><div class="pc">' + esc(b.cat) + (b.au ? " · " + esc(b.au) : "") + '</div><h1 class="pt">' + esc(b.t) + '<small class="bk-sub">' + esc(b.s) + "</small></h1>" + priceHtml + (b.d ? "<p>" + esc(b.d) + "</p>" : "") + actionHtml + '<div class="ptr"><div>' + I("pin") + "সারা দেশে হোম ডেলিভারি</div><div>" + I("ck2") + "ক্যাশ অন ডেলিভারি</div><div>" + I("ph") + 'bKash / Nagad / Rocket পেমেন্ট</div></div><div class="cda">' + (b.f.length ? '<details open><summary><span>বইয়ের বিশেষত্ব</span></summary><ul>' + b.f.map(function(x) {
       return "<li>" + I("ck") + esc(x) + "</li>";
-    }).join("") + '</ul></details><details><summary><span>বিস্তারিত তথ্য</span></summary><div style="padding:0 1.125rem 1rem">' + rows([["লেখক", esc(b.au)], ["শ্রেণি / লেভেল", esc(b.cat)], ["পৃষ্ঠা", "প্রায় " + bn(b.pg)], ["ভাষা", "বাংলা"], ["প্রকাশনী", "Shafik Math Care"]]) + "</div></details><details><summary><span>ডেলিভারি ও পেমেন্ট</span></summary><p>" + (function(){ let sp = ckShip(); return "ঢাকার ভেতরে ডেলিভারি চার্জ ৳" + bn(sp.inside) + ", ঢাকার বাইরে ৳" + bn(sp.outside) + "। পেমেন্ট করা যাবে ক্যাশ অন ডেলিভারিতে অথবা bKash / Nagad / Rocket-এ (Send Money)।"; })() + "</p></details></div></div></div>" + (rel.length ? '<section class="prl"><h2>আরও বই</h2><div class="bk-g">' + rel.map(bkCard).join("") + "</div></section>" : "");
+    }).join("") + "</ul></details>" : "") + '<details><summary><span>বিস্তারিত তথ্য</span></summary><div style="padding:0 1.125rem 1rem">' + rows(specs) + '</div></details><details><summary><span>ডেলিভারি ও পেমেন্ট</span></summary><p>' + (function(){ let sp = ckShip(); return "ঢাকার ভেতরে ডেলিভারি চার্জ ৳" + bn(sp.inside) + ", ঢাকার বাইরে ৳" + bn(sp.outside) + "। পেমেন্ট করা যাবে ক্যাশ অন ডেলিভারিতে অথবা bKash / Nagad / Rocket-এ (Send Money)।"; })() + "</p></details></div></div></div>" + (rel.length ? '<section class="prl"><h2>আরও বই</h2><div class="bk-g">' + rel.map(bkCard).join("") + "</div></section>" : "");
   }
   let last = null;
   function pdpRoute() {
@@ -2680,7 +2612,7 @@ bkRoute();
       if (last !== b.id) {
         last = b.id;
         el.innerHTML = pdp(b);
-        if (b.st === "soon") bar.hidden = true;
+        if (b.st === "soon" || b.stk === 0) bar.hidden = true;
         else {
           bar.hidden = false;
           document.getElementById("pdo").textContent = b.o > b.p ? P(b.o) : "";
@@ -2705,7 +2637,7 @@ bkRoute();
     return Object.keys(CART).map(function(k) {
       return [BK(k), CART[k]];
     }).filter(function(x) {
-      return x[0] && x[1] > 0;
+      return x[0] && x[1] > 0 && x[0].stk !== 0;
     });
   }
   function cartUI() {
@@ -2741,11 +2673,11 @@ bkRoute();
       shb.onclick = function(e) {
         let x = e.target.closest("[data-c]");
         if (!x) return;
-        let id = x.closest("[data-id]").dataset.id, a = x.dataset.c;
+        let id = x.closest("[data-id]").dataset.id, a = x.dataset.c, b = BK(id), maxQ = b && b.stk != null ? Math.min(10, Math.max(1, b.stk)) : 10;
         if (a === "x") delete CART[id];
         else if (a === "+") {
-          if (CART[id] < 10) CART[id]++;
-          else toast("একসাথে সর্বোচ্চ ১০টি");
+          if (CART[id] < maxQ) CART[id]++;
+          else toast(b && b.stk != null && b.stk < 10 ? "স্টকে মাত্র " + bn(b.stk) + "টি আছে" : "একসাথে সর্বোচ্চ ১০টি");
         } else CART[id] = Math.max(0, CART[id] - 1);
         cartUI();
         openCart();
@@ -2769,7 +2701,8 @@ bkRoute();
   function act(e) {
     let a = e.target.closest("[data-act]");
     if (a) {
-      a.dataset.act === "buy" ? goBook(a.dataset.id) : bkNotify(a.dataset.id);
+      if (a.dataset.act === "buy") goBook(a.dataset.id);
+      else if (a.dataset.act === "notify") bkNotify(a.dataset.id);
       return;
     }
     let o = e.target.closest("[data-open]");
@@ -2791,16 +2724,22 @@ bkRoute();
     }
     let q = t.closest("[data-q]");
     if (q) {
+      let maxQ = b && b.stk != null ? Math.min(10, Math.max(1, b.stk)) : 10;
       let n = n2(document.getElementById("pq").textContent) || 1;
-      n = q.dataset.q === "+" ? Math.min(10, n + 1) : Math.max(1, n - 1);
+      n = q.dataset.q === "+" ? Math.min(maxQ, n + 1) : Math.max(1, n - 1);
       document.getElementById("pq").textContent = bn(n);
       return;
     }
     let pa = t.closest("[data-pa]");
     if (pa && b) {
-      let n2q = n2(document.getElementById("pq") ? document.getElementById("pq").textContent : 1) || 1;
+      if ((pa.dataset.pa === "cart" || pa.dataset.pa === "buy") && b.stk === 0) {
+        toast("এই বইটি আপাতত স্টকে নেই");
+        return;
+      }
+      let maxQ = b.stk != null ? Math.min(10, Math.max(1, b.stk)) : 10;
+      let n2q = Math.min(maxQ, n2(document.getElementById("pq") ? document.getElementById("pq").textContent : 1) || 1);
       if (pa.dataset.pa === "cart") {
-        CART[id] = Math.min(10, (CART[id] || 0) + n2q);
+        CART[id] = Math.min(maxQ, (CART[id] || 0) + n2q);
         cartUI();
         toast("কার্টে যোগ হয়েছে");
         return;
@@ -2830,7 +2769,7 @@ bkRoute();
 /* Motion v3: ripple, cursor glow, tap flash */
 (function() {
   let rm = matchMedia("(prefers-reduced-motion:reduce)").matches;
-  let BTN = ".rb,.hb,.pf-b,.bk-b,.gb,.cir,.fab,.apb,.au-g,.cin button,.bk-chips button,.co-fl button,.bk-tabs button,.sub a,.pg-t button";
+  let BTN = ".rb,.hb,.pf-b,.bk-b,.gb,.cir,.fab,.apb,.au-g,.bk-chips button,.co-fl button,.bk-tabs button,.sub a,.pg-t button";
   let CARD = ".cc,.bk-c,.co-cd,.cx-cd,.bi,#home .h-why div,#home .h-tc div,#home .h-st li,#home .h-cat a,.ds-card";
   document.addEventListener("pointerdown", function(e) {
     if (e.button > 0 || !e.target.closest) return;
@@ -3368,8 +3307,6 @@ window.rows = rows;
 window.ptx = ptx;
 window.showInfo = showInfo;
 window.go = go;
-window.say = say;
-window.qrBuild = qrBuild;
 window.auEn = auEn;
 window.auPhone = auPhone;
 window.auMail = auMail;
@@ -3397,7 +3334,6 @@ window.bkRender = bkRender;
 window.rtBuild = rtBuild;
 if (typeof hd !== 'undefined') window.hd = hd;
 if (typeof items !== 'undefined') window.items = items;
-if (typeof qa !== 'undefined') window.qa = qa;
 if (typeof AU_T !== 'undefined') window.AU_T = AU_T;
 if (typeof PG !== 'undefined') window.PG = PG;
 if (typeof PUB !== 'undefined') window.PUB = PUB;

@@ -209,8 +209,13 @@ function isPlaceholderNumber(val) {
 }
 
 function getMethodNumber(methodName) {
-  const val = String((gatewayConfig?.numbers?.[methodName]) || '').trim().slice(0, 40);
+  const nums = gatewayConfig?.numbers || {};
+  const val = String(nums[methodName] ?? nums[String(methodName || '').toLowerCase()] ?? '').trim().slice(0, 40);
   return isPlaceholderNumber(val) ? '' : val;
+}
+
+function getAvailableMethods() {
+  return Object.keys(METHODS).filter((k) => gatewayConfig?.enabled?.[k] !== false && !!getMethodNumber(k));
 }
 
 const groupDigits = (n) => {
@@ -414,7 +419,7 @@ function render(shouldFocus) {
       (isSub ? `<dl><dt>${escapeHtml(tr('dM'))}</dt><dd>${escapeHtml(testResult.m)}</dd><dt>${escapeHtml(tr('dI'))}</dt><dd>${escapeHtml(testResult.trx)}</dd><dt>${escapeHtml(tr('dA'))}</dt><dd>${escapeHtml(formatBdt(amount))}</dd></dl>` : '') +
       `<p class="sp" style="margin-top:12px">${escapeHtml(tr(isSub ? 'dN' : 'dX'))}</p><button type="button" class="cta" id="again">${escapeHtml(tr('again'))}</button></section>`;
   } else if (step === 0) {
-    const enabledKeys = Object.keys(METHODS).filter((k) => gatewayConfig.enabled[k] !== false);
+    const enabledKeys = getAvailableMethods();
     const rows = enabledKeys
       .map((k) => `<button type="button" class="mr" data-m="${escapeHtml(k)}">${renderTile(k)}<span><b>${escapeHtml(k)}</b><small>${escapeHtml(tr('sendMoney'))}</small></span>${ICON_CHEVRON}</button>`)
       .join('');
@@ -422,29 +427,39 @@ function render(shouldFocus) {
       (enabledKeys.length ? `<div class="lst">${rows}</div>` : `<p class="none">${escapeHtml(tr('noM'))}</p>`) +
       `<button type="button" class="cancel" id="cn">${escapeHtml(tr('cancel'))}</button></div></div>`;
   } else {
-    const meta = METHODS[activeMethod];
-    const numVal = getMethodNumber(activeMethod);
-    const vars = { m: activeMethod, u: meta.ussd || '', a: formatBdt(amount), fx: fxRate };
-    const stepsHtml = COPY[lang].sw
-      .map((item, idx, arr) => `<li${idx === arr.length - 1 ? ' class="nt"' : ''}>${fmt(item, vars)}</li>`)
-      .join('');
-    const switcher = `<div class="sw" role="tablist">${Object.keys(METHODS)
-      .filter((k) => gatewayConfig.enabled[k] !== false)
-      .map((k) => `<button type="button" role="tab" aria-selected="${k === activeMethod}" class="${k === activeMethod ? 'on' : ''}" data-sw="${escapeHtml(k)}">${renderTile(k)}<span>${escapeHtml(k)}</span></button>`)
-      .join('')}</div>`;
-    const amountRow = `<div class="cr"><div><small>${escapeHtml(tr('amount'))}</small><b>${escapeHtml(formatBdt(amount))}</b></div><button type="button" class="cp" data-cp="${escapeHtml(String(amount))}" data-k="a">${svgIcon(ICON_COPY, 16)}${escapeHtml(tr('copy'))}</button></div>`;
-    markup = switcher +
-      `<div class="dx"><div class="dl"><section class="rc" style="--b:${meta.color}"><div class="tp sum">${renderTile(activeMethod)}<div><b>${escapeHtml(activeMethod)}</b><small>${escapeHtml(tr('sendMoney'))}</small></div><div class="am"><small>${escapeHtml(tr('amount'))}</small><b>${escapeHtml(formatBdt(amount))}</b></div></div>` +
-      `<div class="bt"><div class="cr"><div><small>${escapeHtml(tr('acct'))}</small><b>${numVal ? escapeHtml(groupDigits(numVal)) : escapeHtml(tr('notSet'))}</b></div>` +
-      (numVal ? `<button type="button" class="cp" data-cp="${escapeHtml(numVal)}" data-k="n">${svgIcon(ICON_COPY, 16)}${escapeHtml(tr('copy'))}</button>` : '') +
-      `</div>${amountRow}</div></section></div><div class="dr">` +
-      `<section class="card"><h2>${escapeHtml(tr('how'))}</h2><ol class="tl">${stepsHtml}</ol></section>` +
-      `<section class="card"><label class="lb" for="wmt">${escapeHtml(tr('trxH'))}</label>` +
-      `<div class="pw"><input id="wmt" class="in" placeholder="${escapeHtml(tr('trxP'))}" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" aria-describedby="wmte" aria-invalid="false"${numVal ? '' : ' disabled'}>` +
-      (navigator.clipboard?.readText ? `<button class="ps" id="ps" type="button">${escapeHtml(tr('paste'))}</button>` : '') +
-      `</div><p class="ie" id="wmte" role="alert"></p><div class="sp nb">${svgIcon(ICON_SHIELD, 18)}<p>${escapeHtml(tr('note'))}</p></div>` +
-      `<button type="button" class="cta" id="vb"${numVal ? '' : ' disabled'}>${svgIcon(ICON_CHECK, 20)}${escapeHtml(tr('submit'))}</button></section>` +
-      `<button type="button" class="cancel" id="cn">${escapeHtml(tr('cancel'))}</button></div></div>`;
+    const enabledKeys = getAvailableMethods();
+    if (!enabledKeys.length) {
+      markup = `<section class="card res"><p class="none">${escapeHtml(tr('noM'))}</p><button type="button" class="cancel" id="cn">${escapeHtml(tr('cancel'))}</button></section>`;
+    } else {
+      if (enabledKeys.indexOf(activeMethod) < 0) activeMethod = enabledKeys[0];
+      rootStyle.setProperty('--ac', METHODS[activeMethod].color);
+      rootStyle.setProperty('--on', '#ffffff');
+      byId('ttl').textContent = tr('payWith', { m: activeMethod });
+      const meta = METHODS[activeMethod];
+      const numVal = getMethodNumber(activeMethod);
+      const vars = { m: activeMethod, u: meta.ussd || '', a: formatBdt(amount), fx: fxRate };
+      const stepsHtml = COPY[lang].sw
+        .map((item, idx, arr) => `<li${idx === arr.length - 1 ? ' class="nt"' : ''}>${fmt(item, vars)}</li>`)
+        .join('');
+      const switcher = enabledKeys.length > 1
+        ? `<div class="sw" role="tablist">${enabledKeys
+          .map((k) => `<button type="button" role="tab" aria-selected="${k === activeMethod}" class="${k === activeMethod ? 'on' : ''}" data-sw="${escapeHtml(k)}">${renderTile(k)}<span>${escapeHtml(k)}</span></button>`)
+          .join('')}</div>`
+        : '';
+      const amountRow = `<div class="cr"><div><small>${escapeHtml(tr('amount'))}</small><b>${escapeHtml(formatBdt(amount))}</b></div><button type="button" class="cp" data-cp="${escapeHtml(String(amount))}" data-k="a">${svgIcon(ICON_COPY, 16)}${escapeHtml(tr('copy'))}</button></div>`;
+      markup = switcher +
+        `<div class="dx"><div class="dl"><section class="rc" style="--b:${meta.color}"><div class="tp sum">${renderTile(activeMethod)}<div><b>${escapeHtml(activeMethod)}</b><small>${escapeHtml(tr('sendMoney'))}</small></div><div class="am"><small>${escapeHtml(tr('amount'))}</small><b>${escapeHtml(formatBdt(amount))}</b></div></div>` +
+        `<div class="bt"><div class="cr"><div><small>${escapeHtml(tr('acct'))}</small><b>${numVal ? escapeHtml(groupDigits(numVal)) : escapeHtml(tr('notSet'))}</b></div>` +
+        (numVal ? `<button type="button" class="cp" data-cp="${escapeHtml(numVal)}" data-k="n">${svgIcon(ICON_COPY, 16)}${escapeHtml(tr('copy'))}</button>` : '') +
+        `</div>${amountRow}</div></section></div><div class="dr">` +
+        `<section class="card"><h2>${escapeHtml(tr('how'))}</h2><ol class="tl">${stepsHtml}</ol></section>` +
+        `<section class="card"><label class="lb" for="wmt">${escapeHtml(tr('trxH'))}</label>` +
+        `<div class="pw"><input id="wmt" class="in" placeholder="${escapeHtml(tr('trxP'))}" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" aria-describedby="wmte" aria-invalid="false"${numVal ? '' : ' disabled'}>` +
+        (navigator.clipboard?.readText ? `<button class="ps" id="ps" type="button"${numVal ? '' : ' disabled'}>${escapeHtml(tr('paste'))}</button>` : '') +
+        `</div><p class="ie" id="wmte" role="alert"></p><div class="sp nb">${svgIcon(ICON_SHIELD, 18)}<p>${escapeHtml(tr('note'))}</p></div>` +
+        `<button type="button" class="cta" id="vb"${numVal ? '' : ' disabled'}>${svgIcon(ICON_CHECK, 20)}${escapeHtml(tr('submit'))}</button></section>` +
+        `<button type="button" class="cancel" id="cn">${escapeHtml(tr('cancel'))}</button></div></div>`;
+    }
   }
 
   byId('root').innerHTML = markup;

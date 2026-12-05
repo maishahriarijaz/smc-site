@@ -1939,11 +1939,11 @@ export function initWorkspaceModule() {
         });
       }
 
- /* MODULE 9: COUPONS, ANNOUNCEMENTS & SUPPORT CHAT */
+      /* MODULE 9: COUPONS & ANNOUNCEMENTS */
       function renderMarketing() {
         let html = ''
           + '<div class="pg-hd">'
-          + '  <div><h2>কুপন, নোটিশ ও সাপোর্ট চ্যাটবট</h2><p>চেকআউট ডিসকাউন্ট কুপন, স্টুডেন্ট ড্যাশবোর্ড নোটিশ এবং ফ্লোটিং চ্যাটবট উত্তর কাস্টমাইজ করুন।</p></div>'
+          + '  <div><h2>কুপন ও ড্যাশবোর্ড নোটিশ</h2><p>চেকআউট ডিসকাউন্ট কুপন ও স্টুডেন্ট ড্যাশবোর্ডের নোটিশ পরিচালনা করুন।</p></div>'
           + '</div>'
 
           + '<div class="grid-2">'
@@ -1984,29 +1984,7 @@ export function initWorkspaceModule() {
           }).join('')
           + '    </div>'
           + '  </section>'
-          + '</div>'
-
-          + '<section class="g-card">'
-          + '  <div class="g-card-h"><h3><svg><use href="#i-chat"/></svg>ওয়েবসাইট সাপোর্ট চ্যাটবট কুইক-রিপ্লাই (Q&A)</h3><button type="button" class="abtn sm" data-act="new-qa"><svg><use href="#i-plus"/></svg>নতুন প্রশ্ন-উত্তর</button></div>'
-          + '  <div class="grid-cards">'
-          + ctx.DB.chatQA.map(function (item, idx) {
-            return '<div style="padding:16px;border-radius:20px;border:1px solid var(--ln);background:rgba(24,20,32,.025);display:flex;flex-direction:column;gap:8px">'
-              + '<b style="color:var(--ac)">প্রশ্ন: ' + esc(item.q) + '</b>'
-              + '<p style="margin:0;color:#3b3946;font-size:14px;flex:1">' + esc(item.a) + '</p>'
-              + '<div style="display:flex;gap:8px;margin-top:6px">'
-              + '  <button type="button" class="abtn sm" data-act="edit-qa" data-idx="' + idx + '"><svg><use href="#i-edit"/></svg>এডিট</button>'
-              + '  <button type="button" class="abtn sm del" data-act="del-qa" data-idx="' + idx + '"><svg><use href="#i-trash"/></svg>মুছুন</button>'
-              + '</div>'
-              + '</div>';
-          }).join('')
-          + '  </div>'
-          + '  <div style="display:grid;gap:10px;margin-top:14px;padding-top:14px;border-top:1px dashed var(--ln)">'
-          + '    <b style="font-size:14px">চ্যাট খোলার প্রথম মেসেজ ও ফলব্যাক উত্তর (v17.2)</b>'
-          + '    <label class="fld"><span>ওয়েলকাম মেসেজ — চ্যাট খুললেই যেটা দেখায়</span><textarea id="chat-welcome" rows="2" placeholder="স্বাগত বার্তা লিখুন">' + esc((ctx.DB.chatMeta || {}).welcome || '') + '</textarea></label>'
-          + '    <label class="fld"><span>অপরিচিত প্রশ্নের ফলব্যাক উত্তর</span><textarea id="chat-fallback" rows="2" placeholder="উত্তর লিখুন">' + esc((ctx.DB.chatMeta || {}).fallback || '') + '</textarea></label>'
-          + '    <button type="button" class="abtn sm" data-act="save-chat-meta" style="align-self:start"><svg><use href="#i-check"/></svg>সেভ করুন</button>'
-          + '  </div>'
-          + '</section>';
+          + '</div>';
 
         return html;
       }
@@ -2015,7 +1993,11 @@ export function initWorkspaceModule() {
       function renderSettings() {
         let s = ctx.DB.site;
         let g = ctx.SMCGW.data || ctx.SMCGW.def();
-        function gn(k) { return String((g.numbers || {})[k] || ''); }
+        function gn(k) {
+          let nums = g.numbers || {};
+          let cap = k === 'bkash' ? 'bKash' : k === 'nagad' ? 'Nagad' : k === 'rocket' ? 'Rocket' : k;
+          return String(nums[k] || nums[cap] || '');
+        }
         let html = ''
           + '<div class="pg-hd">'
           + '  <div><h2>ওয়েবসাইট সেটিংস</h2><p>হোমপেজ হিরো সেকশন, যোগাযোগের নম্বর, সোশ্যাল লিংক ও ডেলিভারি চার্জ কাস্টমাইজ করুন।</p></div>'
@@ -2828,32 +2810,6 @@ export function initWorkspaceModule() {
         else if (act === 'del-notice' && ctx.SMCL.on) { ctx.SMCL.delNotice(idx); }
         else if (act === 'del-notice') {
           ctx.DB.announcements.splice(idx, 1); ctx.saveDB(); renderMain(); savedToast('নোটিশ মুছে ফেলা হয়েছে');
-        }
-        else if (act === 'new-qa' || act === 'edit-qa') {
-          let qItem = act === 'edit-qa' ? ctx.DB.chatQA[idx] : { q: '', a: '' };
-          openModal(act === 'edit-qa' ? 'চ্যাটবট Q&A এডিট' : 'নতুন চ্যাটবট Q&A', ''
-            + '<form id="f-qa">'
-            + '<label class="fld"><span>বাটনের প্রশ্ন</span><input name="q" required value="' + esc(qItem.q) + '"></label>'
-            + '<label class="fld"><span>স্বয়ংক্রিয় উত্তর</span><textarea name="a" required>' + esc(qItem.a) + '</textarea></label>'
-            + '<button type="submit" class="rb f"><svg><use href="#i-check"/></svg><span>সেভ করুন</span></button>'
-            + '</form>', function (box) {
-              $('#f-qa', box).onsubmit = function (ev) {
-                ev.preventDefault();
-                let f = ev.target;
-                let obj = { q: f.q.value.trim(), a: f.a.value.trim() };
-                if (!obj.q || !obj.a) return toast('প্রশ্ন ও উত্তর লিখুন');
-                if (act === 'edit-qa') ctx.DB.chatQA[idx] = obj;
-                else ctx.DB.chatQA.push(obj);
-                ctx.saveDB(); closeModal(); renderMain(); savedToast('চ্যাটবট Q&A সেভ হয়েছে');
-              };
-            });
-        }
-        else if (act === 'del-qa') {
-          ctx.DB.chatQA.splice(idx, 1); ctx.saveDB(); renderMain(); savedToast('চ্যাটবট প্রশ্ন মুছে ফেলা হয়েছে');
-        }
-        else if (act === 'save-chat-meta') {
-          ctx.DB.chatMeta = { welcome: ($('#chat-welcome') ? $('#chat-welcome').value.trim() : ''), fallback: ($('#chat-fallback') ? $('#chat-fallback').value.trim() : '') };
-          ctx.saveDB(); savedToast('চ্যাটবট ওয়েলকাম ও ফলব্যাক মেসেজ সেভ হয়েছে');
         }
       });
 

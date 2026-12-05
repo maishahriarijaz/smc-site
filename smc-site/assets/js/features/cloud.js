@@ -46,7 +46,7 @@ import { escapeHtml, safeUrl } from '../utils/dom.js?v=40';
     if (!Array.isArray(D.teachers)) return;
     let t = D.teachers, sec = Q("#teachers");
     if (sec) sec.hidden = !t.length;
-    [].forEach.call(document.querySelectorAll('header.hd a[href="#teachers"], footer a[href="#teachers"]'), function(a) {
+    [].forEach.call(document.querySelectorAll('header.hd a[href="#teachers"], aside#dr a[href="#teachers"], footer a[href="#teachers"]'), function(a) {
       a.hidden = !t.length;
     });
  /* PF-A2: render the teacher's uploaded photo (avatar_url) when set; fall back to the letter circle */
@@ -71,7 +71,6 @@ import { escapeHtml, safeUrl } from '../utils/dom.js?v=40';
  /* v17.2: chat texts + the three policy pages are admin-managed now */
   try {
     let _st = (D.settings || {}), _e2 = function (s2) { return String(s2).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); };
-    if (window.SMC_CHAT) { if (_st.chat_welcome) SMC_CHAT.welcome = String(_st.chat_welcome); if (_st.chat_fallback) SMC_CHAT.fallback = String(_st.chat_fallback); }
     ["privacy", "terms", "refund"].forEach(function (k2) {
       let v2 = _st[k2];
       if (v2 && window.SMC_INFO) SMC_INFO[k2] = String(v2).split(/\n+/).filter(Boolean).map(function (p2) { return "<p class='tx2'>" + _e2(p2) + "</p>"; }).join("");
@@ -83,6 +82,7 @@ import { escapeHtml, safeUrl } from '../utils/dom.js?v=40';
         id: S(b.id), t: S(b.title), s: S(b.subtitle), au: S(b.author), cat: S(b.cat), st: b.status === "pub" ? "pub" : "soon",
         p: Number(b.price) || 0, o: Number(b.old_price) || Number(b.price) || 0, pg: Number(b.pages) || 0,
         rt: Number(b.rating) || 0, rv: Number(b.reviews) || 0, tag: E(b.tag),
+        stk: b.stock == null ? null : Math.max(0, Number(b.stock) || 0),
         cv: /^https?:\/\//i.test(S(b.cover)) ? S(b.cover) : "", /* B-01: real cover image from the books table */
         gal: A(b.gallery).map(S).filter(function(u) { return /^https?:\/\//i.test(u); }).slice(0, 4), /* step43: extra pictures */
         a: /^#[0-9a-f]{3,8}$/i.test(S(b.color_a)) ? b.color_a : "#ea3a49", b: /^#[0-9a-f]{3,8}$/i.test(S(b.color_b)) ? b.color_b : "#6e1a2a",
@@ -105,6 +105,9 @@ import { escapeHtml, safeUrl } from '../utils/dom.js?v=40';
     if (!Array.isArray(D.routine)) return;
     let order = [6, 0, 1, 2, 3, 4, 5];
     let rs = D.routine.filter(function(r) { return r.day >= 0 && r.day <= 6; }).sort(function(a, b) { return order.indexOf(a.day) - order.indexOf(b.day); });
+    [].forEach.call(document.querySelectorAll('aside#dr a[href="#routine"]'), function(a) {
+      a.hidden = !rs.length;
+    });
     PF_RT.splice.apply(PF_RT, [0, PF_RT.length].concat(rs.map(function(r) { return [r.day, DAY[r.day], E(r.time), E(r.subject), E(r.kind)]; })));
     todayRow = rs.filter(function(r) { return r.day === (new Date()).getDay() && r.kind !== "বিরতি"; })[0] || null;
     setText(Q("#htx"), todayRow ? S(todayRow.time) + " — " + S(todayRow.subject) : "আজ লাইভ ক্লাস নেই।");
@@ -160,26 +163,23 @@ import { escapeHtml, safeUrl } from '../utils/dom.js?v=40';
     }).join(""));
   }
 
- /* contact, chat answers, search */
+ /* contact, search */
   function contact(D) {
     let C = (D.settings || {}).contact;
-    window.renderContact(C || {}, (D.settings || {}).payment);   /* v23: also when nothing is set, so the floating button / footer headings hide themselves */ /* footer, About rows, social, app and chat links: one renderer */
-  }
-  function chat(D) {
-    Object.keys(qa).forEach(function(k) { delete qa[k]; }); /* the server list replaces whatever was there */
-    A((D.settings || {}).chat_qa).forEach(function(p) { if (p && p[0]) qa[S(p[0])] = T(p[1]); });
-    if (window.qrBuild) window.qrBuild();
+    window.renderContact(C || {}, (D.settings || {}).payment);   /* v23: also when nothing is set, so the floating button / footer headings hide themselves */ /* footer, About rows, social and app links: one renderer */
   }
   function search(D) {
     let api = window.SMC_COURSES, it = [];
     if (!api || !window.items) return;
     api.OR.forEach(function(id) {
       let c = api.CD[id];
-      it.push([c.title, P(c.price), /^HSC/.test(c.chips[0] || "") ? "mi-cap" : "mi-sigma", "c"]);
-      (c.bn || []).forEach(function(b) { it.push([b[1], "Bundle", "mi-calc", "b"]); });
+      it.push([c.title, P(c.price), /^HSC/.test(c.chips[0] || "") ? "mi-cap" : "mi-sigma", "cr:" + id]);
+      (c.bn || []).forEach(function(b) { it.push([b[1], "Bundle", "mi-calc", "cr:" + id]); });
     });
     BOOKS.filter(function(b) { return b.st === "pub"; }).forEach(function(b) { it.push([E(b.t), P(b.p), "mi-book", "bk:" + b.id]); });
-    it.push(["ক্লাস রুটিন", "পেজ", "mi-cal", "routine"], ["বইসমূহ", "পেজ", "mi-books", "books"], ["আমাদের শিক্ষকরা", "পেজ", "mi-board", "teachers"]);
+    if (Array.isArray(D.routine) && D.routine.length) it.push(["ক্লাস রুটিন", "পেজ", "mi-cal", "routine"]);
+    if (BOOKS.length) it.push(["বইসমূহ", "পেজ", "mi-books", "books"]);
+    if (Array.isArray(D.teachers) && D.teachers.length) it.push(["আমাদের শিক্ষকরা", "পেজ", "mi-board", "teachers"]);
     items.splice.apply(items, [0, items.length].concat(it));
   }
 
@@ -197,7 +197,6 @@ import { escapeHtml, safeUrl } from '../utils/dom.js?v=40';
     safe("home", function() { home(D); });
     safe("about", function() { about(D); });
     safe("contact", function() { contact(D); });
-    safe("chat", function() { chat(D); });
     safe("search", function() { search(D); });
     window.SMC_PUBLIC = D;
     document.dispatchEvent(new CustomEvent("smc:public", { detail: D }));

@@ -86,7 +86,10 @@ import { openPrintableInvoice, safeUrl } from '../utils/dom.js?v=40';
   function rpc(n, a) { return api("POST", "/rest/v1/rpc/" + n, a || {}); }
   window.SMC_RPC = rpc;
   window.SMC_RELOAD = function() {
-    return load().then(function() { if (document.body.classList.contains("pf") && window.pfPg !== "pr") window.pfRender(); }).catch(function() {});
+    return load().then(function() {
+      if (document.body.classList.contains("pf") && window.pfPg !== "pr") window.pfRender();
+      try { if (window.SMC_COURSES && window.SMC_COURSES.refresh) window.SMC_COURSES.refresh(); } catch (e) {}
+    }).catch(function() {});
   };
 
  /* sign in: session -> profile -> dashboard data */
@@ -352,24 +355,41 @@ import { openPrintableInvoice, safeUrl } from '../utils/dom.js?v=40';
   });
   wrap("pgOd", function(h) { let i = 0; return h.replace(/data-a='inv'/g, function() { return "data-a='inv' data-i='" + (i++) + "'"; }); });
 
+  function invPayLbl(o) {
+    const f = o.status === "failed";
+    const ps = o.payment_status || (o.status === "success" || o.status === "shipped" ? "paid" : "unpaid");
+    const stTxt = f ? "বাতিল" : o.status === "pending" ? "অপেক্ষমাণ" : o.status === "shipped" ? "পাঠানো হয়েছে" : "কনফার্মড";
+    const payTxt = ps === "paid" ? "পেমেন্ট সম্পন্ন" : ps === "submitted" ? "যাচাই চলছে" : ps === "refunded" ? "রিফান্ডেড" : "অপরিশোধিত";
+    return { stTxt: stTxt, payTxt: payTxt };
+  }
   function invoice(o) {
     const iv = ST().invoice || {};
+    const st = invPayLbl(o);
+    const invRows = [
+      ["অর্ডার আইডি", o.id],
+      ["তারিখ", dt(o.created_at)],
+      ["নাম", window.acct?.name || ""],
+      ["মোবাইল", window.acct?.phone || ""],
+      ["আইটেম", o.item],
+      ["পরিমাণ", "৳" + Number(o.amount || 0).toLocaleString("bn-BD")],
+      ["পেমেন্ট মাধ্যম", o.method || "—"],
+      ["পেমেন্ট অবস্থা", st.payTxt],
+      ["অর্ডার অবস্থা", st.stTxt]
+    ];
     const ok = openPrintableInvoice({
-      title: "Invoice " + o.id,
+      title: "রসিদ " + o.id,
       logoUrl: okUrl(iv.logo),
       heading: iv.name || "Shafik Math Care",
       subtitle: iv.address || "",
-      rows: [
-        ["Invoice / Order", o.id],
-        ["তারিখ", dt(o.created_at)],
-        ["নাম", window.acct?.name || ""],
-        ["মোবাইল", window.acct?.phone || ""],
-        ["আইটেম", o.item],
-        ["পরিমাণ", "৳" + o.amount],
-        ["পেমেন্ট", (o.method || "-") + " · " + o.status]
-      ]
+      rows: invRows
     });
-    if (!ok) toast("পপ-আপ অনুমতি দিন");
+    if (!ok && typeof window.openSheet === "function") {
+      window.openSheet("পেমেন্ট রসিদ — " + o.id, "<div class='sum'>" + invRows.map(function (r) {
+        return "<div><span>" + esc(r[0]) + "</span><b>" + esc(r[1] || "—") + "</b></div>";
+      }).join("") + "</div>");
+    } else if (!ok) {
+      toast("পপ-আপ অনুমতি দিন");
+    }
   }
 
  /* dashboard buttons */
@@ -603,10 +623,11 @@ import { openPrintableInvoice, safeUrl } from '../utils/dom.js?v=40';
 
 /* v17.2: the footer policy links open the real policy sheets - text is managed in Admin → Website Content */
 (function() {
-  let map = [["privacy policy", "privacy"], ["terms", "terms"], ["refund", "refund"]];
+  let map = [["privacy policy", "privacy"], ["গোপনীয়তা", "privacy"], ["terms", "terms"], ["শর্তাবলি", "terms"], ["refund", "refund"], ["রিফান্ড", "refund"]];
   document.querySelectorAll("footer .lg2 a").forEach(function(a) {
-    let t = (a.textContent || "").toLowerCase(), k = "";
-    map.forEach(function(m) { if (t.indexOf(m[0]) > -1) k = m[1]; });
+    let href = a.getAttribute("href") || "", pm = /^#policy-(privacy|terms|refund)$/.exec(href);
+    let t = (a.textContent || "").toLowerCase(), k = pm ? pm[1] : "";
+    if (!k) map.forEach(function(m) { if (t.indexOf(m[0]) > -1) k = m[1]; });
     if (!k) return;
     a.href = "#policy-" + k;
     a.addEventListener("click", function(e) { e.preventDefault(); if (typeof showInfo === "function") showInfo(k); });

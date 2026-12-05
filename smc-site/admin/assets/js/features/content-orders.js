@@ -19,11 +19,6 @@ export function initContentOrdersModule() {
         function contentRows() {
           let C = cx(), out = [];
           CKEYS.forEach(function (k) { if (C[k] != null) out.push({ key: 'pub.' + k, v: C[k] }); });
-          out.push({ key: 'pub.chat_qa', v: (ctx.DB.chatQA || []).map(function (x) { return [str(x.q), str(x.a)]; }) });
-          if (ctx.DB.chatMeta) { /* v17.2 */
-            if (str(ctx.DB.chatMeta.welcome)) out.push({ key: 'pub.chat_welcome', v: str(ctx.DB.chatMeta.welcome) });
-            if (str(ctx.DB.chatMeta.fallback)) out.push({ key: 'pub.chat_fallback', v: str(ctx.DB.chatMeta.fallback) });
-          }
           return out;
         }
         function batchOf(chips) { let n = (chips || [])[0]; return batches.filter(function (b) { return b.name === n; })[0] || null; }
@@ -138,8 +133,6 @@ export function initContentOrdersModule() {
             (r[0] || []).forEach(function (x) { rs[x.key.slice(4)] = x.value; });
             batches = (r[1] || []).map(function (b) { return { id: b.id, name: b.name }; }); let C0 = cx();
             CKEYS.forEach(function (k) { if (rs[k] != null) C0[k] = rs[k]; });
-            if (Array.isArray(rs.chat_qa) && rs.chat_qa.length) ctx.DB.chatQA = rs.chat_qa.map(function (p) { return { q: str(p[0]), a: str(p[1]) }; });
-            if (rs.chat_welcome != null || rs.chat_fallback != null) ctx.DB.chatMeta = { welcome: str(rs.chat_welcome == null ? '' : rs.chat_welcome), fallback: str(rs.chat_fallback == null ? '' : rs.chat_fallback) }; /* v17.2 */
             if ((r[7] || []).length) C0.testimonials = r[7].map(T.testimonials.from); else empty.testimonials = true;
             if ((r[1] || []).length) C0.batches = r[1].map(T.batches.from); else empty.batches = true;
             let H = rs.home, C = rs.contact;
@@ -263,7 +256,7 @@ export function initContentOrdersModule() {
           return hd + '<div style="display:grid;gap:12px">'
             + '<div class="g-card hov" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><b style="font-size:16px">অ্যাবাউট পেজ</b><small style="display:block;color:var(--mu)">' + esc(A.heroTitle || 'এখনো কিছু নেই') + '</small></div><button type="button" class="abtn sm" data-cx="about"><svg><use href="#i-edit"/></svg>এডিট</button></div>'
             + ['offers', 'how', 'why', 'steps', 'home_faq', 'faq_general', 'testimonials', 'batches', 'privacy', 'terms', 'refund'].map(function (k) { return card(k, DEF[k].get().length); }).join('')
-            + '<div class="g-card"><small style="color:var(--mu)">চ্যাটবটের প্রশ্ন-উত্তর “কুপন ও নোটিশ” পেজ থেকে এডিট হয় এবং এখন সার্ভারে সেভ হয়।</small></div></div>';
+            + '</div>';
         };
         X.bind = function () {
           let pg = document.getElementById('adm-pg'); if (!pg) return;
