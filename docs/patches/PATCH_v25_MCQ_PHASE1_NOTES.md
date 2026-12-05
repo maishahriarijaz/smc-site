@@ -20,7 +20,7 @@ current main-site runner keeps working.
 Students still cannot read `mcq_questions` / `mcq_answer_keys`; `start_exam` never returns keys; anon has no EXECUTE on any new function.
 
 ## Tested
-`sql/_tests_step38/` replays a stub schema + step7 on PostgreSQL 16 and checks 25 cases (guards, rollback, RLS, role checks,
+`archive/mcq-legacy/retired-tests/_tests_step38/` (retired; superseded by `sql/_tests_step47/`–`_tests_step54/`) replayed a stub schema + step7 on PostgreSQL 16 and checks 25 cases (guards, rollback, RLS, role checks,
 limits, floor-zero, review gating, live clock, stale close, stats, regrade, anon denial). Test-only; do not run on production.
 
 ## Deliberately not changed

@@ -31,7 +31,8 @@ select id as att from public.mcq_attempts \gset
 select (public.save_exam_progress(:'att', '{"bbbbbbbb-0000-0000-0000-000000000001":0}'::jsonb))->>'ok' as autosave_ok;
 select public.log_exam_warning(:'att')::text as w1;
 select public.log_exam_warning(:'att')::text as w2;
-select public.log_exam_warning(:'att')::text as w3;
+-- the real client sends its latest answers with the warning (step46/53); the 3rd warning auto-submits with them
+select public.log_exam_warning(:'att', '{"bbbbbbbb-0000-0000-0000-000000000001":0,"bbbbbbbb-0000-0000-0000-000000000002":1,"bbbbbbbb-0000-0000-0000-000000000003":0}'::jsonb)::text as w3;
 select (public.submit_exam(:'att','{"bbbbbbbb-0000-0000-0000-000000000001":0,"bbbbbbbb-0000-0000-0000-000000000002":1,"bbbbbbbb-0000-0000-0000-000000000003":0}'::jsonb))::text as submit_after_3_warnings;
 \echo '--- second attempt must be refused (max_attempts=1)'
 select (public.start_exam('aaaaaaaa-0000-0000-0000-000000000001'))->>'ok' as second_start_ok;

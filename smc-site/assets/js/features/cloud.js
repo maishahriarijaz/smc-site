@@ -1,5 +1,5 @@
 // Public site Supabase loader & Google-only auth UI (ES Module)
-import { escapeHtml, safeUrl } from '../utils/dom.js';
+import { escapeHtml, safeUrl } from '../utils/dom.js?v=40';
 /* ===== Step 2 · Public site data (Supabase) =====
    One request (RPC get_public_site) fills the public pages: hero, courses, books,
    teachers, routine, FAQ, About, contact. Last good copy is cached in this browser,

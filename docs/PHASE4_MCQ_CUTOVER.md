@@ -72,4 +72,4 @@ select count(*) from pg_policies where tablename in ('mcq_questions','mcq_answer
 * Real-phone and small-screen visual check of the new student and admin screens.
 
 ## Checks you can re-run
-`python3 tests_mcq_phase4/check_cutover.py` (26 checks), `python3 tests_mcq_phase3/e2e_admin.py` (67), `node tests_mcq_phase3/test_pure.js` (20), `sql/_tests_step38/` on a scratch PostgreSQL (never production).
+`python3 tests_mcq_phase4/check_cutover.py` (26 checks), `python3 tests_mcq_phase3/e2e_admin.py` (67), `node tests_mcq_phase3/test_pure.js` (20), `sql/_tests_step47/` through `sql/_tests_step54/` on a scratch PostgreSQL (never production; `_tests_step38/` was retired to `archive/mcq-legacy/retired-tests/_tests_step38/`).

@@ -1,5 +1,5 @@
 // Course Curriculum Builder (Course > Subject > Chapter > Class) (ES Module)
-import { $, $$, bn, esc, toEnNum, toast, errMsg, ctx } from '../core/helpers.js';
+import { $, $$, bn, esc, toEnNum, toast, errMsg, ctx } from '../core/helpers.js?v=40';
 
 export function initCurriculumModule() {
       /* ===== SMCE: Edit Section — course > subject > chapter > class builder (Step 8, UI v2) =====

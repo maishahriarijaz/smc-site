@@ -1,5 +1,5 @@
 // Payment Gateway iframe controller (ES Module, zero inline scripts)
-import { escapeHtml } from './utils/dom.js';
+import { escapeHtml } from './utils/dom.js?v=40';
 
 const byId = (id) => document.getElementById(id);
 

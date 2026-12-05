@@ -1,5 +1,5 @@
 // Core Admin utilities: safe storage fallback, DOM queries, Bangla formatting, toasts, and skeleton/error UI
-import { escapeHtml, safeUrl, setSafeHtml, openPrintableInvoice } from '../utils/dom.js';
+import { escapeHtml, safeUrl, setSafeHtml, openPrintableInvoice } from '../utils/dom.js?v=40';
 
 // Memory fallback when previewed in sandboxed iframes without storage access
 ['localStorage', 'sessionStorage'].forEach((name) => {

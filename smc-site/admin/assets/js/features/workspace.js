@@ -1,5 +1,5 @@
 // Admin Workspace: sidebar, modals, media uploader, global search, KPIs, modules, notifications, lock screen
-import { $, $$, bn, esc, toEnNum, toast, errMsg, savedToast, renderAdminSkeleton, renderAdminError, ctx } from '../core/helpers.js';
+import { $, $$, bn, esc, toEnNum, toast, errMsg, savedToast, renderAdminSkeleton, renderAdminError, ctx } from '../core/helpers.js?v=40';
 
 export function initWorkspaceModule() {
       let MODULES = [
@@ -809,7 +809,7 @@ export function initWorkspaceModule() {
           + '<div class="grid-2">'
           + '  <section class="g-card">'
           + '    <div class="g-card-h"><h3><svg><use href="#i-bag"/></svg>নতুন অর্ডার</h3><button type="button" class="abtn sm" data-nav="orders">সব দেখুন</button></div>'
-          + '    <div class="tbl-wrap"><table class="adm-tbl" style="min-width:520px">'
+          + '    <div class="tbl-wrap"><table class="adm-tbl ov-tbl">'
           + '      <thead><tr><th>Order ID</th><th>শিক্ষার্থী</th><th>আইটেম</th><th>পেমেন্ট</th><th>স্ট্যাটাস</th><th>অ্যাকশন</th></tr></thead>'
           + '      <tbody>'
           + ctx.DB.orders.slice(0, 5).map(function (o) {

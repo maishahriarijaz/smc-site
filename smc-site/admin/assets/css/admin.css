@@ -120,6 +120,7 @@ a.nav-i{text-decoration:none;box-sizing:border-box}
 .srch-in svg{position:absolute;left:16px;color:var(--mu);font-size:18px;pointer-events:none}
 .tbl-card{border:1px solid var(--ln);border-radius:26px;background:var(--s1);overflow:hidden;margin-bottom:18px}
 .adm-tbl{width:100%;min-width:700px;border-collapse:collapse;text-align:left;font-size:14.5px}
+.ov-tbl{min-width:520px}
 .adm-tbl th{padding:15px 18px;background:rgba(24, 20, 32, .035);color:#4c4a57;font-weight:600;font-size:13px;white-space:nowrap;border-bottom:1px solid var(--ln)}
 .adm-tbl td{padding:15px 18px;border-bottom:1px solid var(--ln);color:#34323d;vertical-align:middle}
 .adm-tbl tr:last-child td{border-bottom:0}
@@ -1211,6 +1212,7 @@ body.lock #fab-add,body.lock .to-top,body:has(#lock-ov:not([hidden])) #fab-add,b
   .g-card .tbl-wrap,.tbl-card .tbl-wrap{overflow:visible}
   .adm-tbl,.adm-tbl tbody,.adm-tbl tr,.adm-tbl td{display:block;width:100%}
   .adm-tbl{min-width:0;font-size:14px}
+  .adm-tbl.ov-tbl{min-width:0}
   .adm-tbl thead{display:none}
   .adm-tbl tbody tr:hover td{background:none}
   .adm-tbl td[data-label]:not([data-label=""])::before{content:attr(data-label);flex:none;max-width:40%;text-align:left;color:var(--mu);font-size:12.5px;font-weight:600}

@@ -1,6 +1,6 @@
 // Storefront core module: header, drawer, search, chat, auth UI, courses, books, dashboard shell (ES Module)
-import { escapeHtml, safeUrl, safeCssColor, openPrintableInvoice } from '../utils/dom.js';
-import { SMC_BATCHES, smcFillBatches, smcBatchIcon, smcRenderBatches } from './batches.js';
+import { escapeHtml, safeUrl, safeCssColor, openPrintableInvoice } from '../utils/dom.js?v=40';
+import { SMC_BATCHES, smcFillBatches, smcBatchIcon, smcRenderBatches } from './batches.js?v=40';
 
 let dr = document.getElementById("dr"), ov = document.getElementById("ov");
 function t(o) {
@@ -1541,6 +1541,7 @@ function pgCo(D) {
   return `<h2 class='ds-h'>Courses</h2><p class='ds-sub'>পছন্দের কোর্স বেছে নিন এবং সরাসরি এখান থেকেই কিনুন।</p><div class='co-lay'>${sb}<div class='co-g'>${cards}</div></div>`;
 }
 let pfRender = function pfRender() {
+  try {
   pfInit();
   let D = pfData(), P = pfP;
   $("#ds-t").textContent = PG[pfPg][0];
@@ -1561,6 +1562,13 @@ let pfRender = function pfRender() {
     let _on = $("#ds-pg .co-fl .on");
     if (_on && _on.scrollIntoView) _on.scrollIntoView({ block: "nearest", inline: "center" });
   } catch (x) {
+  }
+  } catch (err) { /* v40: never leave the student on a blank screen (body.pf hides the whole site) */
+    try { console.error("pfRender", err); } catch (e) {}
+    try { let _l = $(".hd .logo img").src; $("#ds-logo").src = _l; $("#ds-tlogo").src = _l; } catch (e) {}
+    try {
+      $("#ds-pg").innerHTML = "<div class='pf-c'><h3>ড্যাশবোর্ড লোড করা যায়নি</h3><p class='tx2'>কিছুক্ষণ পরে আবার চেষ্টা করুন।</p><p><a class='rb f' href='./'>হোমে ফিরে যান</a></p></div>";
+    } catch (e) {}
   }
 }
 function dsSide(o) {
@@ -2431,7 +2439,7 @@ bkRoute();
       $("#h-retry").onclick = function(e) { e.preventDefault(); location.reload(); };
       hero.removeAttribute("aria-busy");
     }
-    if (hc) hc.innerHTML = '<div class="smc-err-box"><p>' + emptyMsg() + '</p>' + (failed ? '<button type="button" class="rb" data-smc-retry="site"><span>আবার চেষ্টা করুন</span></button>' : '') + '</div>';
+    if (hc) hc.innerHTML = '<div class="smc-err-box"><p>' + emptyMsg() + '</p>' + (STATE === "error" ? '<button type="button" class="rb" data-smc-retry="site"><span>আবার চেষ্টা করুন</span></button>' : '') + '</div>';
     last = null;
     render();
   }

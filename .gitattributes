@@ -1,0 +1,18 @@
+# Normalize line endings: LF in the repo and in checkouts (shell scripts and
+# #! files break on CRLF). Windows-only scripts keep CRLF.
+* text=auto eol=lf
+*.sh text eol=lf
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary / fixture files: never touch line endings.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.xlsx binary
+*.xls binary
+*.zip binary
+archive/**/fixtures/*.csv -text

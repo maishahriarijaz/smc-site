@@ -1,5 +1,5 @@
 // Class & batch registry, icon resolver, and drawer/category renderers (ES Module)
-import { escapeHtml } from '../utils/dom.js';
+import { escapeHtml } from '../utils/dom.js?v=40';
 
 export const SMC_BATCHES = [];
 
@@ -41,6 +41,8 @@ export function smcRenderBatches() {
 }
 
 window.SMC_BATCHES = SMC_BATCHES;
+/* support phone / hours: filled from the server contact settings (renderContact, dashboard); empty until then */
+window.SMC_PH = window.SMC_PH || { phone: "", hours: "" };
 window.smcFillBatches = smcFillBatches;
 window.smcBatchIcon = smcBatchIcon;
 window.smcRenderBatches = smcRenderBatches;

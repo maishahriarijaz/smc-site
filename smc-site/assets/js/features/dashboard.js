@@ -1,5 +1,5 @@
 // Student dashboard & Supabase auth/onboarding controller (ES Module)
-import { openPrintableInvoice, safeUrl } from '../utils/dom.js';
+import { openPrintableInvoice, safeUrl } from '../utils/dom.js?v=40';
 
 /* ===== Step 3: student accounts + dashboard on Supabase =====
    Needs SMC_CONFIG (url + anonKey) and step3_student_dashboard.sql. There is no demo mode. */
@@ -102,6 +102,9 @@ import { openPrintableInvoice, safeUrl } from '../utils/dom.js';
     rpc("touch_streak").catch(function() {}); /* streak write is fire-and-forget, it no longer serialises the dashboard */
     return rpc("get_my_dashboard").then(function(d) {
       if (!d || !d.profile) throw new Error("no dashboard");
+      /* v40: json_agg() yields NULL (not []) for a student with no rows, and a key can be missing —
+         every renderer assumes arrays, so a null threw inside pfRender and left a blank portal */
+      ["courses", "routine", "banners", "announcements", "exams", "results", "orders"].forEach(function(k) { if (!Array.isArray(d[k])) d[k] = []; });
  /* v17: the onboarding flag lives on profiles and is not part of the dashboard JSON */
       return api("GET", "/rest/v1/profiles?id=eq." + encodeURIComponent(SS.user.id) + "&select=onboarded_at").then(function(r) {
         d.profile.onboarded_at = (r && r[0] && r[0].onboarded_at) || null;

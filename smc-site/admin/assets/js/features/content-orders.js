@@ -1,5 +1,5 @@
 // Site Content Sync (SMCC), Course Orders (SMCO), Payment Gateway (SMCGP), Coupons, Students, Overview Stats & Dashboard Controls (SMCD)
-import { $, $$, bn, esc, toEnNum, toast, errMsg, savedToast, getInitialState, STORAGE_KEY, ctx } from '../core/helpers.js';
+import { $, $$, bn, esc, toEnNum, toast, errMsg, savedToast, getInitialState, STORAGE_KEY, ctx } from '../core/helpers.js?v=40';
 
 export function initContentOrdersModule() {
       /* ===== Step 1-2: site content sync (Supabase) =====

@@ -1,5 +1,5 @@
 // Storefront UI chrome: modal focus trap + return, offline banner, double-submit guard, skeleton loaders
-import { installImageFallbackHandler } from '../utils/dom.js';
+import { installImageFallbackHandler } from '../utils/dom.js?v=40';
 
 export function installStorefrontChrome() {
   installImageFallbackHandler();

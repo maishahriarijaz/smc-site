@@ -10,4 +10,4 @@ Only `smc-site/admin/index.html` changed (plus tests and notes). Run `sql/step38
 `start_exam` returns questions in `pos` order when a student RESUMES but randomised on a fresh start when shuffle_q is on. Fix in SQL: store the order on `mcq_attempts` at start.
 
 ## What the tests prove, and don't
-They prove the admin page's behaviour and the exact payloads it sends. They do NOT prove the real database or RLS (use `sql/_tests_step38` and staging), real phones, or the visual look of the new sheets on small screens.
+They prove the admin page's behaviour and the exact payloads it sends. They do NOT prove the real database or RLS (use `sql/_tests_step47`–`sql/_tests_step54` and staging; `_tests_step38` is archived), real phones, or the visual look of the new sheets on small screens.

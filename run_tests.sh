@@ -5,13 +5,23 @@
 #     XLSX importer, page guards, redirect) in Node + jsdom, and static SQL/header checks in Python. No network.
 #  3. Cutover and static checks (tests/phase4/check_cutover.py). It re-runs part 2 as its section G, and its
 #     Selenium browser section is skipped when selenium is not installed.
-#  3b. Browser smoke with Playwright (tests/phase4/browser_check.py), only when CHROME_BIN is set.
-#  4. SQL: sql/_tests_step47, sql/_tests_step50 (payments) and sql/_tests_step51 (exam engine) on a scratch PostgreSQL, only when PGHOST is set. Never point it at production.
+#  3b. Browser smoke with Playwright (tests/phase4/browser_check.py) and the mocked-Supabase flows (tests/phase6/),
+#      when CHROME_BIN is set (or BROWSER=firefox|webkit).
+#  3c. Deno Edge Function check (tests/phase5/test_deno_functions.sh), when deno is in PATH.
+#  4. SQL: sql/_tests_step47, step50, step51, step52, step53, and step54 on a scratch PostgreSQL, only when PGHOST is set. Never point it at production.
 set -euo pipefail
 cd "$(dirname "$0")"
 
 if ! node -e "require.resolve('jsdom')" >/dev/null 2>&1; then
   echo "FAIL: jsdom is not installed. Run 'npm install' in $(pwd), then run this again."
+  exit 1
+fi
+
+# 0. Line endings: every text file must be LF (CRLF breaks the #! line of the shell scripts). .ps1 and CSV fixtures are exempt.
+crlf_files=$(grep -rIl $'\r' . --exclude-dir=node_modules --exclude-dir=.git --exclude='*.ps1' --exclude='*.csv' || true)
+if [ -n "$crlf_files" ]; then
+  echo "FAIL: CRLF line endings found (convert with: sed -i 's/\r$//' <file>, see .gitattributes):"
+  echo "$crlf_files"
   exit 1
 fi
 
@@ -30,12 +40,25 @@ python3 tests/phase5/test_static.py
 echo "=== cutover & static checks (also re-runs the behaviour tests as section G) ==="
 python3 tests/phase4/check_cutover.py
 
-if [ -n "${CHROME_BIN:-}" ]; then
-  echo "=== browser smoke (Playwright, Chromium at CHROME_BIN) ==="
-  python3 tests/phase4/browser_check.py
+if [ -n "${CHROME_BIN:-}" ] || [ "${BROWSER:-}" = "firefox" ] || [ "${BROWSER:-}" = "webkit" ]; then
+  if [ -n "${CHROME_BIN:-}" ]; then
+    echo "=== browser smoke (Playwright, Chromium at CHROME_BIN) ==="
+    python3 tests/phase4/browser_check.py
+    echo "=== browser flows with a mocked Supabase (student dashboard + exam, admin modules, MCQ export; 360-1280px) ==="
+    python3 tests/phase6/browser_student.py
+    python3 tests/phase6/browser_admin.py
+    python3 tests/phase6/browser_mcq_export.py
+  fi
+  echo "=== extended browser flows (checkout + payment gateway, admin saves, MCQ xlsx import, stress) ==="
+  python3 tests/phase6/browser_checkout.py
+  python3 tests/phase6/browser_admin_saves.py
+  python3 tests/phase6/browser_mcq_import.py
+  python3 tests/phase6/browser_stress.py
 else
-  echo "SKIP browser smoke: set CHROME_BIN to a Chromium binary to run tests/phase4/browser_check.py"
+  echo "SKIP browser smoke: set CHROME_BIN (or BROWSER=firefox|webkit) to run Playwright suites"
 fi
+
+./tests/phase5/test_deno_functions.sh
 
 if [ -n "${PGHOST:-}" ]; then
   echo "=== SQL: step47 on a scratch database ==="

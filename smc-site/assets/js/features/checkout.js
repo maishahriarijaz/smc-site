@@ -1,5 +1,5 @@
 // Full-screen Book Checkout & Order Tracking module (ES Module)
-import { escapeHtml, safeUrl } from '../utils/dom.js';
+import { escapeHtml, safeUrl } from '../utils/dom.js?v=40';
 
 (function(){
 

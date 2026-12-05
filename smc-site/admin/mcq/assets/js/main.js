@@ -8,7 +8,7 @@ import {
   mqResultRows, mqStatRows, mqSafeName
 } from './xlsx-parser.js';
 import {
-  loadSess, saveSess, getSess, clearSess, api, rpc, trErr, STATE
+  loadSess, saveSess, getSess, clearSess, rawReq, api, rpc, trErr, STATE
 } from './api.js';
 
 const asideEl = document.querySelector("aside");
@@ -578,7 +578,8 @@ installMcqUx();
   }
   function doLogout() {
     loadSess();
-    let t = SS && SS.t;
+    let sess = getSess();
+    let t = sess && sess.t;
     if (t) rawReq("POST", "/auth/v1/logout", null, t).catch(function() {});
     clearSess();
     location.replace("../");
@@ -604,10 +605,7 @@ installMcqUx();
     if (a === "reload") { loadAll(); return; }
     if (a === "x_out") { doLogout(); return; }
     if (a === "x_th") {
-      let nx = isD() ? "light" : "dark";
-      H.dataset.theme = nx;
-      try { sessionStorage.setItem("smc_mcq_theme", nx); } catch (err) {}
-      paintThemeIco();
+      toggleTheme();
       return;
     }
     if (a === "nc") {

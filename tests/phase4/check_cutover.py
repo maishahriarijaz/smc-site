@@ -38,7 +38,7 @@ def bundle_assets(*a):
         jdir = os.path.dirname(fp)
         chunks = []
         for m in re.finditer(r'^\s*import\s+(?:[\s\S]*?\bfrom\s+)?["\']([^"\']+)["\'];?', src, re.M):
-            dep = os.path.normpath(os.path.join(jdir, m.group(1)))
+            dep = os.path.normpath(os.path.join(jdir, re.sub(r'[?#].*$', '', m.group(1))))
             if os.path.isfile(dep):
                 chunks.append(_collect_js(dep))
         chunks.append(src)

@@ -9,7 +9,7 @@ Keep the file: Backend / HTML / ORIGIN / SB are imported by the ui_*.py tests.
 
 The REAL admin page is loaded in Chromium. Supabase is replaced by a small stateful fake that enforces the
 same rules as sql/step38_mcq_v2.sql (publish guard, key range, all-or-nothing import, FK on delete).
-This proves the front end; it does NOT prove the real database - run sql/_tests_step38 and a staging check for that.
+This proves the front end; it does NOT prove the real database - run sql/_tests_step47 through sql/_tests_step54 and a staging check for that.
 
   pip install playwright openpyxl && playwright install chromium
   python3 make_fixtures.py && python3 e2e_admin.py
