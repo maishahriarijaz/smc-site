@@ -1,5 +1,5 @@
 // Site Content Sync (SMCC), Course Orders (SMCO), Payment Gateway (SMCGP), Coupons, Students, Overview Stats & Dashboard Controls (SMCD)
-import { $, $$, bn, esc, toEnNum, toast, errMsg, savedToast, getInitialState, STORAGE_KEY, ctx } from '../core/helpers.js?v=40';
+import { $, $$, bn, esc, toEnNum, toast, errMsg, savedToast, getInitialState, STORAGE_KEY, ctx } from '../core/helpers.js?v=46';
 
 export function initContentOrdersModule() {
       /* ===== Step 1-2: site content sync (Supabase) =====
@@ -835,12 +835,14 @@ export function initContentOrdersModule() {
             if (V.again) V.load();
           });
         };
-        V.start = function () { if (!ctx.SMCL.on) return; V.reset(); V.load(); };
+        V.start = function () { if (!ctx.SMCL.on) return; V.reset(); if (ctx.curMod === 'overview') ctx.renderMain(); V.load(); };
         V.reset = function () { V.ready = false; V.err = ''; V.busy = false; V.again = false; V.data = null; };
         V.retry = function () { V.err = ''; V.load(); ctx.renderMain(); };
  /* shown instead of the chart / bars on a live site while loading or after a failed first load */
         V.note = function () {
           if (!ctx.SMCL.on) return '';
+          let lk = document.getElementById('lock-ov');
+          if (lk && !lk.hidden) return '<div style="padding:15px;border-radius:20px;border:1px dashed var(--ln);color:var(--mu);font-size:14px">অ্যাডমিন সেশন যাচাই হচ্ছে…</div>';
           if (!V.ready && !V.err && !V.busy) V.load();
           let box = function (txt, btn) { return '<div style="padding:15px;border-radius:20px;border:1px dashed var(--ln);color:var(--mu);font-size:14px">' + txt + (btn || '') + '</div>'; };
           if (V.err) return box('তথ্য লোড করা যায়নি: ' + esc(V.err) + ' ', '<button type="button" class="abtn sm" data-act="overview-retry">আবার চেষ্টা করুন</button>');

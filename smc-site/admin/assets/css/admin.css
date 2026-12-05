@@ -68,7 +68,7 @@ button,input,select,textarea{font-family:inherit;color:inherit}
 a,button{touch-action:manipulation}
 svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 svg.fi{fill:currentColor;stroke:none}
-body.lock{overflow:hidden}
+body.lock,html:has(body.lock){overflow:hidden;height:100dvh}
 .rb,.abtn,.cir,.nav-i,.tab-b,.chip-b,.q-card,.ds-card{position:relative;overflow:hidden}
 .rp{position:absolute;border-radius:50%;background:rgba(24, 20, 32, .3);transform:scale(0);animation:rp .55s ease-out forwards;pointer-events:none}
 .adm-ov.o{opacity:1;pointer-events:auto}
@@ -745,8 +745,9 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible,.nav-i:focus-vi
 .py-srch{display:none;max-width:300px}
 .py-srch-mb{display:flex;width:100%;max-width:none;min-width:0}
 .py-bar{flex-direction:column;align-items:stretch;gap:10px;margin-bottom:14px}
-.py-tabs-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap}
-.py-tabs{flex:0 1 auto;min-width:0;max-width:100%}
+.py-tabs-row{display:flex;align-items:center;justify-content:space-between;gap:8px 10px;flex-wrap:wrap}
+.py-tabs{flex:1 1 auto;min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.py-tabs::-webkit-scrollbar{display:none}
 .py-wait{color:#b45309;font-weight:700}
 .py-empty p{color:var(--mu);margin:0}
 .pc,.oc{background:var(--s1, #fff);border:1px solid var(--ln);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 3px rgba(24, 20, 32, .05);min-width:0}
@@ -1169,7 +1170,8 @@ body.lock #fab-add,body.lock .to-top,body:has(#lock-ov:not([hidden])) #fab-add,b
   .py-srch{display:flex}
   .py-srch-mb{display:none}
   .py-bar{flex-direction:row;align-items:center;justify-content:space-between}
-  .py-tabs-row{width:100%;justify-content:space-between}
+  .py-tabs-row{width:100%;justify-content:space-between;flex-wrap:nowrap}
+  .py-tabs{flex:0 1 auto}
   .pc-grid.py-list{grid-template-columns:repeat(2, minmax(0, 1fr))}
 }
 

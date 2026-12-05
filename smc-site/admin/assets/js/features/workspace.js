@@ -1,5 +1,5 @@
 // Admin Workspace: sidebar, modals, media uploader, global search, KPIs, modules, notifications, lock screen
-import { $, $$, bn, esc, toEnNum, toast, errMsg, savedToast, renderAdminSkeleton, renderAdminError, ctx } from '../core/helpers.js?v=40';
+import { $, $$, bn, esc, toEnNum, toast, errMsg, savedToast, renderAdminSkeleton, renderAdminError, ctx } from '../core/helpers.js?v=46';
 
 export function initWorkspaceModule() {
       let MODULES = [

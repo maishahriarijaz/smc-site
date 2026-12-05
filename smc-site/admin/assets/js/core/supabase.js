@@ -1,5 +1,5 @@
 // Admin Supabase Auth, Live Notices, Lecture Unlocks & Settings Writer (ES Module)
-import { $, $$, bn, esc, toast, errMsg, ctx } from './helpers.js?v=40';
+import { $, $$, bn, esc, toast, errMsg, ctx } from './helpers.js?v=46';
 
 export function initSupabaseModule() {
       /* ===== Step 6: live notices + publish on Supabase =====

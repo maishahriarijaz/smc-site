@@ -341,9 +341,14 @@ function resListInner(curExam) {
   const listCard = filtered.length ? '<div class="card">' + filtered.map(function(r, idx) {
     const den = +r.max_score || +r.total || 1;
     const p = Math.round(Math.max(0, +r.score || 0) / den * 100);
+    const metaParts = [];
+    if (r.class_name) metaParts.push(esc(r.class_name));
+    if (r.email) metaParts.push(esc(r.email));
+    metaParts.push("সঠিক " + bn(r.correct) + ", ভুল " + bn(r.wrong) + ", বাকি " + bn(r.skipped));
+    if (r.warns > 0) metaParts.push("সতর্কতা " + bn(r.warns) + "বার");
+    if (r.auto_closed) metaParts.push("অটো-ক্লোজ");
     return '<div class="rr"><span class="bb">' + bn(idx + 1) + '</span><div class="rm wrap"><b>' + esc(r.name || "শিক্ষার্থী") + (r.roll ? " (রোল " + esc(r.roll) + ")" : "") + "</b><small>" +
-      esc(r.class_name || "") + (r.email ? " · " + esc(r.email) : "") + " · সঠিক " + bn(r.correct) + ", ভুল " + bn(r.wrong) + ", বাকি " + bn(r.skipped) +
-      (r.warns > 0 ? " · সতর্কতা " + bn(r.warns) + "বার" : "") + (r.auto_closed ? " · অটো-ক্লোজ" : "") +
+      metaParts.join(" · ") +
       '</small></div><div class="rs ' + (p < 40 ? "lo" : p < 70 ? "md" : "") + '"><b>' + numFmt(r.score) + "/" + numFmt(r.max_score || r.total) + ' (' + bn(p) + '%)</b><div class="pb"><i style="width:' + p + '%"></i></div></div></div>';
   }).join("") + "</div>" : empty("chart", R.length ? "কোনো শিক্ষার্থী মেলেনি" : "এখনো কোনো ফলাফল নেই", R.length ? "অন্য নাম, রোল বা ইমেইল দিয়ে খুঁজুন।" : "শিক্ষার্থীরা পরীক্ষা জমা দিলে এখানে মেধাতালিকা দেখা যাবে।", "");
 

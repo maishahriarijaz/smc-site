@@ -1850,13 +1850,21 @@ body:has(#ckp:not([hidden])) #fab,body:has(#ckp:not([hidden])) #fabm{display:non
   body.cpg{padding-bottom:5.25rem;--fab-lift:5.75rem}
   body.pdp #pdb:not([hidden]){display:flex}
   body.pdp{padding-bottom:5.25rem;--fab-lift:5.75rem}
-  body.pdp #cartp{bottom:calc(env(safe-area-inset-bottom,0px) + 5.75rem)}
+  body.pdp .fab,body.pdp .fabm,body.pdp .fabs,body.cpg .fab,body.cpg .fabm,body.cpg .fabs{display:none}
+  body.pdp #cartp{top:calc(env(safe-area-inset-top,0px) + var(--hh) + var(--pad) + 0.625rem);bottom:auto;left:auto;right:0.875rem;padding:0.5625rem 0.9375rem;font-size:0.875rem}
   input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:max(16px,1rem)}
   .co-sb .pf-c:first-child{background:none;border:0;box-shadow:none;border-radius:0;padding:0;margin:0 0 .25rem}
   .co-sb .pf-c:first-child h3{margin:0 0 .5rem;font-size:max(.8125rem,13px);font-weight:600;color:#71717a}
   .co-fl{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;overscroll-behavior-x:contain;margin:0 -.875rem;padding:.125rem .875rem .5rem}
   .co-fl button{flex:none;scroll-snap-align:center;white-space:nowrap}
   .co-fl::-webkit-scrollbar{display:none}
+  #ckp .hd-in{height:auto;min-height:56px;padding:8px 12px;gap:8px}
+  #ckp .brand{min-width:0;gap:8px;font-size:14.5px;line-height:1.2}
+  #ckp .brand i{width:30px;height:30px;border-radius:9px;font-size:15px}
+  #ckp .brand>span{min-width:0}
+  #ckp .brand small{font-size:12px;line-height:1.25}
+  #ckp .hd-r{flex:none;gap:6px}
+  #ckp .lnk{white-space:nowrap;font-size:13.5px}
   #ckp .grid{grid-template-columns:1fr}
   #ckp .cksum{position:static;order:-1}
   #ckp .cksum .cta,#ckp .cksum .fine{display:none}
@@ -1866,8 +1874,6 @@ body:has(#ckp:not([hidden])) #fab,body:has(#ckp:not([hidden])) #fabm{display:non
   #ckp .ckcard{padding:16px;border-radius:18px}
   #ckp .cklock span{display:none}
   #ckp .cklock{padding:7px}
-  body.pdp #fab{bottom:calc(5.5rem + env(safe-area-inset-bottom,0px))}
-  body.pdp #fabm{bottom:calc(9.5rem + env(safe-area-inset-bottom,0px))}
   #ckp{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
 }
 

@@ -165,8 +165,20 @@ function loginSheet(m) {
    gateway page. Removed from v20: the method tiles ("শীঘ্রই আসছে"), the "pm" button handlers, the instant fake order
    (setTimeout) and the fallback that showed "waiting for admin approval" when the gateway failed to open. */
 let GW_METHODS = ["bKash", "Nagad", "Rocket"];
+function gwActiveMethods() {
+  let G = window.SMC_GATEWAY;
+  return G && G.methodOn ? GW_METHODS.filter(function(k) { return G.methodOn(k); }) : [];
+}
 function gwFirstMethod(G) {
   return G && G.methodOn ? (GW_METHODS.filter(function(k) { return G.methodOn(k); })[0] || "") : "";
+}
+function gwBookMethods() {
+  let active = gwActiveMethods(), pub = (window.SMC_PUBLIC && window.SMC_PUBLIC.settings) || {}, pay = pub.payment || {};
+  return GW_METHODS.filter(function(k) {
+    if (active.indexOf(k) >= 0) return true;
+    let v = String(pay[k.toLowerCase()] != null ? pay[k.toLowerCase()] : "").trim();
+    return !!v && !/X{3,}/i.test(v) && !/^(\d)\1{5,}$/.test(v.replace(/[\s-]/g, ""));
+  });
 }
 function gwErrMsg(e) {
   let c = String(e && (e.code || e.message) || ""), st = e && e.status;
@@ -190,7 +202,14 @@ function buySheet(title, price, old, done, cid) {
   let disc = 0, couponCode = "", G0 = window.SMC_GATEWAY;
   if (G0 && G0.config) G0.config().catch(function() {}); /* warm the gateway config while the student reads the sheet */
   let phOk = !!(acct && /^01[3-9][0-9]{8}$/.test(auEn(String(acct.phone || "")).trim()));
-  openSheet("কোর্সটি কিনুন", `<div class='sum' style='margin-bottom:0.75rem'><b>${esc(title)}</b></div>${phOk ? "" : fld("pn", "পেমেন্ট নম্বর", "tel", "01XXXXXXXXX", "সঠিক নম্বর দিন")}<div class='cp'><input id='cu' placeholder='কুপন কোড' autocomplete='off'><button id='ca'>প্রয়োগ</button></div><div class='sum' id='ssum'></div><button class='rb f' id='pay'><i><svg><use href='#ar'/></svg></i><span>পেমেন্ট করুন</span></button>${window.SMC_RPC ? "<div class='pmrow' aria-label='bKash, Nagad, Rocket'><span><img src='assets/pay-bKash.webp' alt='bKash' width='28' height='28'><b>bKash</b></span><span><img src='assets/pay-Nagad.webp' alt='Nagad' width='28' height='28'><b>Nagad</b></span><span><img src='assets/pay-Rocket.webp' alt='Rocket' width='28' height='28'><b>Rocket</b></span></div>" : ""}<p class='tx2' style='font-size:0.75rem;text-align:center;margin:0.75rem 0 0;opacity:.7'>পরের ধাপে বিকাশ / নগদ / রকেট বেছে নেবেন। অ্যাডমিন যাচাই করার পর কোর্স চালু হবে।</p>`, function() {
+  let activeM = gwActiveMethods(), showM = activeM.length ? activeM : GW_METHODS;
+  let pmRowHtml = window.SMC_RPC ? "<div class='pmrow' aria-label='" + esc(showM.join(", ")) + "'>" + showM.map(function(m) {
+    return "<span><img src='assets/pay-" + encodeURIComponent(m) + ".webp' alt='" + esc(m) + "' width='28' height='28'><b>" + esc(m) + "</b></span>";
+  }).join("") + "</div>" : "";
+  let pmHint = showM.length === 1
+    ? "পরের ধাপে নিরাপদ " + esc(showM[0]) + " পেমেন্ট পেজ খুলবে। অ্যাডমিন যাচাই করার পর কোর্স চালু হবে।"
+    : "পরের ধাপে " + esc(showM.join(" / ")) + " বেছে নেবেন। অ্যাডমিন যাচাই করার পর কোর্স চালু হবে।";
+  openSheet("কোর্সটি কিনুন", `<div class='sum' style='margin-bottom:0.75rem'><b>${esc(title)}</b></div>${phOk ? "" : fld("pn", "পেমেন্ট নম্বর", "tel", "01XXXXXXXXX", "সঠিক নম্বর দিন")}<div class='cp'><input id='cu' placeholder='কুপন কোড' autocomplete='off'><button id='ca'>প্রয়োগ</button></div><div class='sum' id='ssum'></div><button class='rb f' id='pay'><i><svg><use href='#ar'/></svg></i><span>পেমেন্ট করুন</span></button>${pmRowHtml}<p class='tx2' style='font-size:0.75rem;text-align:center;margin:0.75rem 0 0;opacity:.7'>${pmHint}</p>`, function() {
     function rd() {
       $("#ssum").innerHTML = `<div><span>কোর্স মূল্য</span><span>৳${bn(old)}</span></div><div><span>ডিসকাউন্ট</span><span>−৳${bn(old - price)}</span></div>${disc ? `<div><span>কুপন</span><span>−৳${bn(disc)}</span></div>` : ""}<div class='t'><span>মোট</span><b>৳${bn(price - disc)}</b></div>`;
     }
@@ -2597,9 +2616,10 @@ bkRoute();
     if (b.cat) specs.push(["শ্রেণি / লেভেল", esc(b.cat)]);
     if (b.pg > 0) specs.push(["পৃষ্ঠা", "প্রায় " + bn(b.pg)]);
     specs.push(["ভাষা", "বাংলা"], ["প্রকাশনী", "Shafik Math Care"]);
-    return '<nav class="h-bc" aria-label="Breadcrumb"><a href="#home">হোম</a><span>/</span><a href="#books">বইসমূহ</a><span>/</span><a href="#book-' + b.id + '" aria-current="page">' + esc(b.t) + '</a></nav><div class="pd"><div class="pg"><div class="pg-m" id="pg-m">' + front(b) + '</div><div class="pg-t">' + bkThumbs(b) + '</div></div><div class="pi"><div class="pc">' + esc(b.cat) + (b.au ? " · " + esc(b.au) : "") + '</div><h1 class="pt">' + esc(b.t) + '<small class="bk-sub">' + esc(b.s) + "</small></h1>" + priceHtml + (b.d ? "<p>" + esc(b.d) + "</p>" : "") + actionHtml + '<div class="ptr"><div>' + I("pin") + "সারা দেশে হোম ডেলিভারি</div><div>" + I("ck2") + "ক্যাশ অন ডেলিভারি</div><div>" + I("ph") + 'bKash / Nagad / Rocket পেমেন্ট</div></div><div class="cda">' + (b.f.length ? '<details open><summary><span>বইয়ের বিশেষত্ব</span></summary><ul>' + b.f.map(function(x) {
+    let bkPay = gwBookMethods(), bkPayTxt = bkPay.length ? bkPay.join(" / ") : "বিকাশ / নগদ / রকেট";
+    return '<nav class="h-bc" aria-label="Breadcrumb"><a href="#home">হোম</a><span>/</span><a href="#books">বইসমূহ</a><span>/</span><a href="#book-' + b.id + '" aria-current="page">' + esc(b.t) + '</a></nav><div class="pd"><div class="pg"><div class="pg-m" id="pg-m">' + front(b) + '</div><div class="pg-t">' + bkThumbs(b) + '</div></div><div class="pi"><div class="pc">' + esc(b.cat) + (b.au ? " · " + esc(b.au) : "") + '</div><h1 class="pt">' + esc(b.t) + '<small class="bk-sub">' + esc(b.s) + "</small></h1>" + priceHtml + (b.d ? "<p>" + esc(b.d) + "</p>" : "") + actionHtml + '<div class="ptr"><div>' + I("pin") + "সারা দেশে হোম ডেলিভারি</div><div>" + I("ck2") + "ক্যাশ অন ডেলিভারি</div><div>" + I("ph") + esc(bkPayTxt) + ' পেমেন্ট</div></div><div class="cda">' + (b.f.length ? '<details open><summary><span>বইয়ের বিশেষত্ব</span></summary><ul>' + b.f.map(function(x) {
       return "<li>" + I("ck") + esc(x) + "</li>";
-    }).join("") + "</ul></details>" : "") + '<details><summary><span>বিস্তারিত তথ্য</span></summary><div style="padding:0 1.125rem 1rem">' + rows(specs) + '</div></details><details><summary><span>ডেলিভারি ও পেমেন্ট</span></summary><p>' + (function(){ let sp = ckShip(); return "ঢাকার ভেতরে ডেলিভারি চার্জ ৳" + bn(sp.inside) + ", ঢাকার বাইরে ৳" + bn(sp.outside) + "। পেমেন্ট করা যাবে ক্যাশ অন ডেলিভারিতে অথবা bKash / Nagad / Rocket-এ (Send Money)।"; })() + "</p></details></div></div></div>" + (rel.length ? '<section class="prl"><h2>আরও বই</h2><div class="bk-g">' + rel.map(bkCard).join("") + "</div></section>" : "");
+    }).join("") + "</ul></details>" : "") + '<details><summary><span>বিস্তারিত তথ্য</span></summary><div style="padding:0 1.125rem 1rem">' + rows(specs) + '</div></details><details><summary><span>ডেলিভারি ও পেমেন্ট</span></summary><p>' + (function(){ let sp = ckShip(); return "ঢাকার ভেতরে ডেলিভারি চার্জ ৳" + bn(sp.inside) + ", ঢাকার বাইরে ৳" + bn(sp.outside) + "। পেমেন্ট করা যাবে ক্যাশ অন ডেলিভারিতে অথবা " + esc(bkPayTxt) + "-এ (Send Money)।"; })() + "</p></details></div></div></div>" + (rel.length ? '<section class="prl"><h2>আরও বই</h2><div class="bk-g">' + rel.map(bkCard).join("") + "</div></section>" : "");
   }
   let last = null;
   function pdpRoute() {
